@@ -653,6 +653,49 @@ body.authon{overflow:hidden}
 .alog{list-style:none;margin:6px 0;padding:0;max-height:38vh;overflow-y:auto}
 .alog li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line2);font-size:14px}
 .alog time{color:var(--dim);white-space:nowrap}
+#auth .adm{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}
+.adm-h{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.adm-t{display:flex;align-items:center;gap:6px;font-weight:700;letter-spacing:.14em;margin-right:auto}.adm-t svg{width:22px;height:22px}.adm-t em{font-style:normal;color:var(--acc);font-size:12px;letter-spacing:.1em;border:1px solid var(--acc);padding:1px 6px;border-radius:3px}
+.adm-u{color:var(--dim);font-size:12px}
+#auth .adm .btn{flex:none;width:auto;min-height:44px;padding:8px 14px;font-size:14px!important;line-height:1.2}
+.adm-tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+.adm-tabs button{flex:1;min-height:46px;min-width:88px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.adm-tabs button.on{color:var(--acc);border-color:var(--acc)}
+.adm-b{flex:1;min-height:0;overflow-y:auto;padding:12px;padding-bottom:max(16px,env(safe-area-inset-bottom));max-width:1200px;width:100%;margin:0 auto;box-sizing:border-box}
+.adm-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.kpi small{color:var(--dim);font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.kpi b{font-size:26px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}.kpi b.sm{font-size:16px;overflow-wrap:anywhere}
+.kpi>span{color:var(--mute);font-size:12px;line-height:1.3}
+.adm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.adm-card{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:12px;min-width:0}
+.adm-card h3,.adm-sub{margin:0 0 8px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.adm-sub{margin:16px 0 8px}
+.adm-chart{width:100%;height:auto;display:block}.adm-chart text{font:10px var(--mono);fill:var(--dim)}.adm-chart text.v{fill:var(--ink)}
+.hl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hl-t{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.hl-t span{min-width:0}.hl-t b{white-space:nowrap;font-variant-numeric:tabular-nums}.hl-t small{color:var(--dim);font-weight:400;margin-left:4px}
+.hl-b{height:6px;background:var(--panel2);border-radius:3px;margin-top:3px;overflow:hidden}.hl-b i{display:block;height:100%;border-radius:3px}
+.hl-n{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.adm-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.adm-bar input[type=search],.adm-bar select{flex:1;min-width:140px;min-height:44px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px 10px;font:inherit;font-size:16px}
+.adm-bar select{flex:0 1 180px}.adm-bar .btn{min-height:44px}
+.chk{display:flex;align-items:center;gap:8px;flex:1;font-size:14px;color:var(--mute);min-height:44px}.chk input{width:20px;height:20px}
+.adm-list,.adm-cases{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.prow{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.prow:hover,.prow:focus-visible{border-color:var(--acc)}
+.pr-1{display:flex;align-items:center;gap:8px;font-size:15px}.pr-1 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g{font:700 15px var(--mono)}
+.pr-2,.c-4{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--dim);font-size:12.5px;margin-top:4px}.pr-2 b{color:var(--mute);font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);flex:none;margin-right:6px}
+.adm-name{display:flex;align-items:center;margin:12px 0 2px;font-size:22px}
+.adm-cases li{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:10px 12px}
+.c-1{display:flex;align-items:center;gap:10px}.c-1 b{font-variant-numeric:tabular-nums}.c-1 time{margin-left:auto;color:var(--dim);font-size:12.5px;white-space:nowrap}
+.c-2{margin-top:4px;font-size:14px}.c-2 em{color:var(--dim);font-style:normal}
+.c-3{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:13.5px}.c-3 .ok{color:var(--green)}.c-3 .no{color:var(--red)}
+.alink2{background:none;border:0;padding:4px 0;color:var(--acc);font:inherit;cursor:pointer;text-align:left;min-height:32px}
+.alog.tall{max-height:none}
+.adm-foot{margin-top:18px}
+@media (min-width:760px){.adm-b{padding:16px 20px}}
 .intel{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.intel span{display:flex;align-items:center;gap:3px;padding:3px 6px;border:1px solid var(--line2);border-radius:3px;font-size:12px;color:var(--dim)}
 .intel span.on{color:var(--ink,#e8eef4);border-color:var(--cyan,#5fd3e6)}.intel b{font-weight:600;margin-right:3px;text-transform:uppercase;letter-spacing:.04em}
 .intel i{width:7px;height:7px;border:1px solid currentColor;display:inline-block}.intel i.f{background:var(--cyan,#5fd3e6);border-color:var(--cyan,#5fd3e6)}
@@ -857,6 +900,10 @@ function recordCase(G){
   if (Object.keys(OUT).every(k => CR.outs[k])) give('outs');
   G.meta = {gain, before, after:lvlOf(CR.xp), unlocked: CR.lvlMax > lvlBefore ? CR.lvlMax : 0, ach:newAch.slice(), xpAfter:CR.xp};
   saveCareer(); save();
+  try { if (window.BWAuth && BWAuth.logGame) BWAuth.logGame({story:G.sc.story, truth:G.truth, dec:G.decision || 'none', out:G.res.kind, grade:sc.grade, score:Math.round(sc.s),
+    lvl:G.lvl || 1, env:G.sc.E, clim:G.sc.clim || 0, mode:G.daily ? 'daily' : G.arch ? 'archive' : 'case', tools:Object.keys(G.done).filter(k => G.done[k]).slice(0, 12),
+    hrs:Math.round(G.t*10)/10, dAt:G.decidedAt != null ? Math.round(G.decidedAt*10)/10 : -1, esc:Math.round(G.esc || 0),
+    secs:G.wall ? Math.min(86400, Math.round((Date.now() - G.wall)/1000)) : 0, right:!!G.decision && PAY[G.decision][G.truth] === 100, sup:o.sup || 0}); } catch(e){}
 }
 function usedTools(G){
   const m = {track:'🛰️', p8:'✈️', sat:'📷', sigint:'📻', registry:'🔍', humint:'🤝', port:'🏗️', close:'🚢'};
@@ -1495,10 +1542,11 @@ function casesHTML(){
   <div class="row" style="margin-top:10px"><button class="btn" data-act="rnd" style="flex:1">New random case</button></div>`;
 }
 let moreOpen = typeof matchMedia === 'function' ? !matchMedia('(max-width:760px)').matches : true;
-function gcEvent(p){ try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path:p, title:p, event:true}); } catch(e){} }
+function gcEvent(p){ if (String(p).startsWith('case-start') && GS){ GS.wall = Date.now(); try { window.BWAuth && BWAuth.logStart && BWAuth.logStart(); } catch(e){} }
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path:p, title:p, event:true}); } catch(e){} }
 function acctHTML(){
   const A = window.BWAuth; if (!A || !A.user) return '';
-  return `<div class="acct">${I('person',14)}<span>${esc(A.user.name)}</span>${A.online != null ? `<em class="onl" title="Players active in the last 2 minutes"><i></i>${A.online} online</em>` : ''}${A.admin ? '<button class="btn" data-auth="stats">Players</button>' : ''}<button class="btn" data-auth="out">Sign out</button></div>`;
+  return `<div class="acct">${I('person',14)}<span>${esc(A.user.name)}</span>${A.online != null ? `<em class="onl" title="Players active in the last 2 minutes"><i></i>${A.online} online</em>` : ''}${A.admin ? '<button class="btn" data-auth="stats">Admin</button>' : ''}<button class="btn" data-auth="out">Sign out</button></div>`;
 }
 function goBar(){
   const dr = CR.daily[today()];
@@ -1973,8 +2021,6 @@ function show(m, err){
   if (m !== 'loading') mode = m;
   box.hidden = false; document.body.classList.add('authon');
   if (m === 'loading'){ box.innerHTML = frameHTML(`<h1 id="auth-h">Border Watch</h1><p class="mute">Connecting…</p>`); return; }
-  if (m === 'stats'){ box.innerHTML = frameHTML(`<h1 id="auth-h">Players</h1><div id="auth-stats"><p class="mute">Loading…</p></div>
-    <div class="row" style="margin-top:12px"><button class="btn" data-auth="refresh">Refresh</button><button class="btn pri" data-auth="close">Back to game</button></div>`); loadStats(); return; }
   const up = m === 'signup', reset = m === 'reset';
   box.innerHTML = frameHTML(`<h1 id="auth-h">${reset ? 'Reset password' : up ? 'Create account' : 'Sign in'}</h1>
     ${reset ? '' : `<div class="atabs" role="tablist"><button role="tab" class="${up?'':'on'}" aria-selected="${!up}" data-auth="signin">Sign in</button><button role="tab" class="${up?'on':''}" aria-selected="${up}" data-auth="signup">New account</button></div>`}
@@ -1987,10 +2033,10 @@ function show(m, err){
     </form>
     ${reset ? `<button class="alink" data-auth="signin">Back to sign in</button>` : `<div class="aor"><span>or</span></div><button class="btn big" data-auth="google">Continue with Google</button>
     ${up ? '' : `<button class="alink" data-auth="reset">Forgot password?</button>`}`}
-    <p class="mute xs" style="margin-top:10px">Your account stores your analyst name, email and when you sign in. Nothing else.</p>`);
+    <p class="mute xs" style="margin-top:10px">Your account stores your analyst name, email, when you sign in, and your case results (choices and scores). Nothing else.</p>`);
   const f = box.querySelector('input'); if (f && !matchMedia('(pointer:coarse)').matches) f.focus();
 }
-function hide(){ box.hidden = true; box.innerHTML = ''; document.body.classList.remove('authon'); if (statsTimer) clearInterval(statsTimer); statsTimer = null; }
+function hide(){ if (mode === 'admin') mode = 'signin'; box.hidden = true; box.innerHTML = ''; document.body.classList.remove('authon'); if (statsTimer) clearInterval(statsTimer); statsTimer = null; }
 const MSG = {'auth/invalid-credential':'Wrong email or password.', 'auth/wrong-password':'Wrong email or password.', 'auth/user-not-found':'Wrong email or password.',
   'auth/email-already-in-use':'That email already has an account. Sign in instead.', 'auth/invalid-email':'That email address doesn’t look right.',
   'auth/weak-password':'Use at least 6 characters for the password.', 'auth/too-many-requests':'Too many tries. Wait a minute and try again.',
@@ -2018,33 +2064,236 @@ document.addEventListener('click', e => {
   if (k === 'google') return run(() => F.signInWithPopup(auth, new F.GoogleAuthProvider()));
   if (k === 'out'){ stopBeat(); mode = 'signin'; const u = A.user; A.online = null; try { if (u) sessionStorage.removeItem('bw-login-' + u.uid); } catch(e){}
     return (u ? F.deleteDoc(F.doc(db, 'presence', u.uid)).catch(() => {}) : Promise.resolve()).then(() => F.signOut(auth)); }
-  if (k === 'stats' && A.admin) return show('stats');
-  if (k === 'refresh') return loadStats();
+  if (k === 'stats' && A.admin) return openAdmin();
   if (k === 'close') return hide();
 });
 
-// ---------- admin stats (only readable by accounts listed in /admins) ----------
-async function loadStats(){
-  const el = document.getElementById('auth-stats'); if (!el) return;
-  if (!statsTimer) statsTimer = setInterval(loadStats, 30000);
+// ---------- player activity (written by every signed-in player, readable only by admins) ----------
+const DEVICE = () => { try { return matchMedia('(pointer:coarse)').matches ? 'phone' : 'desktop'; } catch(e){ return 'desktop'; } };
+A.logStart = () => { if (!A.user || !db) return; F.updateDoc(F.doc(db, 'users', A.user.uid), {starts:F.increment(1), device:DEVICE(), lastSeen:F.serverTimestamp()}).catch(e => console.warn('log start', e)); };
+A.logGame = g => { if (!A.user || !db) return; const uid = A.user.uid, dev = DEVICE();
+  F.addDoc(F.collection(db, 'games'), {...g, uid, name:A.user.name, device:dev, at:F.serverTimestamp()}).catch(e => console.warn('log game', e));
+  F.updateDoc(F.doc(db, 'users', uid), {cases:F.increment(1), lastCase:F.serverTimestamp(), device:dev}).catch(() => {}); };
+
+// ---------- admin dashboard (only readable by accounts listed in /admins) ----------
+const AD = {tab:'overview', q:'', sort:'seen', sel:null, mine:false, data:null, err:null, loading:false, online:new Set(), at:0};
+const DAY = 864e5, msOf = d => d && d.toMillis ? d.toMillis() : d && d.ms != null ? d.ms : 0;
+const dkey = ms => { const d = new Date(ms); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const when = ms => ms ? new Date(ms).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '—';
+const ago = ms => { if (!ms) return 'never'; const s = (Date.now() - ms)/1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s/60)+' min ago' : s < 86400 ? Math.round(s/3600)+' h ago' : Math.round(s/86400)+' d ago'; };
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+const mins = s => s ? (s < 60 ? s + ' s' : (s/60).toFixed(s < 600 ? 1 : 0) + ' min') : '—';
+const lab = (o, k, f) => { try { return o && o[k] ? f(o[k]) : k; } catch(e){ return k; } };
+const storyName = k => lab(typeof STORIES !== 'undefined' ? STORIES : null, k, v => v.name);
+const envName = k => lab(typeof ENVS !== 'undefined' ? ENVS : null, k, v => v.name);
+const outName = k => lab(typeof OUT !== 'undefined' ? OUT : null, k, v => v.h);
+const outGood = k => { try { return OUT[k].g; } catch(e){ return false; } };
+const decName = k => k === 'none' ? 'No order in time' : lab(typeof DEC !== 'undefined' ? DEC : null, k, v => v.name);
+const toolName = k => k === 'close' ? 'Frigate close look' : lab(typeof TASKNAME !== 'undefined' ? TASKNAME : null, k, v => v);
+const TRUTH = {D:'Hostile op', S:'Pressure probe', L:'Routine'};
+const GC = {A:'var(--green)', B:'var(--green)', C:'var(--amber)', D:'var(--red)', F:'var(--red)'};
+
+async function loadAdmin(){
+  if (AD.loading) return; AD.loading = true; AD.err = null; drawAdmin();
   try {
-    const now = Date.now(), day = new Date(); day.setHours(0,0,0,0);
-    const users = F.collection(db, 'users'), logins = F.collection(db, 'logins'), ts = ms => F.Timestamp.fromMillis(ms);
-    // the admin's own account is left out of every number below
-    const me = A.user && A.user.uid, ms = d => d && d.toMillis ? d.toMillis() : d && d.ms != null ? d.ms : 0;
-    const [all, mine, on, wk] = await Promise.all([
-      F.getCountFromServer(users), F.getDoc(F.doc(db, 'users', me)),
-      F.getCountFromServer(onlineQ()),
-      F.getDocs(F.query(logins, F.where('at', '>=', ts(now - 7*864e5)), F.orderBy('at', 'desc')))]);
-    const others = wk.docs.map(d => d.data()).filter(v => v.uid !== me);
-    const cnt = {all:{data:() => ({count: Math.max(0, all.data().count - (mine.exists() ? 1 : 0))})},
-      today:{data:() => ({count: others.filter(v => ms(v.at) >= day.getTime()).length})}, week:{data:() => ({count: others.length})}};
-    const today = cnt.today, week = cnt.week, recent = {docs: others.slice(0, 30).map(v => ({data:() => v}))};
-    const n = q => q.data().count, t = d => { const x = d && d.toDate ? d.toDate() : null; return x ? x.toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '…'; };
-    el.innerHTML = `<div class="astats"><div><b>${n(on)}</b><small>online now</small></div><div><b>${n(cnt.all)}</b><small>accounts</small></div><div><b>${n(today)}</b><small>logins today</small></div><div><b>${n(week)}</b><small>last 7 days</small></div></div>
-      <label class="seclbl">Recent logins</label><ol class="alog">${recent.docs.map(d => { const v = d.data(); return `<li><span>${h(v.name)}</span><time>${t(v.at)}</time></li>`; }).join('') || '<li class="mute">No logins yet.</li>'}</ol>
-      <p class="mute xs">Online = active in the last ${ONLINE_MIN} minutes. Your own admin account is not counted. Updates every 30 s.</p>`;
-  } catch(e){ el.innerHTML = `<p class="no">Couldn’t load stats (${h(e.code || 'error')}).</p>`; }
+    const now = Date.now(), ts = ms => F.Timestamp.fromMillis(ms);
+    const [us, lg, gm, on] = await Promise.all([
+      F.getDocs(F.collection(db, 'users')),
+      F.getDocs(F.query(F.collection(db, 'logins'), F.where('at', '>=', ts(now - 30*DAY)), F.orderBy('at', 'desc'))),
+      F.getDocs(F.query(F.collection(db, 'games'), F.where('at', '>=', ts(now - 90*DAY)), F.orderBy('at', 'desc'), F.limit(5000))).catch(e => { console.warn('games', e); return {docs:[], err:e}; }),
+      F.getDocs(onlineQ())]);
+    AD.data = {users:us.docs.map(d => ({uid:d.id, ...d.data()})), logins:lg.docs.map(d => d.data()), games:gm.docs.map(d => d.data()), gamesErr:gm.err ? (gm.err.code || 'error') : null};
+    AD.online = new Set(on.docs.map(d => d.id)); AD.at = Date.now();
+  } catch(e){ AD.err = e.code || e.message || 'error'; console.warn('admin', e); }
+  AD.loading = false; drawAdmin();
+}
+async function pollOnline(){ try { const on = await F.getDocs(onlineQ()); AD.online = new Set(on.docs.map(d => d.id)); const me = A.user && A.user.uid;
+  const el = document.getElementById('adm-onl'); if (el) el.textContent = [...AD.online].filter(u => u !== me).length; } catch(e){} }
+
+function view(){
+  const D = AD.data, me = A.user && A.user.uid; if (!D) return null;
+  const users = D.users.filter(u => u.uid !== me);
+  const logins = D.logins.filter(v => v.uid !== me);
+  const games = D.games.filter(v => AD.mine || v.uid !== me);
+  const per = {};
+  for (const g of D.games) (per[g.uid] = per[g.uid] || {g:[], l:[]}).g.push(g);
+  for (const l of D.logins) (per[l.uid] = per[l.uid] || {g:[], l:[]}).l.push(l);
+  const rows = users.map(u => { const p = per[u.uid] || {g:[], l:[]}, sc = p.g.map(g => g.score || 0);
+    return {...u, joined:msOf(u.createdAt), seen:Math.max(msOf(u.lastSeen), msOf(u.lastLogin), msOf(u.lastCase)), nLog:u.logins || 0, nCase:Math.max(u.cases || 0, p.g.length), starts:u.starts || 0,
+      avg:sc.length ? Math.round(sc.reduce((a,b) => a+b, 0)/sc.length) : null, best:p.g.map(g => g.grade).sort()[0] || '—',
+      right:p.g.filter(g => g.right).length, games:p.g, lg:p.l, on:AD.online.has(u.uid)}; });
+  return {users, logins, games, rows, me};
+}
+
+function bars(series, opt){
+  const W = 320, H = 110, n = series.length, max = Math.max(1, ...series.map(s => s.v)), bw = W / n;
+  return `<svg class="adm-chart" viewBox="-14 0 ${W + 28} ${H + 18}" role="img" aria-label="${h(opt.title)}">
+    <line x1="-14" y1="${H}" x2="${W + 14}" y2="${H}" stroke="var(--line)" />
+    ${series.map((s, i) => { const bh = Math.round(s.v / max * (H - 14)); return `<g><title>${h(s.label)}: ${s.v}</title>
+      <rect x="${(i*bw + bw*.15).toFixed(1)}" y="${H - bh}" width="${(bw*.7).toFixed(1)}" height="${Math.max(bh, 1)}" rx="1.5" fill="${opt.color || 'var(--acc)'}" opacity="${s.v ? 1 : .25}"/>
+      ${s.v && n <= 14 ? `<text x="${(i*bw + bw/2).toFixed(1)}" y="${H - bh - 3}" text-anchor="middle" class="v">${s.v}</text>` : ''}</g>`; }).join('')}
+    ${series.map((s, i) => s.x ? `<text x="${(i*bw + bw/2).toFixed(1)}" y="${H + 13}" text-anchor="middle" class="x">${h(s.x)}</text>` : '').join('')}
+  </svg>`;
+}
+function hlist(title, items, total, opt = {}){
+  const max = Math.max(1, ...items.map(i => i.n));
+  return `<section class="adm-card"><h3>${h(title)}</h3>${items.length ? `<ul class="hl">${items.map(i => `<li><div class="hl-t"><span>${h(i.label)}</span><b>${i.n}${total ? ` <small>${pct(i.n, total)}</small>` : ''}</b></div>
+    <div class="hl-b"><i style="width:${(i.n/max*100).toFixed(1)}%;background:${i.color || 'var(--acc)'}"></i></div>${i.note ? `<small class="hl-n">${h(i.note)}</small>` : ''}</li>`).join('')}</ul>` : '<p class="mute">No cases yet.</p>'}${opt.foot ? `<p class="mute xs">${opt.foot}</p>` : ''}</section>`;
+}
+const countBy = (arr, f) => { const m = {}; for (const x of arr){ const k = f(x); if (k == null) continue; m[k] = (m[k] || 0) + 1; } return m; };
+const sortE = m => Object.entries(m).sort((a, b) => b[1] - a[1]);
+const avgOf = arr => arr.length ? Math.round(arr.reduce((s, g) => s + (g.score || 0), 0) / arr.length) : '—';
+
+function overview(V){
+  const now = Date.now(), t0 = new Date(); t0.setHours(0,0,0,0); const today = t0.getTime();
+  const G = V.games, L = V.logins, U = V.rows;
+  const activeSince = ms => new Set([...L.filter(l => msOf(l.at) >= ms).map(l => l.uid), ...G.filter(g => msOf(g.at) >= ms).map(g => g.uid), ...U.filter(u => u.seen >= ms).map(u => u.uid)]).size;
+  const right = G.filter(g => g.right).length;
+  const secs = G.map(g => g.secs).filter(s => s > 0 && s < 4*3600).sort((a, b) => a - b), medSecs = secs.length ? secs[secs.length >> 1] : 0;
+  const starts = U.reduce((a, u) => a + u.starts, 0), finished = U.reduce((a, u) => a + u.nCase, 0);
+  const returning = U.filter(u => u.nLog > 1).length, played = U.filter(u => u.nCase > 0).length;
+  const K = [
+    ['Online now', `<span id="adm-onl">${[...AD.online].filter(u => u !== V.me).length}</span>`, 'active in the last 2 min', 'var(--green)'],
+    ['Accounts', U.length, `${U.filter(u => u.joined >= now - 7*DAY).length} new this week · ${U.filter(u => u.joined >= today).length} today`],
+    ['Active today', activeSince(today), 'signed in, seen or played'],
+    ['Active 7 days', activeSince(now - 7*DAY), `${activeSince(now - 30*DAY)} in 30 days`],
+    ['Logins today', L.filter(l => msOf(l.at) >= today).length, `${L.filter(l => msOf(l.at) >= now - 7*DAY).length} in 7 days`],
+    ['Cases finished', G.length, `${G.filter(g => msOf(g.at) >= today).length} today · last 90 days`],
+    ['Finish rate', starts ? pct(Math.min(finished, starts), starts) : '—', `${finished} finished of ${starts} started`],
+    ['Average score', avgOf(G), 'out of 100'],
+    ['Right call', pct(right, G.length), 'best order for the real situation'],
+    ['Time per case', mins(medSecs), 'median, real time'],
+    ['Came back', pct(returning, U.length), `${returning} signed in more than once`],
+    ['Have played', pct(played, U.length), `${played} accounts finished a case`],
+    ['Chip supply lost', G.reduce((a, g) => a + (g.sup || 0), 0) + ' wk', 'total across all cases'],
+  ];
+  const days = [...Array(14)].map((_, i) => { const d = new Date(today); d.setDate(d.getDate() - (13 - i)); return {k:dkey(d.getTime()), x:i % 2 ? '' : (d.getMonth()+1)+'/'+d.getDate(), label:d.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'})}; });
+  const actPer = days.map(d => ({...d, v:new Set([...L.filter(l => dkey(msOf(l.at)) === d.k).map(l => l.uid), ...G.filter(g => dkey(msOf(g.at)) === d.k).map(g => g.uid)]).size}));
+  const casePer = days.map(d => ({...d, v:G.filter(g => dkey(msOf(g.at)) === d.k).length}));
+  const newPer = days.map(d => ({...d, v:U.filter(u => u.joined && dkey(u.joined) === d.k).length}));
+  const hrs = [...Array(24)].map((_, i) => ({x:i % 6 ? '' : String(i).padStart(2,'0'), label:String(i).padStart(2,'0')+':00', v:0}));
+  for (const x of [...L, ...G]){ const m = msOf(x.at); if (m) hrs[new Date(m).getHours()].v++; }
+  const byDec = countBy(G, g => g.dec), byOut = countBy(G, g => g.out), byGrade = countBy(G, g => g.grade);
+  const byStory = countBy(G, g => g.story), byEnv = countBy(G, g => g.env), byMode = countBy(G, g => g.mode), byDev = countBy(U.filter(u => u.device), u => u.device), byLvl = countBy(G, g => 'Clearance ' + (g.lvl || 1));
+  const tools = {}; for (const g of G) for (const t of g.tools || []) tools[t] = (tools[t] || 0) + 1;
+  const rightIn = arr => pct(arr.filter(g => g.right).length, arr.length);
+  const truthRows = ['D','S','L'].map(T => { const a = G.filter(g => g.truth === T); return {label:TRUTH[T], n:a.length, note:a.length ? `right call ${rightIn(a)} · avg score ${avgOf(a)}` : '', color:{D:'#FF6A5A', S:'#E59AD0', L:'#56B4E9'}[T]}; });
+  return `<div class="adm-kpis">${K.map(k => `<div class="kpi"><small>${k[0]}</small><b style="${k[3] ? 'color:'+k[3] : ''}">${k[1]}</b><span>${k[2]}</span></div>`).join('')}</div>
+    <div class="adm-grid">
+      <section class="adm-card"><h3>Active players per day</h3>${bars(actPer, {title:'Active players per day'})}</section>
+      <section class="adm-card"><h3>Cases finished per day</h3>${bars(casePer, {title:'Cases per day', color:'var(--violet)'})}</section>
+      <section class="adm-card"><h3>New accounts per day</h3>${bars(newPer, {title:'New accounts per day', color:'var(--green)'})}</section>
+      <section class="adm-card"><h3>When players play</h3>${bars(hrs, {title:'Activity by hour', color:'var(--amber)'})}<p class="mute xs">Logins and finished cases by hour of day, your local time.</p></section>
+      ${hlist('What the ship really was', truthRows, G.length)}
+      ${hlist('Orders given', sortE(byDec).map(([k, n]) => ({label:decName(k), n, note:'right call ' + rightIn(G.filter(g => g.dec === k))})), G.length)}
+      ${hlist('Grades', 'ABCDF'.split('').map(k => ({label:'Grade ' + k, n:byGrade[k] || 0, color:GC[k]})), G.length)}
+      ${hlist('Outcomes', sortE(byOut).map(([k, n]) => ({label:outName(k), n, color:outGood(k) ? 'var(--green)' : 'var(--red)'})), G.length, {foot:'Green = a good ending, red = a bad one.'})}
+      ${hlist('Situations', sortE(byStory).map(([k, n]) => ({label:storyName(k), n, note:'right call ' + rightIn(G.filter(g => g.story === k))})), G.length, {foot:'A low right-call rate means that situation is hard to read.'})}
+      ${hlist('Checks used', sortE(tools).map(([k, n]) => ({label:toolName(k), n, note:'in ' + pct(n, G.length) + ' of cases'})), 0)}
+      ${hlist('Conditions', sortE(byEnv).map(([k, n]) => ({label:envName(k), n, note:'avg score ' + avgOf(G.filter(g => g.env === k))})), G.length)}
+      ${hlist('Case type', sortE(byMode).map(([k, n]) => ({label:{case:'Free case', daily:'Daily brief', archive:'Past daily brief'}[k] || k, n})), G.length)}
+      ${hlist('Clearance level', sortE(byLvl).map(([k, n]) => ({label:k, n})), G.length)}
+      ${hlist('Devices (players)', sortE(byDev).map(([k, n]) => ({label:k === 'phone' ? 'Phone / touch' : 'Desktop', n})), Object.values(byDev).reduce((a, b) => a + b, 0))}
+    </div>`;
+}
+
+function players(V){
+  if (AD.sel){ const u = V.rows.find(r => r.uid === AD.sel); if (u) return player(u); AD.sel = null; }
+  const q = AD.q.trim().toLowerCase();
+  const S = {seen:(a, b) => b.seen - a.seen, joined:(a, b) => b.joined - a.joined, logins:(a, b) => b.nLog - a.nLog, cases:(a, b) => b.nCase - a.nCase,
+    score:(a, b) => (b.avg ?? -1) - (a.avg ?? -1), name:(a, b) => String(a.name).localeCompare(String(b.name))};
+  const rows = V.rows.filter(r => !q || String(r.name || '').toLowerCase().includes(q)).sort((a, b) => (b.on - a.on) || S[AD.sort](a, b));
+  return `<div class="adm-bar"><input type="search" id="adm-q" placeholder="Search players" value="${h(AD.q)}" aria-label="Search players">
+      <select id="adm-sort" aria-label="Sort players">${[['seen','Last active'],['joined','Newest'],['logins','Most logins'],['cases','Most cases'],['score','Best average'],['name','Name']].map(([k, l]) => `<option value="${k}"${AD.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <button class="btn" data-adm="csv-players">Export CSV</button></div>
+    <p class="mute xs">${rows.length} of ${V.rows.length} players. Tap a player to see their history.</p>
+    <ul class="adm-list">${rows.map(r => `<li><button class="prow" data-adm="sel" data-uid="${h(r.uid)}">
+      <div class="pr-1">${r.on ? '<i class="dot" title="Online now"></i>' : ''}<b>${h(r.name || 'Analyst')}</b><span class="g" style="color:${GC[r.best] || 'var(--dim)'}">${h(r.best)}</span></div>
+      <div class="pr-2"><span>Active <b>${ago(r.seen)}</b></span><span>Joined ${r.joined ? new Date(r.joined).toLocaleDateString() : '—'}</span><span>${r.nLog} logins</span><span>${r.nCase} cases${r.starts > r.nCase ? ` / ${r.starts} started` : ''}</span><span>avg ${r.avg ?? '—'}</span>${r.device ? `<span>${h(r.device)}</span>` : ''}</div>
+    </button></li>`).join('') || '<li class="mute">No players match.</li>'}</ul>`;
+}
+function player(u){
+  const g = u.games, fav = sortE(countBy(g, x => x.dec))[0];
+  const tl = {}; for (const x of g) for (const t of x.tools || []) tl[t] = (tl[t] || 0) + 1;
+  const topT = sortE(tl)[0], secs = g.map(x => x.secs).filter(s => s > 0 && s < 4*3600);
+  return `<button class="btn" data-adm="back">← All players</button>
+    <h2 class="adm-name">${u.on ? '<i class="dot" title="Online now"></i>' : ''}${h(u.name || 'Analyst')}</h2>
+    <p class="mute xs">Account ID ${h(u.uid)}</p>
+    <div class="adm-kpis">${[
+      ['Joined', u.joined ? when(u.joined) : '—'], ['Last active', ago(u.seen)], ['Logins', u.nLog], ['Cases', `${u.nCase}${u.starts ? ' / ' + u.starts + ' started' : ''}`],
+      ['Average score', u.avg ?? '—'], ['Best grade', u.best], ['Right call', pct(u.right, g.length)], ['Time per case', mins(secs.length ? Math.round(secs.reduce((a, b) => a + b, 0)/secs.length) : 0)],
+      ['Favourite order', fav ? decName(fav[0]) : '—'], ['Most used check', topT ? toolName(topT[0]) : '—'], ['Device', u.device || '—'], ['Daily briefs', g.filter(x => x.mode === 'daily').length]
+    ].map(k => `<div class="kpi"><small>${k[0]}</small><b class="sm">${h(k[1])}</b></div>`).join('')}</div>
+    <h3 class="adm-sub">Cases (${g.length})</h3>${caseList(g, false)}
+    <h3 class="adm-sub">Logins, last 30 days (${u.lg.length})</h3>
+    <ol class="alog">${u.lg.map(l => `<li><span>${when(msOf(l.at))}</span><time>${ago(msOf(l.at))}</time></li>`).join('') || '<li class="mute">None in the last 30 days.</li>'}</ol>`;
+}
+function caseList(G, names){
+  return `<ul class="adm-cases">${G.slice(0, 150).map(g => `<li>
+    <div class="c-1"><span class="g" style="color:${GC[g.grade] || 'var(--dim)'}">${h(g.grade)}</span><b>${h(g.score)}</b>${names ? `<button class="alink2" data-adm="sel" data-uid="${h(g.uid)}">${h(g.name)}</button>` : '<span></span>'}<time>${when(msOf(g.at))}</time></div>
+    <div class="c-2">${h(storyName(g.story))} <em>· really ${h(TRUTH[g.truth] || g.truth)}</em></div>
+    <div class="c-3"><span class="${g.right ? 'ok' : 'no'}">${g.right ? '✓' : '✗'} ${h(decName(g.dec))}</span><span style="color:${outGood(g.out) ? 'var(--green)' : 'var(--red)'}">${h(outName(g.out))}</span></div>
+    <div class="c-4"><span>${h(envName(g.env))}</span><span>${(g.tools || []).length} checks</span><span>decided ${g.dAt >= 0 ? 'at ' + g.dAt + ' h' : 'never'}</span><span>escalation ${h(g.esc)}</span><span>${mins(g.secs)}</span><span>${h({case:'free case', daily:'daily brief', archive:'past brief'}[g.mode] || g.mode)}</span>${g.device ? `<span>${h(g.device)}</span>` : ''}</div>
+  </li>`).join('') || '<li class="mute">No finished cases yet.</li>'}</ul>${G.length > 150 ? `<p class="mute xs">Showing the latest 150 of ${G.length}. Export CSV for all of them.</p>` : ''}`;
+}
+function cases(V){
+  return `<div class="adm-bar"><label class="chk"><input type="checkbox" id="adm-mine"${AD.mine ? ' checked' : ''}> Include my own games</label><button class="btn" data-adm="csv-cases">Export CSV</button></div>
+    ${V.games.length ? '' : `<p class="mute">${AD.data.gamesErr ? `Couldn’t read cases (${h(AD.data.gamesErr)}). Publish the new Firestore rules first.` : 'No finished cases yet. They are recorded from now on, for signed-in players.'}</p>`}
+    ${V.games.length ? caseList(V.games, true) : ''}`;
+}
+function loginsTab(V){
+  const L = V.logins;
+  return `<p class="mute xs">${L.length} logins in the last 30 days by ${new Set(L.map(l => l.uid)).size} players. A reload is not a new login.</p>
+    <ol class="alog tall">${L.slice(0, 300).map(l => `<li><button class="alink2" data-adm="sel" data-uid="${h(l.uid)}">${h(l.name)}</button><time>${when(msOf(l.at))} · ${ago(msOf(l.at))}</time></li>`).join('') || '<li class="mute">No logins yet.</li>'}</ol>`;
+}
+function drawAdmin(){
+  if (mode !== 'admin') return;
+  const T = [['overview','Overview'],['players','Players'],['cases','Cases'],['logins','Logins']];
+  const ae = document.activeElement, keep = ae && ae.id === 'adm-q' ? ae.selectionStart : null;
+  const old = box.querySelector('.adm-b'), top = old ? old.scrollTop : 0;
+  const V = view();
+  const body = AD.err ? `<p class="no">Couldn’t load the dashboard (${h(AD.err)}).</p>` : !V ? '<p class="mute">Loading…</p>'
+    : AD.tab === 'players' ? players(V) : AD.tab === 'cases' ? cases(V) : AD.tab === 'logins' ? loginsTab(V) : overview(V);
+  box.innerHTML = `<div class="adm"><header class="adm-h"><div class="adm-t">${LOGO_HTML()}<span>LATTICE</span><em>Admin</em></div>
+      <span class="adm-u">${AD.loading ? 'Updating…' : AD.at ? 'Updated ' + new Date(AD.at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : ''}</span>
+      <button class="btn" data-adm="refresh"${AD.loading ? ' disabled' : ''}>Refresh</button><button class="btn pri" data-auth="close">Back to game</button></header>
+    <nav class="adm-tabs" role="tablist">${T.map(([k, l]) => `<button role="tab" aria-selected="${AD.tab === k}" class="${AD.tab === k ? 'on' : ''}" data-adm="tab" data-t="${k}">${l}</button>`).join('')}</nav>
+    <main class="adm-b">${body}<p class="mute xs adm-foot">Your own admin account is left out of every number. Case results are recorded only for signed-in players, starting with this version. Emails are not stored in the database: see them in Firebase console → Authentication → Users.</p></main></div>`;
+  const nb = box.querySelector('.adm-b'); if (nb) nb.scrollTop = top;
+  if (keep != null){ const q = document.getElementById('adm-q'); if (q){ q.focus(); q.setSelectionRange(keep, keep); } }
+}
+const csvCell = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function download(name, rows){
+  const blob = new Blob(['﻿' + rows.map(r => r.map(csvCell).join(',')).join('\n')], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function exportCSV(kind){
+  const V = view(); if (!V) return; const d = dkey(Date.now()), iso = ms => ms ? new Date(ms).toISOString() : '';
+  if (kind === 'players') download(`border-watch-players-${d}.csv`, [['name','account_id','joined','last_active','logins','cases_finished','cases_started','avg_score','best_grade','right_calls','device','online_now'],
+    ...V.rows.map(r => [r.name, r.uid, iso(r.joined), iso(r.seen), r.nLog, r.nCase, r.starts, r.avg ?? '', r.best, r.right, r.device || '', r.on ? 'yes' : 'no'])]);
+  else download(`border-watch-cases-${d}.csv`, [['finished_at','player','account_id','situation','truth','order','right_call','outcome','grade','score','condition','pressure','clearance','mode','checks','checks_used','game_hours','decided_at_h','escalation','real_seconds','chip_weeks_lost','device'],
+    ...V.games.map(g => [iso(msOf(g.at)), g.name, g.uid, storyName(g.story), TRUTH[g.truth] || g.truth, decName(g.dec), g.right ? 'yes' : 'no', outName(g.out), g.grade, g.score, envName(g.env), ['Calm','Tense','Hot'][g.clim] || g.clim, g.lvl, g.mode, (g.tools || []).length, (g.tools || []).join(' '), g.hrs, g.dAt, g.esc, g.secs, g.sup, g.device || ''])]);
+}
+box.addEventListener('click', e => {
+  const el = e.target.closest('[data-adm]'); if (!el || mode !== 'admin' || el.disabled) return; e.preventDefault();
+  const k = el.dataset.adm, toTop = () => { const b = box.querySelector('.adm-b'); if (b) b.scrollTop = 0; };
+  if (k === 'tab'){ AD.tab = el.dataset.t; AD.sel = null; drawAdmin(); toTop(); }
+  else if (k === 'sel'){ AD.tab = 'players'; AD.sel = el.dataset.uid; drawAdmin(); toTop(); }
+  else if (k === 'back'){ AD.sel = null; drawAdmin(); toTop(); }
+  else if (k === 'refresh') loadAdmin();
+  else if (k === 'csv-players') exportCSV('players');
+  else if (k === 'csv-cases') exportCSV('cases');
+});
+box.addEventListener('input', e => {
+  if (mode !== 'admin') return;
+  if (e.target.id === 'adm-q'){ AD.q = e.target.value; drawAdmin(); }
+  else if (e.target.id === 'adm-sort'){ AD.sort = e.target.value; drawAdmin(); }
+  else if (e.target.id === 'adm-mine'){ AD.mine = e.target.checked; drawAdmin(); }
+});
+function openAdmin(){
+  mode = 'admin'; box.hidden = false; document.body.classList.add('authon'); AD.sel = null;
+  drawAdmin(); loadAdmin();
+  if (statsTimer) clearInterval(statsTimer); statsTimer = setInterval(pollOnline, 30000);
 }
 if (FIREBASE_CONFIG) boot().catch(e => { console.warn('accounts', e); show('signin', 'Could not reach the account service. Check your connection and reload.'); });
 </script>
