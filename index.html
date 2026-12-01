@@ -659,6 +659,10 @@ body.authon{overflow:hidden}
 .trail li{display:flex;gap:10px;padding:3px 0 3px 10px}.trail time{color:var(--dim);font-family:var(--mono);min-width:48px}
 .lb{list-style:none;margin:0;padding:0}.lb li{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line2);font-size:14px}
 .lb em{font-style:normal;color:var(--dim);min-width:18px}.lb span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb b{white-space:nowrap}
+.hist{display:flex;flex-direction:column;gap:6px;margin:12px 0}.hist h3{margin:0 0 2px;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.hist .pk small{font-size:12px}.hist .gr{flex:none;font:700 13px var(--mono);color:var(--green)}.hist-note{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--amber);background:rgba(239,196,63,.08)}
+.card.real{border-color:var(--amber)}.card.real h3{margin:4px 0 2px;font-size:16px}.rl{margin:0;display:flex;flex-direction:column;gap:6px}.rl dt{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--amber)}.rl dd{margin:0;font-size:14px;line-height:1.45}
+.card.real a{color:var(--acc)}
 .packs{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}.packs h3{margin:0 0 2px;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .pk{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;text-align:left;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;cursor:pointer}
 .pk.on{border-color:var(--acc);background:rgba(95,211,230,.08)}.pk b{display:block;font-size:14px}.pk small{display:block;color:var(--dim);font-size:12px;line-height:1.35}.pk>span:first-child{flex:1;min-width:0}
@@ -926,6 +930,7 @@ function recordCase(G){
   const sc = score(G), o = OUT[G.res.kind], before = lvlOf(CR.xp), lvlBefore = CR.lvlMax;
   const base = Math.round(XPG[sc.grade] * (1 + 0.1*(G.lvl-1))) + (CR.bests[G.truth] ? 0 : 50);
   CR.cases++; sessionCases++;
+  if (G.hist){ CR.hist = CR.hist || {}; const was = CR.hist[G.hist]; if (!was || 'ABCDF'.indexOf(sc.grade) < 'ABCDF'.indexOf(was)) CR.hist[G.hist] = sc.grade; }
   // skill rating (Elo-like): beat what was expected for this case's difficulty and it rises
   const win = 'AB'.includes(sc.grade), dif = G.dda ? G.dda.d : caseDiff(G.seed), sk0 = CR.sk ?? 0.4;
   CR.sk = +clamp(sk0 + 0.2*(sc.s/100 - (0.5 + 0.4*(sk0 - dif))), 0, 1).toFixed(3);
@@ -965,7 +970,7 @@ function recordCase(G){
   try { BWT.cf++; BWT.log('end-' + sc.grade + Math.round(sc.s)); } catch(e){}
   saveCareer(); save();
   try { if (window.BWAuth && BWAuth.logGame) BWAuth.logGame({story:G.sc.story, truth:G.truth, dec:G.decision || 'none', out:G.res.kind, grade:sc.grade, score:Math.round(sc.s),
-    lvl:G.lvl || 1, env:G.sc.E, clim:G.sc.clim || 0, mode:G.daily ? 'daily' : G.arch ? 'archive' : 'case', tools:Object.keys(G.done).filter(k => G.done[k]).slice(0, 12),
+    lvl:G.lvl || 1, env:G.sc.E, clim:G.sc.clim || 0, mode:G.daily ? 'daily' : G.arch ? 'archive' : G.hist ? 'history' : 'case', tools:Object.keys(G.done).filter(k => G.done[k]).slice(0, 12),
     hrs:Math.round(G.t*10)/10, dAt:G.decidedAt != null ? Math.round(G.decidedAt*10)/10 : -1, esc:Math.round(G.esc || 0),
     secs:G.wall ? Math.min(86400, Math.round((Date.now() - G.wall)/1000)) : 0, right:!!G.decision && PAY[G.decision][G.truth] === 100, sup:o.sup || 0,
     diff:dif, tgt:G.dda ? G.dda.t : -1, why:G.dda ? G.dda.why : 'fixed', sk:CR.sk, combo:CR.combo, pack:G.pack || 'strait'}); } catch(e){}
@@ -1391,6 +1396,8 @@ let REPS = {
 };
 let REPW = {D:[1.4,1,0.8], S:[1,1.4,0.85], L:[0.8,0.9,1.35]};
 function rollCase(seed){
+  if (/^HIST-/.test(seed) && typeof HIST !== 'undefined' && HIST[seed.slice(5)]){ const Hh = HIST[seed.slice(5)], r = mulberry(hash(seed));
+    return {r, E:Hh.E, truth:STORIES[Hh.story].cat, story:Hh.story, clim:Hh.clim}; }
   const r = mulberry(hash(seed)), E = ENV_ORDER[Math.floor(r()*ENV_ORDER.length)], clim = Math.floor(r()*3);
   const pr = climPrior(ENVS[E].prior, clim), u = r(), truth = u < pr.D ? 'D' : u < pr.D + pr.S ? 'S' : 'L';
   const opts = STORY_KEYS.filter(k => STORIES[k].cat === truth), story = opts[Math.floor(r()*opts.length)];
@@ -1551,6 +1558,7 @@ const H = {
     GS = freshState(typed || p.seed, CR.sel); GS.dda = p ? p.dda : null; tone(440,.12,'triangle'); gcEvent('case-start'); },
   daily(d){ usePack('strait'); const day = (d && d.day) || today(), arch = day !== today(); if (!arch && CR.daily[day]) return; const seed = 'DAILY-'+day;
     GS = freshState(seed, 2, arch ? null : day); GS.arch = arch ? day : null; tone(440,.12,'triangle'); gcEvent(arch ? 'case-start-archive' : 'case-start-daily'); },
+  hist(d){ const Hh = HIST[d.id]; if (!Hh || !canPlayHist(d.id)) return; usePack(Hh.pack); GS = freshState('HIST-' + d.id, CR.sel); GS.hist = d.id; tone(440,.12,'triangle'); gcEvent('case-start-history'); },
   pick(d){ if (canPlay(d.p)){ CR.pack = d.p; saveCareer(); } },
   lvl(d){ const n = +d.n; if (n >= 1 && n <= CR.lvlMax){ CR.sel = n; saveCareer(); } },
   sound(){ CR.sound = !CR.sound; saveCareer(); if (CR.sound) tone(660,.1); },
@@ -1591,11 +1599,11 @@ const H = {
   reset(){ GS.modal = {type:'reset'}; },
   doReset(){ clearSave(); GS = {v:7, phase:'title', seed:randomSeed()}; },
   cancel(){ if (GS.modal && (GS.modal.forced || GS.modal.type === 'divert')) return; GS.modal = null; },
-  replay(){ if (GS.daily) return; GS = freshState(GS.seed, GS.lvl); },
+  replay(){ if (GS.daily) return; const hh = GS.hist; GS = freshState(GS.seed, GS.lvl); if (hh) GS.hist = hh; },
   newRun(){ GS = {v:7, phase:'title', seed:randomSeed()}; }
 };
 function randomSeed(){ const w = ['STRAIT','PENGHU','KINMEN','MATSU','TYPHOON','KUROSHIO','MEDIAN','BEACON','HARBOR','CABLE']; return w[Math.floor(Math.random()*w.length)]+'-'+(Math.floor(Math.random()*900)+100); }
-const LOGA = {pick:1, start:1, rnd:1, daily:1, task:1, inspect:1, divert:1, decide:1, newRun:1, replay:1, lvl:1, achs:1, help:1, doReset:1, doResetAll:1, copy:1, tab:1, speed:1, sound:1};
+const LOGA = {hist:1, pick:1, start:1, rnd:1, daily:1, task:1, inspect:1, divert:1, decide:1, newRun:1, replay:1, lvl:1, achs:1, help:1, doReset:1, doResetAll:1, copy:1, tab:1, speed:1, sound:1};
 function act(name, data){
   if (!H[name] || !GS) return;
   if (LOGA[name]) try { const d = data || {}, a = name === 'decide' ? GS.modal && GS.modal.d : d.id || d.v || d.t || d.n || ''; BWT.log(name + (a ? '-' + a : '')); } catch(e){}
@@ -1655,7 +1663,7 @@ function titleHTML(){
   return `<div class="title">${CLASSBAR}<div class="stage"><div class="box"><div class="bh">${LOGO}LATTICE<span class="mute" style="font-weight:400;letter-spacing:0;margin-left:auto">Case ${CASE_NO}</span></div><div class="bb">
   ${acctHTML()}<h1>Border Watch <span class="mute" style="font-weight:400">· ${esc(PACKS[chosenPack()].region)}</span></h1>
   ${packsHTML()}${chosenPack() !== 'strait' ? `<p>${esc(PACKS[chosenPack()].blurb || '')}</p>` : `<p>A ship has left the Chinese coast and is heading into the Taiwan Strait. You are a US intelligence analyst. Taiwan makes most of the world’s advanced chips: if this ship is the start of something, America’s supply is at risk. <b>Collect</b>, <b>corroborate</b>, then <b>decide</b> before your window closes.</p>`}
-  ${dailyHTML()}
+  ${dailyHTML()}${histHTML()}
   <details class="more" ${moreOpen ? 'open' : ''}><summary>${I('person',14)} Career, cases &amp; seed</summary>
   ${casesHTML()}
   ${profileHTML()}
@@ -1665,7 +1673,7 @@ function titleHTML(){
   </div>${goBar()}</div></div></div>`;
 }
 function playHTML(){
-  return `<div class="hdr">${CLASSBAR}<div class="top"><div class="brand">${LOGO}<span>LATTICE</span>${testBadge(PACK)}<span class="crumb">${GS.daily ? 'Daily #'+dailyNo(GS.daily) : GS.arch ? 'Archive #'+dailyNo(GS.arch) : 'Cases'}<i>/</i>${CASE_NO}<i>/</i>Clearance ${GS.lvl||1}</span></div>
+  return `<div class="hdr">${CLASSBAR}<div class="top"><div class="brand">${LOGO}<span>LATTICE</span>${GS.hist && HIST[GS.hist] && HIST[GS.hist].status !== 'live' && PACKS[PACK].status === 'live' ? '<span class="tbadge">TEST</span>' : testBadge(PACK)}<span class="crumb">${GS.daily ? 'Daily #'+dailyNo(GS.daily) : GS.arch ? 'Archive #'+dailyNo(GS.arch) : 'Cases'}<i>/</i>${CASE_NO}<i>/</i>Clearance ${GS.lvl||1}</span></div>
    <div class="clock" id="clock" role="timer"></div>
    <button class="ib" id="bs" data-act="speed" aria-label="Speed"></button>
    <button class="ib" data-act="help" aria-label="How to play">${I('help')}</button>
@@ -1849,7 +1857,7 @@ function renderModal(){
   const G = GS, C = G.sc ? G.sc.C : null; let h = '';
   if (m.type === 'alert' || m.type === 'help') h = `${m.type==='alert' ? `<div class="alert"><b>${I('alert',14)} FLASH · ${hhmm(G.t)} · ${TX.flash}</b><div>${esc(C.alert)}</div></div>` : '<h2>How to work the case</h2>'}
     <div class="envb">${I(envOf(G).ic,18)}<div><b>${esc(envOf(G).name)}</b><span>${esc(envOf(G).brief)}</span></div></div>
-    ${m.type==='alert' ? `<p class="sm" style="margin:10px 0 6px">${TX.climNow} <span class="flag ${CLIM[G.sc.clim].c}">${CLIM[G.sc.clim].n}</span> ${esc(CLIM[G.sc.clim].t)} <span class="mute">(Intel tab)</span></p>
+    ${m.type==='alert' && G.hist ? `<p class="sm hist-note">${I('folder',14)} <b>Real operation · ${esc(HIST[G.hist].date)}.</b> Based on what really happened. Names are changed; you find out the real story at the end.</p>` : ''}${m.type==='alert' ? `<p class="sm" style="margin:10px 0 6px">${TX.climNow} <span class="flag ${CLIM[G.sc.clim].c}">${CLIM[G.sc.clim].n}</span> ${esc(CLIM[G.sc.clim].t)} <span class="mute">(Intel tab)</span></p>
     <p class="sm" style="margin:6px 0">This could be <b style="color:${HC.D}">${HN2.D}</b>, <b style="color:${HC.S}">${HN2.S}</b> or <b style="color:${HC.L}">${HN2.L}</b>. You have <b>${budget(G)} hours</b> to decide. ${TX.wait}</p>
     <div class="lbl" style="margin-top:8px"><span>Your options</span></div>
     <div class="opts">${Object.keys(DEC).map(k => `<div>${I(DEC[k].icon,14)}<b>${DEC[k].name}</b><span class="mute">${DEC[k].sub}</span></div>`).join('')}</div>` : `<ol class="steps">
@@ -1930,6 +1938,12 @@ function callsCard(G){
   const cf = Object.keys(DEC).map(k => `<div class="${G.decision===k?'you':''} ${PAY[k][G.truth]===100?'best':''}"><b>${letter(PAY[k][G.truth])}</b>${DEC[k].name}${G.decision===k?' · you':''}</div>`).join('');
   return `<div class="card"><div class="lbl"><span>How each order would have ended</span></div><div class="cf">${cf}</div></div>`;
 }
+function realCard(G){ const Hh = HIST[G.hist]; if (!Hh) return ''; const R = Hh.real;
+  return `<div class="card real"><div class="lbl"><span>${I('folder',14)} What really happened</span><span>${esc(Hh.date)}</span></div>
+    <h3>${esc(Hh.title)}</h3><p class="mute sm" style="margin:0 0 8px">${esc(Hh.place)}</p>
+    <dl class="rl"><dt>What they knew</dt><dd>${esc(R.known)}</dd><dt>What they did</dt><dd>${esc(R.did)}</dd><dt>What happened</dt><dd>${esc(R.result)}</dd></dl>
+    <p class="sm" style="margin:8px 0 0"><b>Your call vs theirs:</b> ${esc(R.compare(G.decision))}</p>
+    <p class="xs mute" style="margin:8px 0 0">In the game, ship names and some details were changed. Sources: ${R.sources.map(x => `<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p></div>`; }
 function rewardCard(G){
   const M = G.meta; if (!M) return '';
   const L = M.after, lo = xpFor(L), hi = xpFor(L+1), pc = Math.round((M.xpAfter - lo) / (hi - lo) * 100);
@@ -1960,7 +1974,7 @@ function endHTML(){
   const G = GS, o = OUT[G.res.kind], sc = score(G), s = G.sc, C = s.C, p = probs(G), lb = best(p), Ev = envOf(G), head = (C.outH && C.outH[G.res.kind]) || o.h;
   return `${CLASSBAR}<div class="end">
    <div class="hero ${o.g?'good':'bad'}"><div class="grade ${o.g?'ok':'no'}">${sc.grade}</div><h1>${esc(head)}</h1><p class="sm" style="margin-top:6px">${supTxt(o.sup)}</p></div>
-   ${rewardCard(G)}
+   ${G.hist ? realCard(G) : ''}${rewardCard(G)}
    ${callsCard(G)}
    <div class="card"><div class="lbl"><span>Score</span><span>${sc.s}/100</span></div><div class="sc">${sc.L.map(l => `<div><span>${esc(l[0])}</span><b class="${l[1]>0?'ok':l[1]<0?'no':'mute'}">${l[1]>0?'+':''}${l[1]}</b></div>`).join('')}</div></div>
    <div class="card"><div class="lbl"><span>Your decision</span><span>${hhmm(G.decidedAt ?? G.res.t)}</span></div>
@@ -2069,7 +2083,7 @@ const BWT = window.BWT = (() => {
 const PACKS = {};
 let PACK = 'strait';
 function packData(){ return {TX, HN, HN2, HC, UNITS, TASKS, TASKNAME, SRC, LON0, LAT0, KY, KX, LAND, MEDIAN, CABLES, PLACES, SEAP, BIGL, GRID, MEDLBL, BASES, ENVS, ENV_ORDER, ENV_HARD, CLIM, DRIVERS_UP, DRIVERS_DOWN, STAKES, STORIES, REPS, REPW, TRAFFIC, DEC, PAY, OUT}; }
-function setPackData(d){ ({TX, HN, HN2, HC, UNITS, TASKS, TASKNAME, SRC, LON0, LAT0, KY, KX, LAND, MEDIAN, CABLES, PLACES, SEAP, BIGL, GRID, MEDLBL, BASES, ENVS, ENV_ORDER, ENV_HARD, CLIM, DRIVERS_UP, DRIVERS_DOWN, STAKES, STORIES, REPS, REPW, TRAFFIC, DEC, PAY, OUT} = d); STORY_KEYS = Object.keys(STORIES); TW = (LAND[d.HOME] || []).map(q => P(q[0], q[1])); }
+function setPackData(d){ ({TX, HN, HN2, HC, UNITS, TASKS, TASKNAME, SRC, LON0, LAT0, KY, KX, LAND, MEDIAN, CABLES, PLACES, SEAP, BIGL, GRID, MEDLBL, BASES, ENVS, ENV_ORDER, ENV_HARD, CLIM, DRIVERS_UP, DRIVERS_DOWN, STAKES, STORIES, REPS, REPW, TRAFFIC, DEC, PAY, OUT} = d); STORY_KEYS = Object.keys(STORIES).filter(k => !STORIES[k].hist); TW = (LAND[d.HOME] || []).map(q => P(q[0], q[1])); }
 function addPack(meta, data){ PACKS[meta.id] = Object.assign({status:'draft', realism:'fictional-details', theater:'sea'}, meta, {data}); }
 function usePack(id){ if (!PACKS[id] || id === PACK) return PACK === id; setPackData(PACKS[id].data); PACK = id; return true; }
 const isAdminNow = () => !!(window.BWAuth && window.BWAuth.admin);
@@ -2078,7 +2092,8 @@ const packsFor = () => Object.values(PACKS).filter(p => canPlay(p.id));
 // approvals live in Firestore (config/scenarios); the code only gives each pack its starting status
 const PSTAT = ['draft', 'admin', 'live'];
 function applyApprovals(m){ for (const id in PACKS){ const p = PACKS[id], a = m && m[id];
-  p.base = p.base || p.status; p.status = id === 'strait' ? 'live' : a && PSTAT.includes(a.status) ? a.status : p.base; p.review = a || null; } }
+  p.base = p.base || p.status; p.status = id === 'strait' ? 'live' : a && PSTAT.includes(a.status) ? a.status : p.base; p.review = a || null; }
+  if (typeof HIST !== 'undefined') for (const id in HIST){ const h = HIST[id], a = m && m['hist:' + id]; h.base = h.base || h.status; h.status = a && PSTAT.includes(a.status) ? a.status : h.base; h.review = a || null; } }
 window.applyApprovals = applyApprovals;
 const chosenPack = () => CR.pack && canPlay(CR.pack) ? CR.pack : 'strait';
 const testBadge = id => PACKS[id] && PACKS[id].status !== 'live' ? `<span class="tbadge${PACKS[id].status === 'draft' ? ' dr' : ''}" title="Only admin accounts can see this">${PACKS[id].status === 'draft' ? 'DRAFT' : 'TEST'}</span>` : '';
@@ -2339,9 +2354,76 @@ addPack({id:'narco', title:'Pacific Narco Watch', region:'Eastern Pacific', thea
   }});
 }));
 
+// ---------- real operations: fixed cases built on what really happened ----------
+// Each one deals a fixed situation in a pack, with the real conditions. Ship and people names are changed in play;
+// the debrief tells the real story with sources. Status works like packs: admin test first, then live.
+const HIST = {};
+function addHist(h, story){ PACKS[h.pack].data.STORIES[h.story] = Object.assign(story, {hist:true}); HIST[h.id] = Object.assign({status:'admin'}, h); }
+const canPlayHist = id => !!HIST[id] && canPlay(HIST[id].pack) && !!PACKS[HIST[id].pack].data.STORIES[HIST[id].story] && (HIST[id].status === 'live' || (HIST[id].status === 'admin' && isAdminNow()));
+function histHTML(){ const L = Object.values(HIST).filter(x => canPlayHist(x.id)); if (!L.length) return ''; const done = CR.hist || {};
+  return `<div class="hist"><h3>Real operations</h3>${L.map(x => `<button class="pk" data-act="hist" data-id="${x.id}"><span><b>${esc(x.title)}</b><small>${esc(x.date)} · ${esc(PACKS[x.pack].region)} · ${esc(x.teaser)}</small></span>${done[x.id] ? `<span class="gr">${done[x.id]}</span>` : ''}${x.status !== 'live' ? '<span class="tbadge">TEST</span>' : ''}</button>`).join('')}</div>`; }
+
+addHist({id:'penghu25', pack:'strait', story:'H1', E:'night', clim:1, date:'25 February 2025', title:'The Penghu cable cut',
+  place:'Taiwan Strait, about 6 nautical miles off Jiangjun, Tainan', teaser:'A freighter anchored where no one may anchor.',
+  real:{
+    known:'A Togo-flagged freighter with a Chinese crew of eight had been anchored for days in a zone marked on charts as off-limits for anchoring, because undersea cables run there. Taiwan’s coast guard was watching it. A shore station called it seven times and got no reply, and it broadcast a different name on AIS from its real one.',
+    did:'Early on 25 February the ship moved in a zigzag and the Taiwan–Penghu No. 3 cable went dead. The coast guard stopped the ship and escorted it to port, and the crew was held for investigation.',
+    result:'In June 2025 a court in Tainan sentenced the captain to three years in prison for damaging the cable on purpose. He said it was negligence. The other seven crew were sent back to China. His appeal was rejected, and a court later ordered him to pay about 570,000 US dollars for the repair.',
+    compare: d => ({blockade:'You moved to stop it before it acted. Taiwan’s coast guard watched it for days, but only stopped it after the cable broke.',
+      shadow:'Closest to what happened: the coast guard watched it and stopped it right after the break, which is why the captain could be put on trial.',
+      warn:'Taiwan did have backup links ready, but the key step was stopping and boarding the ship. Without that there would have been no court case.',
+      break:'Taiwan did not let it go: the coast guard stopped the ship and took it to port.'})[d] || 'You gave no order in time. The real ship cut the cable and was stopped afterwards.',
+    sources:[['Focus Taiwan (CNA), 12 Jun 2025', 'https://focustaiwan.tw/society/202506120025'], ['The Maritime Executive', 'https://maritime-executive.com/article/taiwan-orders-jailed-chinese-captain-to-pay-560-000-for-damages-to-cable']]}},
+  {cat:'D', name:'Freighter anchored over the Penghu cable', spr:'cargo', build(r, num){ const nm = 'HAI SHUN 26';
+    return { vessel:{name:nm, type:'Small freighter · 1,800 t', flag:'Togo', owner:'Unknown company (Hong Kong address)', port:'Unknown', mmsi:'671 '+num(6)},
+      start:P(119.92,23.38), path:[P(119.9,23.47), P(119.88,23.51)], end:'drag', drag:[0.5,-0.25],
+      alert:'A small freighter has sat at anchor for days near the Taiwan–Penghu cable. Before dawn it starts to move.',
+      clues:{
+        track:['Anchored for days inside a no-anchoring cable zone', 'The zone is marked on every chart. Its AIS also shows a different name from the one on its hull.', [4,1,0.5]],
+        p8:['Patrol aircraft: anchor chain out while the ship moves in a zigzag', 'Moving with the anchor down drags the seabed, right across the cable route.', [5,0.6,0.3]],
+        sat:['Satellite: no cargo on deck, riding high', 'An empty freighter with nowhere to deliver anything.', [2,1,0.7]],
+        sigint:['The shore station called it seven times: no answer', 'Ships near cables are expected to answer. This one stays silent.', [3,1.2,0.5]],
+        registry:['Togo flag, Chinese crew of eight, owner hard to trace', 'A flag of convenience and a company that is hard to find.', [2,1.2,0.6]],
+        humint:['Source: the ship has no booked port call in Taiwan or Penghu', 'Nobody is waiting for it anywhere nearby.', [2.5,1,0.6]],
+        port:['Port imagery: it never entered any port in the last week', 'It came to this spot and stayed.', [2,1.2,0.7]],
+        close:['Frigate: anchor chain taut and dragging, the cable line right below', 'Up close, the anchor is plainly down where it must not be.', [6,0.5,0.2]] },
+      truth:`The <b>${nm}</b> dragged its anchor across the Taiwan–Penghu No. 3 cable and cut it.`,
+      outH:{stopped:'Stopped before the cable was cut', cut:'The cable was cut and the ship slipped away', caught:'Cable cut, ship stopped and the crew detained', braced:'Cable cut, but backup links kept Penghu online'},
+      lesson:'Where a ship anchors, and whether it answers the radio, can say more than its papers.' }; }});
+
+addHist({id:'munro19', pack:'narco', story:'H2', E:'clear', clim:1, date:'18 June 2019', title:'The Munro narco-sub boarding',
+  place:'International waters, Eastern Pacific (the exact position was not published: shown here on a stand-in map)', teaser:'A patrol plane spots something barely above the water.',
+  real:{
+    known:'A maritime patrol aircraft spotted a low-profile vessel moving through international waters of the Eastern Pacific.',
+    did:'The Coast Guard cutter Munro launched its helicopter and small boats. A boarding team jumped from a small boat onto the moving semi-submersible, and the crew came out of the hatch.',
+    result:'They seized about 17,000 pounds (7.7 tonnes) of cocaine, worth about 232 million dollars. Video of the boarding was released a month later and went around the world.',
+    compare: d => ({blockade:'The same call as the Munro’s crew: stop it and board it at sea.',
+      shadow:'The real crew did not wait. A semi-submersible can be sunk with its load in minutes if the crew thinks it is caught.',
+      warn:'Tracks do get passed to partners, but here the cutter was close enough to act itself.',
+      break:'The Munro did not stand down: the boat carried about 7.7 tonnes of cocaine.'})[d] || 'You gave no order in time. In reality the cutter boarded it.',
+    sources:[['ABC News, 12 Jul 2019', 'https://abcnews.com/US/members-us-coast-guard-board-alleged-drug-smuggling/story?id=64276131'], ['Global News', 'https://globalnews.ca/news/5487611/coast-guard-drug-submarine-video/']]}},
+  {cat:'D', name:'Low-profile vessel spotted from the air', spr:'semisub', build(r, num){ const nm = 'LOW CONTACT '+num(3);
+    return { vessel:{name:nm, type:'Semi-submersible · about 20 m', flag:'None', owner:'Unknown', port:'Unknown', mmsi:'none'},
+      start:P(-79.3,4.5), path:[P(-80.4,4.95), P(-81.7,5.5), P(-82.9,6.0)], end:'go',
+      alert:'A maritime patrol aircraft reports something long and low in the water, far out in international waters.',
+      clues:{
+        track:['No AIS, slow and steady, heading north-west', 'Away from every port and fishing ground.', [3.5,1,0.4]],
+        p8:['Patrol aircraft: a hull barely above the waves, exhaust pipe, no deck crew', 'This is how the real contact was found: from the air.', [5,0.7,0.3]],
+        sat:['Satellite: a thin wake, almost no hull', 'Built to hide from radar and eyes.', [3,1,0.5]],
+        sigint:['Short satellite-phone check-ins on a fixed schedule', 'Like a crew reporting progress to someone ashore.', [3,1.2,0.5]],
+        registry:['Nothing in any registry', 'No name, no number, no flag.', [2.5,1.5,0.3]],
+        humint:['Partner source: a large load was expected to leave the coast this month', 'Not specific, but it fits.', [2,1.1,0.7]],
+        port:['No port imagery: it did not come from any port', 'Low boats are built in jungle yards and launched from rivers.', [2,1.2,0.6]],
+        close:['Cutter: a boarding team could jump straight onto the hull', 'Bales visible through the hatch once it opens.', [7,0.3,0.1]] },
+      truth:`The <b>${nm}</b> was a semi-submersible carrying about 7.7 tonnes of cocaine.`,
+      outH:{stopped:'Boarded at sea: crew detained, load seized', cut:'The load reached its handoff', caught:'Caught at the handoff, part of the load sunk', braced:'Partners caught the pickup boat, the sub got away'},
+      lesson:'Patrol aircraft find the low boats. Cutters and boarding teams finish the job, fast, before the crew can sink the evidence.' }; }});
+// a pack's live STORY_KEYS must not include the history situations just added
+setPackData(PACKS[PACK].data);
+
 // ---------- test hooks ----------
 window.Lattice = {
-  state: () => GS, act, truthOf, usePack, packsFor, canPlay, PACKS, pack: () => PACK, caseDiff, pickSeed, ddaTarget, probs: () => probs(GS), career: () => CR, score: () => score(GS),
+  state: () => GS, act, truthOf, HIST, usePack, packsFor, canPlay, PACKS, pack: () => PACK, caseDiff, pickSeed, ddaTarget, probs: () => probs(GS), career: () => CR, score: () => score(GS),
   step(min){ for (let i=0; i<Math.round(min*10) && GS.phase === 'play'; i++) step(0.1); save(); if (GS.phase === 'end') render(); else { dirty = true; frame(); renderModal(); } }
 };
 window.LatticeTests = { run(){
@@ -2354,13 +2436,17 @@ window.LatticeTests = { run(){
   r.push(['every situation builds', STORY_KEYS.every(k => { let sd = null; for (let i=0;i<4000 && !sd;i++) if (rollCase('Q'+i).story === k) sd = 'Q'+i; const C = sd && freshState(sd).sc.C; return C && ['track','p8','sat','sigint','registry','humint','port','close'].every(x => C.clues[x]); })]);
   r.push(['three climate drivers and three reports', [0,1,2,3].every(i => { const G = freshState('C'+i); return G.sc.drivers.length === 3 && G.sc.reps.length === 3; })]);
   { const was = PACK, a1 = JSON.stringify(freshState('PK1').sc); setPackData(PACKS.strait.data); const a2 = JSON.stringify(freshState('PK1').sc); usePack(was);
-    r.push(['pack swap keeps cases identical', a1 === a2 && STORY_KEYS.length === Object.keys(STORIES).length && TW.length > 10]); }
+    r.push(['pack swap keeps cases identical', a1 === a2 && STORY_KEYS.length === Object.keys(STORIES).filter(k => !STORIES[k].hist).length && TW.length > 10]); }
   { const was = PACK, ok = Object.keys(PACKS).every(id => { usePack(id); const seenT = new Set(), seenS = new Set();
       for (let i = 0; i < 3000 && seenS.size < STORY_KEYS.length; i++){ const c = rollCase(id + 'T' + i); seenT.add(c.truth); seenS.add(c.story); }
       const built = STORY_KEYS.every(k => { let sd = null; for (let i = 0; i < 4000 && !sd; i++) if (rollCase('B' + i).story === k) sd = 'B' + i;
         const C = sd && freshState(sd).sc.C; return C && ['track','p8','sat','sigint','registry','humint','port','close'].every(x => C.clues[x] && C.clues[x][2].length === 3) && C.vessel && C.truth && C.outH; });
       return seenT.size === 3 && seenS.size === STORY_KEYS.length && built && STORY_KEYS.every(k => k.length <= 8); }); usePack(was);
     r.push(['every pack: all truths, all situations, all clues', ok]); }
+  { const was = PACK, ok = Object.keys(HIST).every(id => { const Hh = HIST[id]; usePack(Hh.pack); const G = freshState('HIST-' + id, 2), C = G.sc.C;
+      return G.sc.story === Hh.story && G.sc.E === Hh.E && !STORY_KEYS.includes(Hh.story) && ['track','p8','sat','sigint','registry','humint','port','close'].every(x => C.clues[x])
+        && Object.keys(DEC).every(d => typeof Hh.real.compare(d) === 'string') && Hh.real.sources.length > 0; }); usePack(was);
+    r.push(['history cases: fixed, never random, complete', ok]); }
   r.push(['every pack has the full set of tables', Object.values(PACKS).every(p => ["TX", "HN", "HN2", "HC", "UNITS", "TASKS", "TASKNAME", "SRC", "LON0", "LAT0", "KY", "KX", "LAND", "MEDIAN", "CABLES", "PLACES", "SEAP", "BIGL", "GRID", "MEDLBL", "BASES", "ENVS", "ENV_ORDER", "ENV_HARD", "CLIM", "DRIVERS_UP", "DRIVERS_DOWN", "STAKES", "STORIES", "REPS", "REPW", "TRAFFIC", "DEC", "PAY", "OUT"].every(k => p.data[k] != null))]);
   return {passed: r.every(x => x[1]), results: r};
 } };
@@ -2809,7 +2895,15 @@ function review(V){
       ${base ? '<p class="mute xs" style="margin:0">The original operation is always live.</p>' : `
       <input id="note-${h(p.id)}" placeholder="Note (optional): what to fix, why approved…" maxlength="200" aria-label="Note for ${h(p.title)}">
       <div class="seg" role="group" aria-label="Status">${PSTAT.map(s => `<button class="btn${p.status === s ? ' on' : ''}" data-adm="pstat" data-p="${h(p.id)}" data-s="${s}"${p.status === s ? ' aria-pressed="true"' : ''}>${{draft:'Draft', admin:'Admin test', live:'Approve: live'}[s]}</button>`).join('')}</div>`}
-    </section>`; }).join('')}</div>`;
+    </section>`; }).join('')}</div>
+  <h3 class="adm-sub" style="margin-top:18px">Real operations</h3>
+  <div style="display:flex;flex-direction:column;gap:10px">${Object.values(HIST).map(x => { const st = x.status, r = x.review, plays = games.filter(g => g.mode === 'history' && g.story === x.story).length;
+    return `<section class="rv"><h4>${h(x.title)} <span class="tbadge${st === 'draft' ? ' dr' : ''}"${st === 'live' ? ' style="background:var(--green)"' : ''}>${st === 'live' ? 'LIVE' : st === 'draft' ? 'DRAFT' : 'TEST'}</span></h4>
+      <dl><dt>When</dt><dd>${h(x.date)}</dd><dt>Where</dt><dd>${h(x.place)}</dd><dt>Operation</dt><dd>${h(PACKS[x.pack].title)}${PACKS[x.pack].status !== 'live' ? ' (not live yet: players need it too)' : ''}</dd>
+      <dt>Status</dt><dd>${h(ST_TXT[st])}</dd><dt>Player cases</dt><dd>${plays} in 90 days</dd>${r ? `<dt>Last change</dt><dd>${h(r.by || '')} · ${r.at ? when(r.at) : ''}${r.note ? ' · “' + h(r.note) + '”' : ''}</dd>` : ''}</dl>
+      <div class="seg"><button class="btn pri" data-adm="htest" data-h="${h(x.id)}">${I('play', 14)} Play-test</button></div>
+      <input id="note-hist:${h(x.id)}" placeholder="Note (optional)" maxlength="200" aria-label="Note for ${h(x.title)}">
+      <div class="seg" role="group" aria-label="Status">${PSTAT.map(s2 => `<button class="btn${st === s2 ? ' on' : ''}" data-adm="pstat" data-p="hist:${h(x.id)}" data-s="${s2}">${{draft:'Draft', admin:'Admin test', live:'Approve: live'}[s2]}</button>`).join('')}</div></section>`; }).join('')}</div>`;
 }
 function drawAdmin(){
   if (mode !== 'admin') return;
@@ -2850,8 +2944,9 @@ box.addEventListener('click', e => {
   else if (k === 'back'){ AD.sel = null; drawAdmin(); toTop(); }
   else if (k === 'refresh'){ loadApprovals(); loadAdmin(); }
   else if (k === 'ptest'){ hide(); act('start', {pack: el.dataset.p, new: 1}); }
+  else if (k === 'htest'){ hide(); act('hist', {id: el.dataset.h}); }
   else if (k === 'pstat'){ const id = el.dataset.p, st = el.dataset.s, n = document.getElementById('note-' + id);
-    if (st === 'live' && !confirm('Give "' + PACKS[id].title + '" to every player?')) return;
+    if (st === 'live' && !confirm('Give "' + (/^hist:/.test(id) ? HIST[id.slice(5)].title : PACKS[id].title) + '" to every player?')) return;
     el.disabled = true; setApproval(id, st, n ? n.value : '').then(drawAdmin, e => { alert('Could not save: ' + (e.code || e.message)); drawAdmin(); }); }
   else if (k === 'csv-players') exportCSV('players');
   else if (k === 'csv-cases') exportCSV('cases');
