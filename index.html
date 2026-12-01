@@ -2913,6 +2913,15 @@ async function boot(){
     hide(); rerender();
   });
 }
+// how a player connects: system, browser, the device's time zone (its region) and language. No IP address and no exact location.
+const CONN = () => { const ua = navigator.userAgent || '', cut = (v, n) => String(v || '').slice(0, n);
+  const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPod/i.test(ua) ? 'iPhone' : /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad'
+    : /CrOS/i.test(ua) ? 'ChromeOS' : /Windows/i.test(ua) ? 'Windows' : /Mac OS X|Macintosh/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux' : 'Other';
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/.test(ua) ? 'Firefox'
+    : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Other';
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
+  return {os, br, tz:cut(tz, 40), lang:cut(navigator.language, 12)}; };
+window.BWConn = CONN;
 const nameOf = u => ((u.displayName || pendingName || (u.email || 'Analyst').split('@')[0]).trim() || 'Analyst').slice(0, 24);
 async function enter(u){
   const name = nameOf(u), ref = F.doc(db, 'users', u.uid), snap = await F.getDoc(ref);
@@ -2923,7 +2932,7 @@ async function enter(u){
   let fresh = true; try { const k = 'bw-login-' + u.uid; fresh = !sessionStorage.getItem(k); sessionStorage.setItem(k, '1'); } catch(e){}
   if (fresh && !noTrack()){
     await F.updateDoc(ref, {name, lastLogin:F.serverTimestamp(), lastSeen:F.serverTimestamp(), logins:F.increment(1)});
-    await F.addDoc(F.collection(db, 'logins'), {uid:u.uid, name, at:F.serverTimestamp()});
+    await F.addDoc(F.collection(db, 'logins'), {uid:u.uid, name, at:F.serverTimestamp(), dev:DEVICE(), ...CONN()});
   }
   await loadApprovals();
   if (A.admin){ F.deleteDoc(F.doc(db, 'presence', u.uid)).catch(() => {}); try { localStorage.setItem('bw-staff', '1'); } catch(e){} }
@@ -2958,7 +2967,7 @@ async function sessionStart(){
   let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname.slice(0, 60) : ''; } catch(e){}
   const ref0 = F.doc(F.collection(db, 'sessions')), d = sessData();
   SS = {id:ref0.id, uid:A.user.uid, a:d.act, i:d.idle, quiet:false};
-  SS.ready = F.setDoc(ref0, {...d, at:F.serverTimestamp(), n, ref}).then(() => true, e => { console.warn('session', e); return false; });
+  SS.ready = F.setDoc(ref0, {...d, at:F.serverTimestamp(), n, ref, ...CONN()}).then(() => true, e => { console.warn('session', e); return false; });
   F.updateDoc(F.doc(db, 'users', A.user.uid), {sess:F.increment(1)}).catch(() => {});
 }
 async function sessionFlush(){
@@ -3006,7 +3015,7 @@ function show(m, err){
     </form>
     ${reset ? `<button class="alink" data-auth="signin">Back to sign in</button>` : `<div class="aor"><span>or</span></div><button class="btn big" data-auth="google">Continue with Google</button>
     ${up ? '' : `<button class="alink" data-auth="reset">Forgot password?</button>`}`}
-    <p class="mute xs" style="margin-top:10px">Your account stores your analyst name, email, when and how long you play, what you do in the game, and your case results. Nothing else.</p>`);
+    <p class="mute xs" style="margin-top:10px">Your account stores your analyst name, email, when and how long you play, what you do in the game, your case results, and for each visit your device type, system, browser, language and time zone (your rough region). No IP address or exact location. Nothing else.</p>`);
   const f = box.querySelector('input'); if (f && !matchMedia('(pointer:coarse)').matches) f.focus();
 }
 function hide(){ if (mode === 'admin') mode = 'signin'; box.hidden = true; box.innerHTML = ''; document.body.classList.remove('authon'); if (statsTimer) clearInterval(statsTimer); statsTimer = null; }
@@ -3199,11 +3208,26 @@ function evText(e){ const i = e.indexOf(':'), sec = +e.slice(0, i), c = e.slice(
   const arg = k === 'task' ? toolName(a) : k === 'decide' ? decName(a) : k === 'end' ? a.charAt(0) + ' (' + a.slice(1) + ')' : a;
   return [t, (EVN[k] || k) + (arg ? ': ' + arg : '')]; }
 const who = x => x.name || 'Analyst';
+const placeOf = x => { const tz = x && x.tz; if (!tz) return ''; const p = tz.split('/'); return p.length > 1 ? p[p.length - 1].replace(/_/g, ' ') + ' (' + p[0] + ')' : tz; };
+const devOf = x => x ? [x.os, x.br, x.dev].filter(Boolean).join(' · ') : '';
+const connOf = x => [devOf(x), placeOf(x), x && x.lang ? x.lang : ''].filter(Boolean).join(' · ');
+// every distinct device + region an account has connected from, with how often and when last
+function connTable(u){
+  const key = x => [x.os, x.br, x.dev, x.tz].join('|'), G = {};
+  const add = (x, t, f) => { const g = G[key(x)] = G[key(x)] || {x, n:0, li:0, first:t, last:t}; g[f]++; g.first = Math.min(g.first, t); g.last = Math.max(g.last, t); };
+  for (const x of u.ss) if (x.os || x.tz) add(x, x.open || x.start, 'n');      // visits
+  for (const l of u.lg) if (l.os || l.tz) add(l, msOf(l.at), 'li');            // sign-ins (each also opens a visit)
+  const rows = Object.values(G).sort((a, b) => b.last - a.last);
+  if (!rows.length) return '<p class="mute xs">No device or region recorded yet. It is recorded from the next visit on.</p>';
+  return `<ul class="adm-cases">${rows.map(g => `<li><div class="c-1"><span class="g"></span><b>${h(devOf(g.x) || '—')}</b><span>${h(placeOf(g.x) || 'region unknown')}${g.x.lang ? ' · ' + h(g.x.lang) : ''}</span><time>${ago(g.last)}</time></div>
+    <div class="c-4"><span>${g.n} ${g.n === 1 ? 'visit' : 'visits'}</span>${g.li ? `<span>${g.li} ${g.li === 1 ? 'sign-in' : 'sign-ins'}</span>` : ''}<span>first ${when(g.first)}</span><span>last ${when(g.last)}</span></div></li>`).join('')}</ul>
+    ${rows.length > 1 ? `<p class="mute xs">${rows.length} different devices or regions on this account.</p>` : ''}`;
+}
 function sessList(S, names){
   return `<ul class="adm-cases">${S.slice(0, 100).map(x => { const len = Math.max(0, (x.end - (x.open || x.start)) / 1000), tot = (x.act || 0) + (x.idle || 0) + (x.hid || 0) || 1;
     return `<li><div class="c-1"><span class="g"></span><b>${h(dur(len))}</b>${names ? `<button class="alink2" data-adm="sel" data-uid="${h(x.uid)}">${h(who(x))}</button>` : '<span></span>'}<time>${when(x.open || x.start)}</time></div>
     <div class="sbar" title="active / idle / away"><i style="width:${(x.act||0)/tot*100}%;background:var(--green)"></i><i style="width:${(x.idle||0)/tot*100}%;background:var(--amber)"></i><i style="width:${(x.hid||0)/tot*100}%;background:var(--line2)"></i></div>
-    <div class="c-4"><span>active ${dur(x.act)}</span><span>idle ${dur(x.idle)}</span><span>away ${dur(x.hid)}</span><span>${x.cs || 0} started · ${x.cf || 0} finished</span><span>skill ${x.sk != null ? Math.round(x.sk*100) : '—'}</span>${x.combo ? `<span>combo ${x.combo}</span>` : ''}<span>${h(x.dev || '')}</span>${x.n ? `<span>visit #${x.n}</span>` : ''}${x.ref ? `<span>from ${h(x.ref)}</span>` : ''}</div>
+    <div class="c-4"><span>active ${dur(x.act)}</span><span>idle ${dur(x.idle)}</span><span>away ${dur(x.hid)}</span><span>${x.cs || 0} started · ${x.cf || 0} finished</span><span>skill ${x.sk != null ? Math.round(x.sk*100) : '—'}</span>${x.combo ? `<span>combo ${x.combo}</span>` : ''}<span>${h(devOf(x))}</span>${x.tz ? `<span>${h(placeOf(x))}</span>` : ''}${x.n ? `<span>visit #${x.n}</span>` : ''}${x.ref ? `<span>from ${h(x.ref)}</span>` : ''}</div>
     ${(x.ev || []).length ? `<details class="trail"><summary>What they did (${x.ev.length})</summary><ol>${x.ev.map(e => { const [t, l] = evText(e); return `<li><time>${t}</time>${h(l)}</li>`; }).join('')}</ol></details>` : ''}
   </li>`; }).join('') || '<li class="mute">No sessions yet.</li>'}</ul>${S.length > 100 ? `<p class="mute xs">Showing the latest 100 of ${S.length}. Export CSV for all of them.</p>` : ''}`;
 }
@@ -3270,7 +3294,7 @@ function players(V){
     <p class="mute xs">${rows.length} of ${V.rows.length} players. Tap a player to see their history.</p>
     <ul class="adm-list">${rows.map(r => `<li><button class="prow" data-adm="sel" data-uid="${h(r.uid)}">
       <div class="pr-1">${r.on ? '<i class="dot" title="Online now"></i>' : ''}<b>${h(r.name || 'Analyst')}</b><span class="g" style="color:${GC[r.best] || 'var(--dim)'}">${h(r.best)}</span></div>
-      <div class="pr-2"><span>Active <b>${ago(r.seen)}</b></span><span>Joined ${r.joined ? new Date(r.joined).toLocaleDateString() : '—'}</span><span>${r.nLog} logins</span><span>${r.nCase} cases${r.starts > r.nCase ? ` / ${r.starts} started` : ''}</span><span>avg ${r.avg ?? '—'}</span><span>active ${dur(r.actT)}</span><span>${r.nSess} sessions</span>${r.device ? `<span>${h(r.device)}</span>` : ''}</div>
+      <div class="pr-2"><span>Active <b>${ago(r.seen)}</b></span><span>Joined ${r.joined ? new Date(r.joined).toLocaleDateString() : '—'}</span><span>${r.nLog} logins</span><span>${r.nCase} cases${r.starts > r.nCase ? ` / ${r.starts} started` : ''}</span><span>avg ${r.avg ?? '—'}</span><span>active ${dur(r.actT)}</span><span>${r.nSess} sessions</span>${r.ss[0] && (r.ss[0].os || r.ss[0].tz) ? `<span>${h(devOf(r.ss[0]))}</span><span>${h(placeOf(r.ss[0]))}</span>` : r.device ? `<span>${h(r.device)}</span>` : ''}</div>
     </button></li>`).join('') || '<li class="mute">No players match.</li>'}</ul>`;
 }
 function player(u){
@@ -3283,15 +3307,16 @@ function player(u){
     <div class="adm-kpis">${[
       ['Joined', u.joined ? when(u.joined) : '—'], ['Last active', ago(u.seen)], ['Logins', u.nLog], ['Cases', `${u.nCase}${u.starts ? ' / ' + u.starts + ' started' : ''}`],
       ['Average score', u.avg ?? '—'], ['Best grade', u.best], ['Right call', pct(u.right, g.length)], ['Time per case', mins(secs.length ? Math.round(secs.reduce((a, b) => a + b, 0)/secs.length) : 0)],
-      ['Favourite order', fav ? decName(fav[0]) : '—'], ['Most used check', topT ? toolName(topT[0]) : '—'], ['Device', u.device || '—'], ['Daily briefs', g.filter(x => x.mode === 'daily').length],
+      ['Favourite order', fav ? decName(fav[0]) : '—'], ['Most used check', topT ? toolName(topT[0]) : '—'], ['Last device', u.ss[0] && u.ss[0].os ? devOf(u.ss[0]) : u.device || '—'], ['Last region', placeOf(u.ss[0]) || '—'], ['Daily briefs', g.filter(x => x.mode === 'daily').length],
       ['Sessions', u.nSess], ['Active time', dur(u.actT)], ['Idle time', dur(u.idleT)], ['Avg session', u.ss.length ? dur(u.ss.reduce((a, x) => a + Math.max(0, (x.end - (x.open || x.start)) / 1000), 0) / u.ss.length) : '—'],
       ['Skill rating', skLabel(u.sk)], ['Best combo', u.bestCombo || 0], ['Usual hour', u.ss.length ? (() => { const c = countBy(u.ss, x => new Date(x.start).getHours()); return String(sortE(c)[0][0]).padStart(2, '0') + ':00'; })() : '—'],
       ['Cases per session', u.ss.length ? (u.ss.reduce((a, x) => a + (x.cf || 0), 0) / u.ss.length).toFixed(1) : '—']
     ].map(k => `<div class="kpi"><small>${k[0]}</small><b class="sm">${h(k[1])}</b></div>`).join('')}</div>
+    <h3 class="adm-sub">Where and how they connect, last 30 days</h3>${connTable(u)}
     <h3 class="adm-sub">Sessions, last 30 days (${u.ss.length})</h3>${sessList(u.ss, false)}
     <h3 class="adm-sub">Cases (${g.length})</h3>${caseList(g, false)}
     <h3 class="adm-sub">Logins, last 30 days (${u.lg.length})</h3>
-    <ol class="alog">${u.lg.map(l => `<li><span>${when(msOf(l.at))}</span><time>${ago(msOf(l.at))}</time></li>`).join('') || '<li class="mute">None in the last 30 days.</li>'}</ol>`;
+    <ol class="alog">${u.lg.map(l => `<li><span>${when(msOf(l.at))}${l.os || l.tz ? ` <small class="mute">${h(connOf(l))}</small>` : ''}</span><time>${ago(msOf(l.at))}</time></li>`).join('') || '<li class="mute">None in the last 30 days.</li>'}</ol>`;
 }
 function caseList(G, names){
   return `<ul class="adm-cases">${G.slice(0, 150).map(g => `<li>
@@ -3309,7 +3334,7 @@ function cases(V){
 function loginsTab(V){
   const L = V.logins;
   return `<p class="mute xs">${L.length} logins in the last 30 days by ${new Set(L.map(l => l.uid)).size} players. A reload is not a new login.</p>
-    <ol class="alog tall">${L.slice(0, 300).map(l => `<li><button class="alink2" data-adm="sel" data-uid="${h(l.uid)}">${h(l.name)}</button><time>${when(msOf(l.at))} · ${ago(msOf(l.at))}</time></li>`).join('') || '<li class="mute">No logins yet.</li>'}</ol>`;
+    <ol class="alog tall">${L.slice(0, 300).map(l => `<li><span><button class="alink2" data-adm="sel" data-uid="${h(l.uid)}">${h(l.name)}</button>${l.os || l.tz ? ` <small class="mute">${h(connOf(l))}</small>` : ''}</span><time>${when(msOf(l.at))} · ${ago(msOf(l.at))}</time></li>`).join('') || '<li class="mute">No logins yet.</li>'}</ol>`;
 }
 const ST_TXT = {draft:'Draft · nobody can play it', admin:'Admin test · only admin accounts', live:'Live · every player'};
 function review(V){
@@ -3427,8 +3452,8 @@ function exportCSV(kind){
   const V = view(); if (!V) return; const d = dkey(Date.now()), iso = ms => ms ? new Date(ms).toISOString() : '';
   if (kind === 'players') download(`border-watch-players-${d}.csv`, [['name','account_id','joined','last_active','logins','sessions','active_s','idle_s','cases_finished','cases_started','avg_score','best_grade','right_calls','skill','best_combo','device','online_now'],
     ...V.rows.map(r => [r.name, r.uid, iso(r.joined), iso(r.seen), r.nLog, r.nSess, r.actT, r.idleT, r.nCase, r.starts, r.avg ?? '', r.best, r.right, r.sk ?? '', r.bestCombo, r.device || '', r.on ? 'yes' : 'no'])]);
-  else if (kind === 'sessions') download(`border-watch-sessions-${d}.csv`, [['opened_at','last_active','player','account_id','length_s','active_s','idle_s','away_s','cases_started','cases_finished','skill','combo','device','visit_no','referrer','screen_w','actions'],
-    ...V.sessions.map(x => [iso(x.open || x.start), iso(x.end), x.name, x.uid, Math.round(Math.max(0, (x.end - (x.open || x.start)) / 1000)), x.act, x.idle, x.hid, x.cs, x.cf, x.sk, x.combo, x.dev, x.n, x.ref, x.w, (x.ev || []).join(' ')])]);
+  else if (kind === 'sessions') download(`border-watch-sessions-${d}.csv`, [['opened_at','last_active','player','account_id','length_s','active_s','idle_s','away_s','cases_started','cases_finished','skill','combo','device','system','browser','time_zone','language','visit_no','referrer','screen_w','actions'],
+    ...V.sessions.map(x => [iso(x.open || x.start), iso(x.end), x.name, x.uid, Math.round(Math.max(0, (x.end - (x.open || x.start)) / 1000)), x.act, x.idle, x.hid, x.cs, x.cf, x.sk, x.combo, x.dev, x.os || '', x.br || '', x.tz || '', x.lang || '', x.n, x.ref, x.w, (x.ev || []).join(' ')])]);
   else download(`border-watch-cases-${d}.csv`, [['finished_at','player','account_id','operation','situation','truth','order','right_call','outcome','grade','score','condition','pressure','clearance','mode','checks','checks_used','game_hours','decided_at_h','escalation','real_seconds','chip_weeks_lost','device','difficulty','target','chosen_by','skill_after','combo_after'],
     ...V.games.map(g => [iso(msOf(g.at)), g.name, g.uid, packName(g.pack), storyName(g.story), truthName(g.truth, g.pack), decName(g.dec, g.pack), g.right ? 'yes' : 'no', outName(g.out, g.pack), g.grade, g.score, envName(g.env, g.pack), ['Calm','Tense','Hot'][g.clim] || g.clim, g.lvl, g.mode, (g.tools || []).length, (g.tools || []).join(' '), g.hrs, g.dAt, g.esc, g.secs, g.sup, g.device || '', g.diff ?? '', g.tgt ?? '', g.why || '', g.sk ?? '', g.combo ?? ''])]);
 }
