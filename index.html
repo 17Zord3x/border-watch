@@ -653,13 +653,28 @@ body.authon{overflow:hidden}
 .alog{list-style:none;margin:6px 0;padding:0;max-height:38vh;overflow-y:auto}
 .alog li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line2);font-size:14px}
 .alog time{color:var(--dim);white-space:nowrap}
+.sbar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line2);margin:6px 0 4px}.sbar i{display:block;height:100%}
+.trail{margin-top:6px;font-size:13px}.trail summary{cursor:pointer;color:var(--acc);min-height:32px;display:flex;align-items:center}
+.trail ol{list-style:none;margin:4px 0 0;padding:0;max-height:240px;overflow-y:auto;border-left:2px solid var(--line2)}
+.trail li{display:flex;gap:10px;padding:3px 0 3px 10px}.trail time{color:var(--dim);font-family:var(--mono);min-width:48px}
+.lb{list-style:none;margin:0;padding:0}.lb li{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.lb em{font-style:normal;color:var(--dim);min-width:18px}.lb span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb b{white-space:nowrap}
+.hook{margin:0 0 8px;font-size:13px;color:var(--dim);display:flex;align-items:center;gap:6px}.hook b{color:var(--ink)}.hook.hot{color:var(--amber)}.hook.hot svg{color:var(--amber)}
+.combo{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-4px 0 12px;padding:10px;border:1px solid var(--line2);border-radius:4px;text-align:center}
+.combo b{font:700 20px var(--mono);letter-spacing:.06em;text-transform:uppercase}.combo span{font-size:13px;color:var(--dim)}
+.combo.hot{border-color:var(--amber);background:rgba(245,181,68,.08)}.combo.hot b{color:var(--amber);animation:pop .7s both .2s}
+.combo.lost b{color:var(--red)}.combo.lost{animation:shake .45s both .3s}
+.near{margin:0 0 10px;font-size:14px;color:var(--amber);text-align:center}
+.rew .lvup{animation:pop .6s both .5s}
+.endbar .btn:not(.big){flex:0 0 auto;padding:0 14px}
+@media (prefers-reduced-motion:reduce){.combo.hot b,.combo.lost,.rew .lvup{animation:none}}
 #auth .adm{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}
 .adm-h{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .adm-t{display:flex;align-items:center;gap:6px;font-weight:700;letter-spacing:.14em;margin-right:auto}.adm-t svg{width:22px;height:22px}.adm-t em{font-style:normal;color:var(--acc);font-size:12px;letter-spacing:.1em;border:1px solid var(--acc);padding:1px 6px;border-radius:3px}
 .adm-u{color:var(--dim);font-size:12px}
 #auth .adm .btn{flex:none;width:auto;min-height:44px;padding:8px 14px;font-size:14px!important;line-height:1.2}
 .adm-tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
-.adm-tabs button{flex:1;min-height:46px;min-width:88px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.adm-tabs button{flex:1;min-height:46px;min-width:72px;padding:0 6px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
 .adm-tabs button.on{color:var(--acc);border-color:var(--acc)}
 .adm-b{flex:1;min-height:0;overflow-y:auto;padding:12px;padding-bottom:max(16px,env(safe-area-inset-bottom));max-width:1200px;width:100%;margin:0 auto;box-sizing:border-box}
 .adm-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
@@ -713,19 +728,19 @@ body.authon{overflow:hidden}
 const SAVE = 'lattice-strait-v1';
 const START_MIN = 30;
 const BORDER_X = 575;
-const BASES = { air:{x:885,y:190}, port:{x:805,y:432} };
+let BASES = { air:{x:885,y:190}, port:{x:805,y:432} };
 const COVE = {x:752,y:134};
 const HK = ['D','S','L'];
-const HN = {D:'Hostile op', S:'Pressure probe', L:'Routine'};
-const HC = {D:'#FF6A5A', S:'#E59AD0', L:'#56B4E9'}; // Okabe-Ito based: safe for red-green colour blindness
+let HN = {D:'Hostile op', S:'Pressure probe', L:'Routine'};
+let HC = {D:'#FF6A5A', S:'#E59AD0', L:'#56B4E9'}; // Okabe-Ito based: safe for red-green colour blindness
 const CASE_NO = '26-1129';
-const UNITS = {
+let UNITS = {
   frigate:  {home:[554,388], speed:40, lbl:'FFG', name:'Allied frigate'},
   cga:      {home:[566,214], speed:36, lbl:'CGA', name:'Taiwan coast guard'},
   destroyer:{home:[745,286], speed:42, lbl:'DDG', name:'US destroyer'}
 };
-const TASKS = {track:3, p8:4, sat:6, sigint:4, registry:3, humint:5, port:4};
-const TASKNAME = {track:'AIS & radar track', p8:'Patrol aircraft', sat:'Satellite retask', sigint:'Signals intercept', registry:'Registry check', humint:'Allied sources', port:'Port imagery'};
+let TASKS = {track:3, p8:4, sat:6, sigint:4, registry:3, humint:5, port:4};
+let TASKNAME = {track:'AIS & radar track', p8:'Patrol aircraft', sat:'Satellite retask', sigint:'Signals intercept', registry:'Registry check', humint:'Allied sources', port:'Port imagery'};
 const FLOW = [['detect','Alert'],['track','Track'],['ident','Identify'],['intel','Intel'],['decide','Decide']];
 
 
@@ -847,7 +862,7 @@ const LEVELS = [null,
   {rule:'+ No Lattice assessment: you weigh the evidence yourself.'},
   {rule:'+ Only a 16-hour window.'}];
 // payoff of each decision against each truth, 0–100 (from the design report's matrix)
-const PAY = { blockade:{D:100,S:30,L:10}, shadow:{D:55,S:100,L:70}, warn:{D:45,S:50,L:30}, break:{D:0,S:35,L:100} };
+let PAY = { blockade:{D:100,S:30,L:10}, shadow:{D:55,S:100,L:70}, warn:{D:45,S:50,L:30}, break:{D:0,S:35,L:100} };
 const letter = s => s >= 85 ? 'A' : s >= 70 ? 'B' : s >= 50 ? 'C' : s >= 30 ? 'D' : 'F';
 const GRADE_MIN = {A:85, B:70, C:50, D:30};
 const XPG = {A:100, B:60, C:35, D:15, F:5};
@@ -868,15 +883,53 @@ const ACH = {
   weather:['All conditions', 'Finish a case in all six conditions.'],
   files:  ['Full case file', 'See all nine situations.'],
   needle: ['Needle in a haystack', 'Call the unlikely answer right and get an A.'],
-  streak3:['Three in a row', 'Finish daily briefs three days running.']
+  streak3:['Three in a row', 'Finish daily briefs three days running.'],
+  combo5: ['On fire', 'Win five cases in a row (B or better).']
 };
 const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const dailyNo = day => Math.round((Date.parse(day) - Date.parse('2026-01-01')) / 864e5) + 1;
+// ---- Adaptive difficulty: a hidden skill rating picks how hard the next random case is ----
+// Difficulty of a case, 0 (easy) to 1 (hard): how misleading the climate is about the truth, how bad the
+// conditions are, whether the ship is hostile (time pressure) and whether Japan's request is a trick.
+let ENV_HARD = {clear:0, cloud:.35, night:.4, typhoon:.7, jamming:.75, drills:.55};
+function caseDiff(seed){
+  const {E, truth, clim} = rollCase(seed), pr = climPrior(ENVS[E].prior, clim), mx = Math.max(pr.D, pr.S, pr.L);
+  const mis = Math.min(1, (1 - pr[truth] / mx) / 0.75), mr = mulberry(hash(seed + '#MAY')); mr(); const trick = mr() >= 0.8;
+  return +clamp(0.5*mis + 0.3*ENV_HARD[E] + (truth === 'D' ? 0.12 : 0) + (trick ? 0.08 : 0), 0, 1).toFixed(3);
+}
+// Target: new players get easy wins, two losses in a row bring an easy case, a hot streak raises the stakes,
+// otherwise a little below the player's skill with some variety.
+function ddaTarget(){
+  const sk = CR.sk ?? 0.4;
+  if ((CR.cases || 0) < 3) return {t:0.08, why:'new'};
+  if ((CR.ls || 0) >= 2) return {t:Math.min(0.12, sk - 0.2), why:'mercy'};
+  if ((CR.combo || 0) >= 3) return {t:sk + 0.12, why:'push'};
+  return {t:sk - 0.08 + (Math.random() - 0.5) * 0.16, why:'flow'};
+}
+function pickSeed(){
+  const T = ddaTarget(), t = clamp(T.t, 0, 0.9); let b = null;
+  for (let i = 0; i < 40; i++){ const s = randomSeed(), d = caseDiff(s); if (!b || Math.abs(d - t) < Math.abs(b.d - t)) b = {s, d}; }
+  return {seed:b.s, dda:{t:+t.toFixed(3), d:b.d, why:T.why, sk:+(CR.sk ?? 0.4).toFixed(3)}};
+}
+// Combo: wins in a row (grade B or better) multiply the XP of the next win.
+const comboMult = n => [1, 1, 1.5, 2, 2.5, 3][Math.min(n, 5)];
 function recordCase(G){
   if (G.recorded) return; G.recorded = true;
   const sc = score(G), o = OUT[G.res.kind], before = lvlOf(CR.xp), lvlBefore = CR.lvlMax;
-  const gain = Math.round(XPG[sc.grade] * (1 + 0.1*(G.lvl-1))) + (CR.bests[G.truth] ? 0 : 50);
-  CR.xp += gain; CR.cases++; sessionCases++;
+  const base = Math.round(XPG[sc.grade] * (1 + 0.1*(G.lvl-1))) + (CR.bests[G.truth] ? 0 : 50);
+  CR.cases++; sessionCases++;
+  // skill rating (Elo-like): beat what was expected for this case's difficulty and it rises
+  const win = 'AB'.includes(sc.grade), dif = G.dda ? G.dda.d : caseDiff(G.seed), sk0 = CR.sk ?? 0.4;
+  CR.sk = +clamp(sk0 + 0.2*(sc.s/100 - (0.5 + 0.4*(sk0 - dif))), 0, 1).toFixed(3);
+  let lost = 0;
+  if (win){ CR.combo = (CR.combo || 0) + 1; CR.ls = 0; } else { lost = CR.combo || 0; CR.combo = 0; CR.ls = (CR.ls || 0) + 1; }
+  CR.bestCombo = Math.max(CR.bestCombo || 0, CR.combo);
+  const mult = win ? comboMult(CR.combo) : 1, comboXP = Math.round(base * (mult - 1));
+  const shift = sessionCases % 3 === 0 ? 75 : 0;
+  const comm = Math.random() < ((CR.ls || 0) >= 2 ? 0.45 : 0.2) ? 25 + Math.floor(Math.random()*8)*5 : 0;
+  const nextG = 'FDCBA'['FDCBA'.indexOf(sc.grade)+1], gap = nextG ? GRADE_MIN[nextG] - sc.s : 0;
+  const gain = base + comboXP + shift + comm;
+  CR.xp += gain;
   const order = 'ABCDF';
   if (!CR.bests[G.truth] || order.indexOf(sc.grade) < order.indexOf(CR.bests[G.truth])) CR.bests[G.truth] = sc.grade;
   CR.outs[G.res.kind] = (CR.outs[G.res.kind] || 0) + 1;
@@ -898,12 +951,16 @@ function recordCase(G){
   if (sc.grade === 'A' && (G.esc || 0) < 20) give('calm');
   if (CR.lvlMax >= 5) give('lvl5');
   if (Object.keys(OUT).every(k => CR.outs[k])) give('outs');
-  G.meta = {gain, before, after:lvlOf(CR.xp), unlocked: CR.lvlMax > lvlBefore ? CR.lvlMax : 0, ach:newAch.slice(), xpAfter:CR.xp};
+  if (CR.combo >= 5) give('combo5');
+  G.meta = {gain, before, after:lvlOf(CR.xp), unlocked: CR.lvlMax > lvlBefore ? CR.lvlMax : 0, ach:newAch.slice(), xpAfter:CR.xp,
+    base, mult, comboXP, combo:CR.combo, lost, shift, comm, win, nextG, gap};
+  try { BWT.cf++; BWT.log('end-' + sc.grade + Math.round(sc.s)); } catch(e){}
   saveCareer(); save();
   try { if (window.BWAuth && BWAuth.logGame) BWAuth.logGame({story:G.sc.story, truth:G.truth, dec:G.decision || 'none', out:G.res.kind, grade:sc.grade, score:Math.round(sc.s),
     lvl:G.lvl || 1, env:G.sc.E, clim:G.sc.clim || 0, mode:G.daily ? 'daily' : G.arch ? 'archive' : 'case', tools:Object.keys(G.done).filter(k => G.done[k]).slice(0, 12),
     hrs:Math.round(G.t*10)/10, dAt:G.decidedAt != null ? Math.round(G.decidedAt*10)/10 : -1, esc:Math.round(G.esc || 0),
-    secs:G.wall ? Math.min(86400, Math.round((Date.now() - G.wall)/1000)) : 0, right:!!G.decision && PAY[G.decision][G.truth] === 100, sup:o.sup || 0}); } catch(e){}
+    secs:G.wall ? Math.min(86400, Math.round((Date.now() - G.wall)/1000)) : 0, right:!!G.decision && PAY[G.decision][G.truth] === 100, sup:o.sup || 0,
+    diff:dif, tgt:G.dda ? G.dda.t : -1, why:G.dda ? G.dda.why : 'fixed', sk:CR.sk, combo:CR.combo, pack:G.pack || 'strait'}); } catch(e){}
 }
 function usedTools(G){
   const m = {track:'🛰️', p8:'✈️', sat:'📷', sigint:'📻', registry:'🔍', humint:'🤝', port:'🏗️', close:'🚢'};
@@ -1068,10 +1125,10 @@ Object.assign(ICONS, {
 // chips, so a hostile move here hits the US supply within weeks.
 // Time unit: hours. Map: real coastlines, equirectangular, 1 map unit ≈ 1.09 km.
 // =====================================================================
-const LON0 = 114.2, LAT0 = 26.3, KY = 102, KX = KY * Math.cos(24 * Math.PI / 180);
+let LON0 = 114.2, LAT0 = 26.3, KY = 102, KX = KY * Math.cos(24 * Math.PI / 180);
 const P = (lon, lat) => [+((lon - LON0) * KX).toFixed(1), +((LAT0 - lat) * KY).toFixed(1)];
 const KM = 1.09;
-const LAND = {
+let LAND = {
   china: [[113.5,22.2],[114.2,22.25],[114.5,22.6],[115.0,22.75],[115.6,22.75],[116.2,22.95],[116.7,23.3],[117.0,23.55],[117.3,23.65],[117.6,23.85],[117.9,24.1],[118.1,24.4],[118.0,24.55],[118.3,24.6],[118.6,24.75],[118.75,24.95],[119.0,25.05],[119.15,25.3],[119.45,25.35],[119.6,25.55],[119.5,25.75],[119.65,26.0],[119.75,26.25],[119.9,26.5],[120.2,26.8],[120.5,27.3],[113.5,27.3]],
   taiwan: [[121.54,25.30],[121.74,25.15],[121.92,25.12],[121.82,24.86],[121.86,24.60],[121.62,23.98],[121.52,23.50],[121.38,23.10],[121.15,22.75],[120.92,22.35],[120.85,21.90],[120.72,21.95],[120.60,22.35],[120.45,22.47],[120.27,22.62],[120.18,22.95],[120.10,23.15],[120.14,23.45],[120.25,23.75],[120.40,24.10],[120.50,24.27],[120.65,24.55],[120.92,24.85],[121.05,25.05],[121.15,25.10],[121.40,25.18]],
   penghu: [[119.48,23.68],[119.62,23.66],[119.68,23.55],[119.60,23.48],[119.50,23.52]],
@@ -1081,23 +1138,24 @@ const LAND = {
   lanyu:  [[121.50,22.08],[121.60,22.07],[121.58,22.00],[121.50,22.02]],
   yonaguni:[[122.93,24.47],[123.05,24.47],[123.04,24.43],[122.94,24.43]]
 };
-const TW = LAND.taiwan.map(q => P(q[0], q[1]));
-const MEDIAN = [P(122.0, 27.0), P(118.0, 23.0)];
-const CABLES = [
+let TW = LAND.taiwan.map(q => P(q[0], q[1]));
+let MEDIAN = [P(122.0, 27.0), P(118.0, 23.0)];
+let GRID = {lon:[115,123], lat:[22,26]}, MEDLBL = [119.4, 24.62]; // map grid lines and where the median-line label sits
+let CABLES = [
   {n:'TPKM CABLE', pts:[P(121.40,25.18), P(119.95,26.15)]},
   {n:'PENGHU CABLE', pts:[P(120.10,23.45), P(119.60,23.57)]},
   {n:'INTL CABLE', pts:[P(120.60,22.30), P(118.50,21.90), P(116.0,21.6)]},
   {n:'', pts:[P(121.85,24.85), P(123.6,25.3)]}
 ];
-const PLACES = [['XIAMEN',118.08,24.48,'end'],['FUZHOU',119.30,26.08,'end'],['QUANZHOU',118.60,24.90,'end'],['KAOHSIUNG',120.33,22.62,'start'],['TAIPEI',121.52,25.05,'start'],['TAICHUNG',120.68,24.15,'start'],['PENGHU',119.55,23.42,'middle'],['KINMEN',118.37,24.36,'middle'],['MATSU',119.95,26.07,'middle']];
-const SEAP = [['TAIWAN STRAIT',118.9,23.3],['PHILIPPINE SEA',122.6,22.4],['EAST CHINA SEA',121.9,26.0]];
-const BIGL = [['CHINA',116.0,25.4],['TAIWAN',121.0,23.75]];
+let PLACES = [['XIAMEN',118.08,24.48,'end'],['FUZHOU',119.30,26.08,'end'],['QUANZHOU',118.60,24.90,'end'],['KAOHSIUNG',120.33,22.62,'start'],['TAIPEI',121.52,25.05,'start'],['TAICHUNG',120.68,24.15,'start'],['PENGHU',119.55,23.42,'middle'],['KINMEN',118.37,24.36,'middle'],['MATSU',119.95,26.07,'middle']];
+let SEAP = [['TAIWAN STRAIT',118.9,23.3],['PHILIPPINE SEA',122.6,22.4],['EAST CHINA SEA',121.9,26.0]];
+let BIGL = [['CHINA',116.0,25.4],['TAIWAN',121.0,23.75]];
 // which side of the median line a point is on (>0 = Taiwan side)
 const sideOfMedian = (x, y) => { const [a, b] = MEDIAN; return (b[0]-a[0])*(y-a[1]) - (b[1]-a[1])*(x-a[0]) < 0 ? 1 : -1; };
 const distTW = (x, y) => Math.min(...TW.map(q => Math.hypot(q[0]-x, q[1]-y)));
 
 // ---------- conditions ----------
-const ENVS = {
+let ENVS = {
   clear:  {name:'Clear skies', ic:'sun', start:9*60, prior:{D:.25,S:.35,L:.40}, brief:'Good weather. Every sensor works.'},
   cloud:  {name:'Heavy overcast', ic:'fog', start:13*60, cloud:true, prior:{D:.25,S:.35,L:.40}, brief:'Thick cloud: optical satellites see nothing. A radar satellite still works, but shows less.'},
   night:  {name:'Moonless night', ic:'eye', start:22*60, dark:true, prior:{D:.30,S:.30,L:.40}, brief:'Dark: optical satellites and close looks show less. Signals work as normal.'},
@@ -1105,16 +1163,16 @@ const ENVS = {
   jamming:{name:'GPS jamming', ic:'radio', start:2*60, jam:true, prior:{D:.35,S:.35,L:.30}, brief:'Someone is jamming GPS in the Strait. Ship tracks (AIS) are unreliable.'},
   drills: {name:'PLA drills nearby', ic:'flag', start:7*60, drills:true, prior:{D:.40,S:.40,L:.20}, brief:'China announced live-fire drills nearby. Everything is tense; flying close raises escalation more.'}
 };
-const ENV_ORDER = ['clear','cloud','night','typhoon','jamming','drills'];
+let ENV_ORDER = ['clear','cloud','night','typhoon','jamming','drills'];
 const envOf = G => ENVS[G.sc.E];
 
 // ---------- strategic climate: "is Beijing hungry for Taiwan these days, and why?" ----------
-const CLIM = [
+let CLIM = [
   {n:'Calm', c:'ok', t:'Beijing has reasons to keep things quiet right now.'},
   {n:'Tense', c:'warn', t:'Pressure is building, but there are brakes too.'},
   {n:'Hot', c:'bad', t:'Several signs point the same way: Beijing may be ready to push.'}
 ];
-const DRIVERS_UP = [
+let DRIVERS_UP = [
   ['Military', 'China’s defence ministry announced a “joint readiness patrol” around Taiwan this week.'],
   ['Rhetoric', 'State media runs daily segments on “reunification”, in harsher words than last month.'],
   ['Politics', 'Taiwan’s president gave a speech four days ago that Beijing called “provocative”.'],
@@ -1123,19 +1181,19 @@ const DRIVERS_UP = [
   ['Economy', 'China’s economy is slowing and youth unemployment is high; analysts expect more nationalist messaging.'],
   ['Diplomacy', 'A US congressional delegation lands in Taipei tomorrow.']
 ];
-const DRIVERS_DOWN = [
+let DRIVERS_DOWN = [
   ['Diplomacy', 'Senior US and Chinese officials meet next week to talk trade. Both sides want a calm run-up.'],
   ['Events', 'Beijing is hosting a big international summit and wants no crisis on the news.'],
   ['Weather', 'Typhoon season has kept most PLA Navy ships in port this month.'],
   ['Trade', 'Cross-strait trade talks quietly restarted this month.']
 ];
-const STAKES = 'Taiwan makes most of the world’s most advanced computer chips. US factories, phones, cars and defence systems depend on them. If shipping or undersea cables around Taiwan are cut, the US feels it within weeks.';
+let STAKES = 'Taiwan makes most of the world’s most advanced computer chips. US factories, phones, cars and defence systems depend on them. If shipping or undersea cables around Taiwan are cut, the US feels it within weeks.';
 function climPrior(p, lv){ const f = [{D:.75,S:.9,L:1.3},{D:1,S:1,L:1},{D:1.4,S:1.2,L:.7}][lv]; const q = {D:p.D*f.D, S:p.S*f.S, L:p.L*f.L}, s = q.D+q.S+q.L; return {D:q.D/s, S:q.S/s, L:q.L/s}; }
 
 // ---------- situations: three per truth ----------
 // D = hostile operation, S = pressure probe (grey zone), L = routine traffic
-const HN2 = {D:'a hostile operation', S:'a pressure probe', L:'routine traffic'};
-const STORIES = {
+let HN2 = {D:'a hostile operation', S:'a pressure probe', L:'routine traffic'};
+let STORIES = {
   D1:{cat:'D', name:'Anchor drag over a cable', spr:'cargo', build(r, num){ const nm = 'HONG TAI '+(10+Math.floor(r()*80));
     return { vessel:{name:nm, type:'Bulk carrier · 190 m', flag:'Togo', owner:'Sun Glory Shipping Ltd (Hong Kong)', port:'Fuzhou', mmsi:'671 '+num(6)},
       start:P(119.95,25.95), path:[P(120.2,25.75), P(120.45,25.62)], end:'drag', drag:[0.9,0.55],
@@ -1281,9 +1339,9 @@ const STORIES = {
       outH:{seized:'You blockaded a broken-down coal ship', tailed:'Shadowed a ship waiting for a tug', falsealarm:'False alarm over a broken engine', clear:'A tug towed it to Keelung'},
       lesson:'Drifting near a cable looks like sabotage until you check the anchor and the radio. Look before you leap.' }; }}
 };
-const STORY_KEYS = Object.keys(STORIES);
+let STORY_KEYS = Object.keys(STORIES);
 // situation reports arrive on their own during the watch: context, sometimes misleading
-const REPS = {
+let REPS = {
   D:[['Coast guard: two cable “accidents” near Matsu this year', 'Both were blamed on Chinese-flagged ships dragging anchors.'],
      ['PLA naval units had all leave cancelled yesterday', 'Sailors were called back to their bases.'],
      ['Insurers raised war-risk premiums for the Strait this morning', 'The market smells something.'],
@@ -1297,7 +1355,7 @@ const REPS = {
      ['The squid fishing season opened this week', 'Expect many fishing boats.'],
      ['AIS transmitter faults are common on older ships', 'Most AIS gaps have a dull explanation.']]
 };
-const REPW = {D:[1.4,1,0.8], S:[1,1.4,0.85], L:[0.8,0.9,1.35]};
+let REPW = {D:[1.4,1,0.8], S:[1,1.4,0.85], L:[0.8,0.9,1.35]};
 function rollCase(seed){
   const r = mulberry(hash(seed)), E = ENV_ORDER[Math.floor(r()*ENV_ORDER.length)], clim = Math.floor(r()*3);
   const pr = climPrior(ENVS[E].prior, clim), u = r(), truth = u < pr.D ? 'D' : u < pr.D + pr.S ? 'S' : 'L';
@@ -1323,7 +1381,7 @@ function freshState(seed, lvl=1, daily=null){
   sc.v = truth === 'D' ? sc.len / Math.max(6, sc.actT - 3) : (sc.C.end === 'loop' ? 9 : 7);
   { const mr = mulberry(hash(seed + '#MAY')), real = mr() < 0.6, honest = mr() < 0.8;
     sc.may = {t:+(6 + mr()*6).toFixed(1), real, boat:'Japan’s coast guard', looksReal: real ? honest : !honest}; }
-  const G = { v:7, seed, phase:'play', t:0, speed:1, paused:true, truth, sc, units:{}, busy:null, done:{}, repSeen:{},
+  const G = { v:7, pack:PACK, seed, phase:'play', t:0, speed:1, paused:true, truth, sc, units:{}, busy:null, done:{}, repSeen:{},
     findings:[], ticker:[], audit:[], decision:null, closed:false, res:null, stopT:null, trail:[],
     tab:'look', modal:{type:'alert'}, lvl, daily, spent:{}, alerted:null, esc:0, escLog:[], mayAsk:false, may:null, mayV:null };
   for (const k in UNITS) G.units[k] = {st:'base', x:UNITS[k].home[0], y:UNITS[k].home[1]};
@@ -1345,7 +1403,7 @@ function cpos(G, t){
   return {x:e.x + 3*Math.sin(k), y:e.y + 3*Math.cos(k*1.3)};
 }
 // background traffic (AIS on): lanes through the Strait
-const TRAFFIC = [{n:'MERCHANT',a:P(117.6,23.2),b:P(121.2,26.4),v:9,o:0.1},{n:'TANKER',a:P(121.0,26.4),b:P(117.3,22.6),v:8,o:0.55},{n:'FERRY',a:P(118.2,24.42),b:P(119.55,23.6),v:6,o:0.3}];
+let TRAFFIC = [{n:'MERCHANT',a:P(117.6,23.2),b:P(121.2,26.4),v:9,o:0.1},{n:'TANKER',a:P(121.0,26.4),b:P(117.3,22.6),v:8,o:0.55},{n:'FERRY',a:P(118.2,24.42),b:P(119.55,23.6),v:6,o:0.3}];
 function trafficPos(s, t){ const L = Math.hypot(s.b[0]-s.a[0], s.b[1]-s.a[1]), f = ((s.o*L + s.v*t) % L) / L; return {x:s.a[0]+(s.b[0]-s.a[0])*f, y:s.a[1]+(s.b[1]-s.a[1])*f, back:s.b[0] < s.a[0]}; }
 
 // ---------- evidence ----------
@@ -1377,7 +1435,7 @@ function clueFor(G, key){
   if (key === 'close' && E.dark) return ['Night vision: ' + c[0].replace('Frigate: ', ''), c[1], sqw(c[2])];
   return c;
 }
-const SRC = {track:'AIS + radar history', p8:'P-8 patrol aircraft', sat:'Satellite retask', sigint:'Signals intercept', registry:'Registry + sanctions lists', humint:'Allied liaison / sources', port:'Commercial port imagery', close:'Allied frigate, close look'};
+let SRC = {track:'AIS + radar history', p8:'P-8 patrol aircraft', sat:'Satellite retask', sigint:'Signals intercept', registry:'Registry + sanctions lists', humint:'Allied liaison / sources', port:'Commercial port imagery', close:'Allied frigate, close look'};
 function taskMin(id){ return TASKS[id] + ((GS && GS.lvl >= 3) ? 2 : 0); }
 function budget(G){ return G.lvl >= 5 ? 16 : G.lvl >= 3 ? 22 : 24; }
 function timeLeft(G){ return Math.max(0, budget(G) - G.t); }
@@ -1445,7 +1503,7 @@ function arrive(k){
 }
 
 // ---------- decisions ----------
-const DEC = {
+let DEC = {
   blockade:{h:'D', name:'Blockade', icon:'shield', sub:'Allied ships block its path', text:'The allied frigate, Taiwan’s coast guard and a US destroyer form a screen in front of it. It stops a hostile move, but it is a big step if you are wrong.'},
   shadow:  {h:'S', name:'Shadow & record', icon:'eye', sub:'Frigate follows it', text:'The frigate follows at a distance and films everything. Anything it does gets exposed, but it is not stopped.'},
   warn:    {h:'D', name:'Warn & reroute', icon:'radio', sub:'Alert allies, move chip cargo', text:'Brief Washington and Taipei, reroute chip shipments and put cable-repair ships on standby. No ships sent.'},
@@ -1455,8 +1513,9 @@ const DEC = {
 // ---------- actions ----------
 const H = {
   rnd(){ H.start({new:1}); },
-  start(d){ GS = freshState(d.new ? randomSeed() : ((d.seed || '').trim().toUpperCase().slice(0,24) || randomSeed()), CR.sel); tone(440,.12,'triangle'); gcEvent('case-start'); },
-  daily(d){ const day = (d && d.day) || today(), arch = day !== today(); if (!arch && CR.daily[day]) return; const seed = 'DAILY-'+day;
+  start(d){ if (d.pack && canPlay(d.pack)) usePack(d.pack); const typed = !d.new && (d.seed || '').trim().toUpperCase().slice(0,24), p = typed ? null : pickSeed();
+    GS = freshState(typed || p.seed, CR.sel); GS.dda = p ? p.dda : null; tone(440,.12,'triangle'); gcEvent('case-start'); },
+  daily(d){ usePack('strait'); const day = (d && d.day) || today(), arch = day !== today(); if (!arch && CR.daily[day]) return; const seed = 'DAILY-'+day;
     GS = freshState(seed, 2, arch ? null : day); GS.arch = arch ? day : null; tone(440,.12,'triangle'); gcEvent(arch ? 'case-start-archive' : 'case-start-daily'); },
   lvl(d){ const n = +d.n; if (n >= 1 && n <= CR.lvlMax){ CR.sel = n; saveCareer(); } },
   sound(){ CR.sound = !CR.sound; saveCareer(); if (CR.sound) tone(660,.1); },
@@ -1501,8 +1560,10 @@ const H = {
   newRun(){ GS = {v:7, phase:'title', seed:randomSeed()}; }
 };
 function randomSeed(){ const w = ['STRAIT','PENGHU','KINMEN','MATSU','TYPHOON','KUROSHIO','MEDIAN','BEACON','HARBOR','CABLE']; return w[Math.floor(Math.random()*w.length)]+'-'+(Math.floor(Math.random()*900)+100); }
+const LOGA = {start:1, rnd:1, daily:1, task:1, inspect:1, divert:1, decide:1, newRun:1, replay:1, lvl:1, achs:1, help:1, doReset:1, doResetAll:1, copy:1, tab:1, speed:1, sound:1};
 function act(name, data){
   if (!H[name] || !GS) return;
+  if (LOGA[name]) try { const d = data || {}, a = name === 'decide' ? GS.modal && GS.modal.d : d.id || d.v || d.t || d.n || ''; BWT.log(name + (a ? '-' + a : '')); } catch(e){}
   const before = GS.phase; H[name](data || {});
   save(); dirty = true;
   if (GS.phase !== before || ['start','rnd','replay','copy','lvl','sound','daily'].includes(name)) render(); else { frame(); renderModal(); }
@@ -1542,15 +1603,17 @@ function casesHTML(){
   <div class="row" style="margin-top:10px"><button class="btn" data-act="rnd" style="flex:1">New random case</button></div>`;
 }
 let moreOpen = typeof matchMedia === 'function' ? !matchMedia('(max-width:760px)').matches : true;
-function gcEvent(p){ if (String(p).startsWith('case-start') && GS){ GS.wall = Date.now(); try { window.BWAuth && BWAuth.logStart && BWAuth.logStart(); } catch(e){} }
+function gcEvent(p){ if (String(p).startsWith('case-start') && GS){ GS.wall = Date.now(); try { BWT.cs++; window.BWAuth && BWAuth.logStart && BWAuth.logStart(); } catch(e){} }
   try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path:p, title:p, event:true}); } catch(e){} }
 function acctHTML(){
   const A = window.BWAuth; if (!A || !A.user) return '';
   return `<div class="acct">${I('person',14)}<span>${esc(A.user.name)}</span>${A.online != null ? `<em class="onl" title="Players active in the last 2 minutes"><i></i>${A.online} online</em>` : ''}${A.admin ? '<button class="btn" data-auth="stats">Admin</button>' : ''}<button class="btn" data-auth="out">Sign out</button></div>`;
 }
 function goBar(){
-  const dr = CR.daily[today()];
-  return `<div class="go">${dr ? `<button class="btn pri big" data-act="rnd">${I('play',18)} Play a new case</button>` : `<button class="btn pri big" data-act="daily">${I('play',18)} Play today’s brief</button>`}</div>`;
+  const dr = CR.daily[today()], c = CR.combo || 0, sh = sessionCases % 3;
+  const hook = c >= 1 ? `<p class="hook hot">${I('flame',14)} Combo ${c} · win the next case for <b>×${comboMult(c+1)} XP</b></p>`
+    : sh ? `<p class="hook">Shift ${sh}/3 · finish ${3 - sh} more for <b>+75 XP</b></p>` : '';
+  return `<div class="go">${hook}${dr ? `<button class="btn pri big" data-act="rnd">${I('play',18)} Play a new case</button>` : `<button class="btn pri big" data-act="daily">${I('play',18)} Play today’s brief</button>`}</div>`;
 }
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('more')) moreOpen = e.target.open; }, true);
 function titleHTML(){
@@ -1587,13 +1650,13 @@ const pathOf = pts => 'M' + pts.map(q => { const p = P(q[0], q[1]); return snap(
 const lab = (x, y, t, col, anchor, size) => `<text x="${snap(x)}" y="${snap(y)}" text-anchor="${anchor || 'middle'}" font-size="${size || 14}" fill="${col}" class="pxt">${t}</text>`;
 function mapSVG(){
   const G = GS; let grid = '';
-  for (let lon = 115; lon <= 123; lon++){ const x = P(lon, 0)[0]; grid += `<line x1="${x}" y1="0" x2="${x}" y2="470"/>`; }
-  for (let lat = 22; lat <= 26; lat++){ const y = P(0, lat)[1]; grid += `<line x1="0" y1="${y}" x2="900" y2="${y}"/>`; }
+  for (let lon = GRID.lon[0]; lon <= GRID.lon[1]; lon++){ const x = P(lon, 0)[0]; grid += `<line x1="${x}" y1="0" x2="${x}" y2="470"/>`; }
+  for (let lat = GRID.lat[0]; lat <= GRID.lat[1]; lat++){ const y = P(0, lat)[1]; grid += `<line x1="0" y1="${y}" x2="900" y2="${y}"/>`; }
   const land = Object.keys(LAND).map(k => `<path d="${pathOf(LAND[k])}" fill="#1E2329" stroke-width="2"/>`).join('');
   const cables = CABLES.map(c => `<polyline points="${c.pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="#c9a8ff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="3 6"/>${c.n ? lab((c.pts[0][0]+c.pts[1][0])/2, (c.pts[0][1]+c.pts[1][1])/2 - 6, c.n, '#d9c4ff', 'middle', 11) : ''}`).join('');
   const places = PLACES.map(p => { const q = P(p[1], p[2]); return `<rect x="${snap(q[0])-2}" y="${snap(q[1])-2}" width="4" height="4" fill="#b3c1d0"/>` + lab(q[0] + (p[3] === 'end' ? -6 : p[3] === 'start' ? 6 : 0), q[1] + (p[3] === 'middle' ? 16 : 4), p[0], '#b3c1d0', p[3], 11); }).join('');
   const seas = SEAP.map(s => { const q = P(s[1], s[2]); return lab(q[0], q[1], s[0], '#4f7a96', 'middle', 13); }).join('') + BIGL.map(s => { const q = P(s[1], s[2]); return lab(q[0], q[1], s[0], '#7FB6CC', 'middle', 22); }).join('');
-  const m0 = MEDIAN[0], m1 = MEDIAN[1], ml = P(119.4, 24.62);
+  const m0 = MEDIAN[0], m1 = MEDIAN[1], ml = P(MEDLBL[0], MEDLBL[1]);
   const traffic = TRAFFIC.map((s,i) => `<g id="tf${i}"><g transform="${S2}${s.b[0] < s.a[0] ? ' scale(-1,1)' : ''}">${sprImg('cargo', '', false)}</g></g>`).join('');
   const units = Object.keys(UNITS).map(k => `<line id="ul-${k}" stroke="#5FD3E6" stroke-width="2" stroke-dasharray="4 4" stroke-opacity=".85" visibility="hidden"/><g id="ug-${k}"><g transform="${S2}"><g id="uw-${k}"></g>${sprImg(UNIT_SPR[k], '', false)}</g>${lab(0, -20, UNITS[k].lbl, '#8FE6F8', 'middle', 10)}</g>`).join('');
   const homes = [['KADENA ↗', 880, 22, 'end']].map(h => lab(h[1], h[2], h[0], '#7FB6CC', h[3], 11)).join('');
@@ -1784,7 +1847,7 @@ function renderModal(){
 }
 
 // ---------- debrief ----------
-const OUT = {
+let OUT = {
   stopped:{g:true, h:'Hostile op stopped before it started', sup:0, b:45}, cut:{g:false, h:'The hostile op went ahead', sup:6, b:0},
   caught:{g:false, h:'Caught in the act, but damage was done', sup:2, b:25}, braced:{g:false, h:'It went ahead, but supply was rerouted in time', sup:2, b:20},
   incident:{g:false, h:'Standoff on camera: Beijing got its incident', sup:1, b:8}, documented:{g:true, h:'Probe recorded and exposed, no incident', sup:0, b:45},
@@ -1832,6 +1895,22 @@ function callsCard(G){
   const cf = Object.keys(DEC).map(k => `<div class="${G.decision===k?'you':''} ${PAY[k][G.truth]===100?'best':''}"><b>${letter(PAY[k][G.truth])}</b>${DEC[k].name}${G.decision===k?' · you':''}</div>`).join('');
   return `<div class="card"><div class="lbl"><span>How each order would have ended</span></div><div class="cf">${cf}</div></div>`;
 }
+function rewardCard(G){
+  const M = G.meta; if (!M) return '';
+  const L = M.after, lo = xpFor(L), hi = xpFor(L+1), pc = Math.round((M.xpAfter - lo) / (hi - lo) * 100);
+  const rows = [['Case', M.base], M.comboXP ? ['Combo ×' + M.mult, M.comboXP] : null, M.shift ? ['Shift complete: 3 cases', M.shift] : null, M.comm ? ['Commendation from command', M.comm] : null].filter(Boolean);
+  const combo = M.combo >= 2 ? `<div class="combo hot"><b>Combo ×${M.mult}</b><span>${M.combo} wins in a row · next win ×${comboMult(M.combo+1)}</span></div>`
+    : M.combo === 1 ? `<div class="combo"><b>Combo started</b><span>Win the next case for ×1.5 XP</span></div>`
+    : M.lost >= 2 ? `<div class="combo lost"><b>Combo lost at ${M.lost}</b><span>Get a B or better to start a new one</span></div>` : '';
+  const near = !M.win && M.gap > 0 && M.gap <= 6 ? `<p class="near">Only <b>${M.gap} point${M.gap > 1 ? 's' : ''}</b> from ${M.nextG === 'B' || M.nextG === 'A' ? 'a ' + M.nextG + ' and a combo' : 'a ' + M.nextG}.</p>` : '';
+  const goal = M.unlocked ? `<p class="ok sm" style="margin-top:8px">${I('check',14)} Clearance ${M.unlocked} unlocked: ${esc(LEVELS[M.unlocked].rule.replace('+ ',''))}</p>`
+    : G.lvl < 5 && G.lvl === CR.lvlMax ? `<p class="mute sm" style="margin-top:8px">Next goal: a B or better at clearance ${G.lvl} unlocks clearance ${G.lvl+1}.</p>` : '';
+  return `<div class="card rew">${combo}${near}<div class="lbl"><span>Rewards</span><span>+${M.gain} XP</span></div>
+    <div class="sc">${rows.map(r => `<div><span>${esc(r[0])}</span><b class="ok">+${r[1]}</b></div>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px"><b>${rankOf(L)} · level ${L}</b><span class="mute">${M.xpAfter} / ${hi} XP</span></div>
+    <div class="bar"><b style="width:${pc}%"></b></div>${M.after > M.before ? `<p class="ok sm lvup" style="margin-top:6px">Level up!</p>` : ''}${goal}
+    ${M.ach.map(id => `<div class="ach new">${I('check',14)}<span><b>${ACH[id][0]}</b> · ${ACH[id][1]}</span></div>`).join('')}</div>`;
+}
 function careerCard(G){
   const M = G.meta; if (!M) return '';
   const L = M.after, lo = xpFor(L), hi = xpFor(L+1), pct = Math.round((M.xpAfter - lo) / (hi - lo) * 100);
@@ -1846,6 +1925,7 @@ function endHTML(){
   const G = GS, o = OUT[G.res.kind], sc = score(G), s = G.sc, C = s.C, p = probs(G), lb = best(p), Ev = envOf(G), head = (C.outH && C.outH[G.res.kind]) || o.h;
   return `${CLASSBAR}<div class="end">
    <div class="hero ${o.g?'good':'bad'}"><div class="grade ${o.g?'ok':'no'}">${sc.grade}</div><h1>${esc(head)}</h1><p class="sm" style="margin-top:6px">${supTxt(o.sup)}</p></div>
+   ${rewardCard(G)}
    ${callsCard(G)}
    <div class="card"><div class="lbl"><span>Score</span><span>${sc.s}/100</span></div><div class="sc">${sc.L.map(l => `<div><span>${esc(l[0])}</span><b class="${l[1]>0?'ok':l[1]<0?'no':'mute'}">${l[1]>0?'+':''}${l[1]}</b></div>`).join('')}</div></div>
    <div class="card"><div class="lbl"><span>Your decision</span><span>${hhmm(G.decidedAt ?? G.res.t)}</span></div>
@@ -1860,9 +1940,8 @@ function endHTML(){
    <div class="card"><div class="lbl"><span>Why it mattered</span></div><p class="sm">${esc(STAKES)}</p></div>
    <div class="card"><div class="lbl"><span>The lesson</span></div><p>${esc(C.lesson)}</p></div>
    <div class="card"><div class="lbl"><span>Audit log (what oversight sees)</span></div><div class="audit">${G.audit.map(a => `<div>${hhmm(a.t)} ${esc(a.m)}</div>`).join('')}</div></div>
-   ${careerCard(G)}
    </div></details>
-   <div class="endbar"><button class="btn pri big" data-act="newRun">${I('play',18)} New case</button>${G.daily ? `<button class="btn" data-act="copy" data-day="${G.daily}" id="copyb">Share result</button>` : '<button class="btn" data-act="replay">Replay seed</button>'}</div>
+   <div class="endbar"><button class="btn pri big" data-act="rnd">${I('play',18)} Next case</button><button class="btn" data-act="newRun">Menu</button>${G.daily ? `<button class="btn" data-act="copy" data-day="${G.daily}" id="copyb">Share result</button>` : '<button class="btn" data-act="replay">Replay</button>'}</div>
    ${G.daily && G.shareOpen ? `<textarea class="share" readonly aria-label="Share text">${esc(shareText(G.daily))}</textarea>` : ''}
    ${sessionCases >= 3 && sessionCases % 3 === 0 ? '<p class="mute sm" style="text-align:center">Good place to stop: your career and archive are saved.</p>' : ''}
   </div>`;
@@ -1929,9 +2008,44 @@ setInterval(() => {
   if (++ticks % 20 === 0) save();
 }, 100);
 
+// ---------- session tracker: counts active / idle / away time and a short trail of actions ----------
+// Nothing leaves the browser here; the account module sends it for signed-in players, never for admins.
+const BWT = window.BWT = (() => {
+  const T = {t0:Date.now(), act:0, idle:0, hid:0, cs:0, cf:0, evs:[]};
+  let lastIn = T.t0, lastT = T.t0, away = document.hidden;
+  const touch = () => { lastIn = Date.now(); };
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, touch, {passive:true, capture:true}));
+  T.tick = () => { const n = Date.now(), dt = Math.min(600, Math.max(0, (n - lastT) / 1000)); lastT = n;
+    if (away) T.hid += dt;
+    else if (n - lastIn < 60000 || (GS && GS.phase === 'play' && !GS.paused && !GS.modal && !GS.closed)) T.act += dt;
+    else T.idle += dt; };
+  T.log = c => { const s = Math.round((Date.now() - T.t0) / 1000); T.evs.push(s + ':' + String(c).slice(0, 24)); if (T.evs.length > 120) T.evs.splice(20, 1); };
+  T.reset = () => { T.tick(); T.t0 = Date.now(); T.act = T.idle = T.hid = T.cs = T.cf = 0; T.evs = []; T.log('signin'); };
+  setInterval(T.tick, 5000);
+  addEventListener('visibilitychange', () => { T.tick(); away = document.hidden; T.log(away ? 'away' : 'back'); });
+  T.log('open');
+  return T;
+})();
+// ---------- scenario packs ----------
+// A pack is everything that makes one kind of operation: the map, the cast, intel sources, the three hidden truths,
+// the orders, payoffs, outcomes, stories and misleading reports. The engine reads whichever pack is active.
+// status: 'draft' = nobody plays it, 'admin' = admin accounts only (play-testing), 'live' = everyone.
+// realism: 'fictional-details' = real places, invented ships and people. Later: 'real'.
+const PACKS = {};
+let PACK = 'strait';
+function packData(){ return {HN, HN2, HC, UNITS, TASKS, TASKNAME, SRC, LON0, LAT0, KY, KX, LAND, MEDIAN, CABLES, PLACES, SEAP, BIGL, GRID, MEDLBL, BASES, ENVS, ENV_ORDER, ENV_HARD, CLIM, DRIVERS_UP, DRIVERS_DOWN, STAKES, STORIES, REPS, REPW, TRAFFIC, DEC, PAY, OUT}; }
+function setPackData(d){ ({HN, HN2, HC, UNITS, TASKS, TASKNAME, SRC, LON0, LAT0, KY, KX, LAND, MEDIAN, CABLES, PLACES, SEAP, BIGL, GRID, MEDLBL, BASES, ENVS, ENV_ORDER, ENV_HARD, CLIM, DRIVERS_UP, DRIVERS_DOWN, STAKES, STORIES, REPS, REPW, TRAFFIC, DEC, PAY, OUT} = d); STORY_KEYS = Object.keys(STORIES); TW = (LAND[d.HOME] || []).map(q => P(q[0], q[1])); }
+function addPack(meta, data){ PACKS[meta.id] = Object.assign({status:'draft', realism:'fictional-details', theater:'sea'}, meta, {data}); }
+function usePack(id){ if (!PACKS[id] || id === PACK) return PACK === id; setPackData(PACKS[id].data); PACK = id; return true; }
+const isAdminNow = () => !!(window.BWAuth && window.BWAuth.admin);
+const canPlay = id => !!PACKS[id] && (PACKS[id].status === 'live' || (PACKS[id].status === 'admin' && isAdminNow()));
+const packsFor = () => Object.values(PACKS).filter(p => canPlay(p.id));
+addPack({id:'strait', title:'Taiwan Strait Watch', region:'Taiwan Strait', theater:'sea', status:'live',
+  blurb:'A ship leaves the Chinese coast. Hostile operation, pressure probe, or routine traffic?'}, Object.assign(packData(), {HOME:'taiwan'}));
+
 // ---------- test hooks ----------
 window.Lattice = {
-  state: () => GS, act, truthOf, probs: () => probs(GS), career: () => CR, score: () => score(GS),
+  state: () => GS, act, truthOf, usePack, packsFor, canPlay, PACKS, pack: () => PACK, caseDiff, pickSeed, ddaTarget, probs: () => probs(GS), career: () => CR, score: () => score(GS),
   step(min){ for (let i=0; i<Math.round(min*10) && GS.phase === 'play'; i++) step(0.1); save(); if (GS.phase === 'end') render(); else { dirty = true; frame(); renderModal(); } }
 };
 window.LatticeTests = { run(){
@@ -1943,11 +2057,15 @@ window.LatticeTests = { run(){
   r.push(['all six conditions occur', envs.size === 6]);
   r.push(['every situation builds', STORY_KEYS.every(k => { let sd = null; for (let i=0;i<4000 && !sd;i++) if (rollCase('Q'+i).story === k) sd = 'Q'+i; const C = sd && freshState(sd).sc.C; return C && ['track','p8','sat','sigint','registry','humint','port','close'].every(x => C.clues[x]); })]);
   r.push(['three climate drivers and three reports', [0,1,2,3].every(i => { const G = freshState('C'+i); return G.sc.drivers.length === 3 && G.sc.reps.length === 3; })]);
+  { const was = PACK, a1 = JSON.stringify(freshState('PK1').sc); setPackData(PACKS.strait.data); const a2 = JSON.stringify(freshState('PK1').sc); usePack(was);
+    r.push(['pack swap keeps cases identical', a1 === a2 && STORY_KEYS.length === Object.keys(STORIES).length && TW.length > 10]); }
+  r.push(['every pack has the full set of tables', Object.values(PACKS).every(p => ["HN", "HN2", "HC", "UNITS", "TASKS", "TASKNAME", "SRC", "LON0", "LAT0", "KY", "KX", "LAND", "MEDIAN", "CABLES", "PLACES", "SEAP", "BIGL", "GRID", "MEDLBL", "BASES", "ENVS", "ENV_ORDER", "ENV_HARD", "CLIM", "DRIVERS_UP", "DRIVERS_DOWN", "STAKES", "STORIES", "REPS", "REPW", "TRAFFIC", "DEC", "PAY", "OUT"].every(k => p.data[k] != null))]);
   return {passed: r.every(x => x[1]), results: r};
 } };
 
 loadCareer();
 GS = load() || {v:7, phase:'title', seed:'STRAIT-01'};
+if (GS.pack && !usePack(GS.pack)) GS = {v:7, phase:'title', seed:'STRAIT-01'}; // a saved case from a pack that no longer exists
 if (GS.phase === 'play' && GS.lvl == null) GS.lvl = 1;
 render();
 if (location.hash === '#selftest') console.log('selftest', JSON.stringify(LatticeTests.run()));
@@ -1993,19 +2111,52 @@ async function enter(u){
   try { A.admin = (await F.getDoc(F.doc(db, 'admins', u.uid))).exists(); } catch(e){ A.admin = false; }
   // one login per browser session (a reload is not a new login); admin sign-ins are never counted
   let fresh = true; try { const k = 'bw-login-' + u.uid; fresh = !sessionStorage.getItem(k); sessionStorage.setItem(k, '1'); } catch(e){}
-  if (fresh && !A.admin){
+  if (fresh && !noTrack()){
     await F.updateDoc(ref, {name, lastLogin:F.serverTimestamp(), lastSeen:F.serverTimestamp(), logins:F.increment(1)});
     await F.addDoc(F.collection(db, 'logins'), {uid:u.uid, name, at:F.serverTimestamp()});
   }
-  if (A.admin) F.deleteDoc(F.doc(db, 'presence', u.uid)).catch(() => {});
+  if (A.admin){ F.deleteDoc(F.doc(db, 'presence', u.uid)).catch(() => {}); try { localStorage.setItem('bw-staff', '1'); } catch(e){} }
+  else await sessionStart();
   startBeat();
+}
+// ---------- play sessions: one document per visit, for signed-in players only (never an admin) ----------
+let SS = null;
+const T = () => window.BWT;
+// a browser that has ever signed in as admin is a staff device: test accounts used on it are not tracked either
+const noTrack = () => { if (A.admin) return true; try { return localStorage.getItem('bw-staff') === '1'; } catch(e){ return false; } };
+function sessData(){
+  const t = T(); t.tick(); let cr = {}; try { cr = CR; } catch(e){}
+  return {uid:A.user.uid, name:A.user.name, dev:DEVICE(), open:t.t0, last:F.serverTimestamp(), act:Math.round(t.act), idle:Math.round(t.idle), hid:Math.round(t.hid),
+    cs:t.cs, cf:t.cf, ev:t.evs.slice(-120), sk:cr.sk ?? 0.4, combo:cr.combo || 0, w:Math.round(innerWidth) || 0};
+}
+async function sessionStart(){
+  if (!A.user || noTrack() || !T() || (SS && SS.uid === A.user.uid)) return;
+  if (SS) T().reset();
+  let n = 1; try { n = +(localStorage.getItem('bw-visits') || 0) + 1; localStorage.setItem('bw-visits', n); } catch(e){}
+  let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname.slice(0, 60) : ''; } catch(e){}
+  const ref0 = F.doc(F.collection(db, 'sessions')), d = sessData();
+  SS = {id:ref0.id, uid:A.user.uid, a:d.act, i:d.idle, quiet:false};
+  SS.ready = F.setDoc(ref0, {...d, at:F.serverTimestamp(), n, ref}).then(() => true, e => { console.warn('session', e); return false; });
+  F.updateDoc(F.doc(db, 'users', A.user.uid), {sess:F.increment(1)}).catch(() => {});
+}
+async function sessionFlush(){
+  const S = SS; if (!S || !A.user || noTrack() || S.uid !== A.user.uid) return;
+  if (document.hidden && S.quiet) return;           // one write when the tab is hidden, then silence until it is back
+  S.quiet = document.hidden;
+  const d = sessData(), uid = S.uid;                // read the counters now: sign-out resets them right after
+  if (!(await S.ready)) return;
+  const dA = d.act - S.a, dI = d.idle - S.i; S.a = d.act; S.i = d.idle;
+  F.updateDoc(F.doc(db, 'sessions', S.id), d).catch(e => console.warn('session', e));
+  const up = {lastSeen:F.serverTimestamp(), sk:d.sk, bestCombo:(() => { try { return CR.bestCombo || 0; } catch(e){ return 0; } })()};
+  if (dA > 0) up.actT = F.increment(dA); if (dI > 0) up.idleT = F.increment(dI);
+  F.updateDoc(F.doc(db, 'users', uid), up).catch(() => {});
 }
 function startBeat(){
   stopBeat();
-  const ping = () => { if (!A.user || document.hidden) return; const uid = A.user.uid;
-    F.updateDoc(F.doc(db, 'users', uid), {lastSeen:F.serverTimestamp()}).catch(() => {});
-    (A.admin ? Promise.resolve() : F.setDoc(F.doc(db, 'presence', uid), {at:F.serverTimestamp()}).catch(() => {})).then(countOnline); };
-  ping(); beat = setInterval(ping, BEAT_MS); document.addEventListener('visibilitychange', ping);
+  const ping = () => { if (!A.user) return; const uid = A.user.uid;
+    if (!noTrack()){ sessionFlush(); if (!document.hidden) F.setDoc(F.doc(db, 'presence', uid), {at:F.serverTimestamp()}).catch(() => {}); }
+    if (!document.hidden) countOnline(); };
+  ping(); beat = setInterval(ping, BEAT_MS); document.addEventListener('visibilitychange', ping); addEventListener('pagehide', sessionFlush);
 }
 function stopBeat(){ if (beat) clearInterval(beat); beat = null; }
 // public: how many signed-in players were active in the last ONLINE_MIN minutes (everyone can see this number, nothing else)
@@ -2033,7 +2184,7 @@ function show(m, err){
     </form>
     ${reset ? `<button class="alink" data-auth="signin">Back to sign in</button>` : `<div class="aor"><span>or</span></div><button class="btn big" data-auth="google">Continue with Google</button>
     ${up ? '' : `<button class="alink" data-auth="reset">Forgot password?</button>`}`}
-    <p class="mute xs" style="margin-top:10px">Your account stores your analyst name, email, when you sign in, and your case results (choices and scores). Nothing else.</p>`);
+    <p class="mute xs" style="margin-top:10px">Your account stores your analyst name, email, when and how long you play, what you do in the game, and your case results. Nothing else.</p>`);
   const f = box.querySelector('input'); if (f && !matchMedia('(pointer:coarse)').matches) f.focus();
 }
 function hide(){ if (mode === 'admin') mode = 'signin'; box.hidden = true; box.innerHTML = ''; document.body.classList.remove('authon'); if (statsTimer) clearInterval(statsTimer); statsTimer = null; }
@@ -2062,7 +2213,7 @@ document.addEventListener('click', e => {
   const k = el.dataset.auth;
   if (k === 'signin' || k === 'signup' || k === 'reset') return show(k);
   if (k === 'google') return run(() => F.signInWithPopup(auth, new F.GoogleAuthProvider()));
-  if (k === 'out'){ stopBeat(); mode = 'signin'; const u = A.user; A.online = null; try { if (u) sessionStorage.removeItem('bw-login-' + u.uid); } catch(e){}
+  if (k === 'out'){ sessionFlush(); SS = null; try { T().reset(); } catch(e){} stopBeat(); mode = 'signin'; const u = A.user; A.online = null; try { if (u) sessionStorage.removeItem('bw-login-' + u.uid); } catch(e){}
     return (u ? F.deleteDoc(F.doc(db, 'presence', u.uid)).catch(() => {}) : Promise.resolve()).then(() => F.signOut(auth)); }
   if (k === 'stats' && A.admin) return openAdmin();
   if (k === 'close') return hide();
@@ -2070,13 +2221,13 @@ document.addEventListener('click', e => {
 
 // ---------- player activity (written by every signed-in player, readable only by admins) ----------
 const DEVICE = () => { try { return matchMedia('(pointer:coarse)').matches ? 'phone' : 'desktop'; } catch(e){ return 'desktop'; } };
-A.logStart = () => { if (!A.user || !db) return; F.updateDoc(F.doc(db, 'users', A.user.uid), {starts:F.increment(1), device:DEVICE(), lastSeen:F.serverTimestamp()}).catch(e => console.warn('log start', e)); };
-A.logGame = g => { if (!A.user || !db) return; const uid = A.user.uid, dev = DEVICE();
+A.logStart = () => { if (!A.user || !db || noTrack()) return; F.updateDoc(F.doc(db, 'users', A.user.uid), {starts:F.increment(1), device:DEVICE(), lastSeen:F.serverTimestamp()}).catch(e => console.warn('log start', e)); };
+A.logGame = g => { if (!A.user || !db || noTrack()) return; const uid = A.user.uid, dev = DEVICE();
   F.addDoc(F.collection(db, 'games'), {...g, uid, name:A.user.name, device:dev, at:F.serverTimestamp()}).catch(e => console.warn('log game', e));
   F.updateDoc(F.doc(db, 'users', uid), {cases:F.increment(1), lastCase:F.serverTimestamp(), device:dev}).catch(() => {}); };
 
 // ---------- admin dashboard (only readable by accounts listed in /admins) ----------
-const AD = {tab:'overview', q:'', sort:'seen', sel:null, mine:false, data:null, err:null, loading:false, online:new Set(), at:0};
+const AD = {tab:'overview', q:'', sort:'seen', open:null, sel:null, mine:false, data:null, err:null, loading:false, online:new Set(), at:0};
 const DAY = 864e5, msOf = d => d && d.toMillis ? d.toMillis() : d && d.ms != null ? d.ms : 0;
 const dkey = ms => { const d = new Date(ms); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const when = ms => ms ? new Date(ms).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '—';
@@ -2097,12 +2248,14 @@ async function loadAdmin(){
   if (AD.loading) return; AD.loading = true; AD.err = null; drawAdmin();
   try {
     const now = Date.now(), ts = ms => F.Timestamp.fromMillis(ms);
-    const [us, lg, gm, on] = await Promise.all([
+    const [us, lg, gm, on, ss] = await Promise.all([
       F.getDocs(F.collection(db, 'users')),
       F.getDocs(F.query(F.collection(db, 'logins'), F.where('at', '>=', ts(now - 30*DAY)), F.orderBy('at', 'desc'))),
       F.getDocs(F.query(F.collection(db, 'games'), F.where('at', '>=', ts(now - 90*DAY)), F.orderBy('at', 'desc'), F.limit(5000))).catch(e => { console.warn('games', e); return {docs:[], err:e}; }),
-      F.getDocs(onlineQ())]);
-    AD.data = {users:us.docs.map(d => ({uid:d.id, ...d.data()})), logins:lg.docs.map(d => d.data()), games:gm.docs.map(d => d.data()), gamesErr:gm.err ? (gm.err.code || 'error') : null};
+      F.getDocs(onlineQ()),
+      F.getDocs(F.query(F.collection(db, 'sessions'), F.where('at', '>=', ts(now - 30*DAY)), F.orderBy('at', 'desc'), F.limit(5000))).catch(e => { console.warn('sessions', e); return {docs:[], err:e}; })]);
+    AD.data = {users:us.docs.map(d => ({uid:d.id, ...d.data()})), logins:lg.docs.map(d => d.data()), games:gm.docs.map(d => d.data()), gamesErr:gm.err ? (gm.err.code || 'error') : null,
+      sessions:ss.docs.map(d => ({id:d.id, ...d.data()})), sessErr:ss.err ? (ss.err.code || 'error') : null};
     AD.online = new Set(on.docs.map(d => d.id)); AD.at = Date.now();
   } catch(e){ AD.err = e.code || e.message || 'error'; console.warn('admin', e); }
   AD.loading = false; drawAdmin();
@@ -2115,14 +2268,19 @@ function view(){
   const users = D.users.filter(u => u.uid !== me);
   const logins = D.logins.filter(v => v.uid !== me);
   const games = D.games.filter(v => AD.mine || v.uid !== me);
-  const per = {};
-  for (const g of D.games) (per[g.uid] = per[g.uid] || {g:[], l:[]}).g.push(g);
-  for (const l of D.logins) (per[l.uid] = per[l.uid] || {g:[], l:[]}).l.push(l);
-  const rows = users.map(u => { const p = per[u.uid] || {g:[], l:[]}, sc = p.g.map(g => g.score || 0);
+  const sessions = (D.sessions || []).filter(v => v.uid !== me).map(x => ({...x, start:msOf(x.at) || x.open || 0, end:msOf(x.last) || msOf(x.at) || 0}));
+  const per = {}, P = k => per[k] = per[k] || {g:[], l:[], s:[]};
+  for (const g of D.games) P(g.uid).g.push(g);
+  for (const l of D.logins) P(l.uid).l.push(l);
+  for (const x of sessions) P(x.uid).s.push(x);
+  const rows = users.map(u => { const p = per[u.uid] || {g:[], l:[], s:[]}, sc = p.g.map(g => g.score || 0);
+    const sAct = p.s.reduce((a, x) => a + (x.act || 0), 0), sIdle = p.s.reduce((a, x) => a + (x.idle || 0), 0);
     return {...u, joined:msOf(u.createdAt), seen:Math.max(msOf(u.lastSeen), msOf(u.lastLogin), msOf(u.lastCase)), nLog:u.logins || 0, nCase:Math.max(u.cases || 0, p.g.length), starts:u.starts || 0,
       avg:sc.length ? Math.round(sc.reduce((a,b) => a+b, 0)/sc.length) : null, best:p.g.map(g => g.grade).sort()[0] || '—',
-      right:p.g.filter(g => g.right).length, games:p.g, lg:p.l, on:AD.online.has(u.uid)}; });
-  return {users, logins, games, rows, me};
+      right:p.g.filter(g => g.right).length, games:p.g, lg:p.l, on:AD.online.has(u.uid),
+      ss:p.s, nSess:Math.max(u.sess || 0, p.s.length), actT:Math.max(u.actT || 0, sAct), idleT:Math.max(u.idleT || 0, sIdle),
+      sk:u.sk != null ? u.sk : p.s.length ? p.s[0].sk : null, bestCombo:Math.max(u.bestCombo || 0, ...p.s.map(x => x.combo || 0), ...p.g.map(g => g.combo || 0))}; });
+  return {users, logins, games, rows, me, sessions};
 }
 
 function bars(series, opt){
@@ -2197,19 +2355,88 @@ function overview(V){
     </div>`;
 }
 
+const dur = s => { s = Math.round(s || 0); if (!s) return '0 min'; if (s < 60) return s + ' s'; const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+const skLabel = v => v == null ? '—' : Math.round(v * 100) + (v < .3 ? ' · learning' : v < .55 ? ' · steady' : v < .75 ? ' · strong' : ' · expert');
+const EVN = {open:'Opened the game', signin:'Signed in', away:'Left the tab', back:'Came back', start:'Opened a case', rnd:'New case', daily:'Daily brief', task:'Check', inspect:'Sent frigate for a close look',
+  divert:'Japan request', decide:'Order', newRun:'Back to menu', replay:'Replayed seed', lvl:'Clearance', achs:'Looked at badges', help:'Opened help', doReset:'Abandoned case', doResetAll:'Wiped progress',
+  copy:'Shared result', tab:'Tab', speed:'Speed', sound:'Sound', end:'Finished'};
+function evText(e){ const i = e.indexOf(':'), sec = +e.slice(0, i), c = e.slice(i + 1), j = c.indexOf('-'), k = j < 0 ? c : c.slice(0, j), a = j < 0 ? '' : c.slice(j + 1);
+  const t = sec < 3600 ? Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : Math.floor(sec / 3600) + 'h' + String(Math.floor(sec / 60) % 60).padStart(2, '0');
+  const arg = k === 'task' ? toolName(a) : k === 'decide' ? decName(a) : k === 'end' ? a.charAt(0) + ' (' + a.slice(1) + ')' : a;
+  return [t, (EVN[k] || k) + (arg ? ': ' + arg : '')]; }
+const who = x => x.name || 'Analyst';
+function sessList(S, names){
+  return `<ul class="adm-cases">${S.slice(0, 100).map(x => { const len = Math.max(0, (x.end - (x.open || x.start)) / 1000), tot = (x.act || 0) + (x.idle || 0) + (x.hid || 0) || 1;
+    return `<li><div class="c-1"><span class="g"></span><b>${h(dur(len))}</b>${names ? `<button class="alink2" data-adm="sel" data-uid="${h(x.uid)}">${h(who(x))}</button>` : '<span></span>'}<time>${when(x.open || x.start)}</time></div>
+    <div class="sbar" title="active / idle / away"><i style="width:${(x.act||0)/tot*100}%;background:var(--green)"></i><i style="width:${(x.idle||0)/tot*100}%;background:var(--amber)"></i><i style="width:${(x.hid||0)/tot*100}%;background:var(--line2)"></i></div>
+    <div class="c-4"><span>active ${dur(x.act)}</span><span>idle ${dur(x.idle)}</span><span>away ${dur(x.hid)}</span><span>${x.cs || 0} started · ${x.cf || 0} finished</span><span>skill ${x.sk != null ? Math.round(x.sk*100) : '—'}</span>${x.combo ? `<span>combo ${x.combo}</span>` : ''}<span>${h(x.dev || '')}</span>${x.n ? `<span>visit #${x.n}</span>` : ''}${x.ref ? `<span>from ${h(x.ref)}</span>` : ''}</div>
+    ${(x.ev || []).length ? `<details class="trail"><summary>What they did (${x.ev.length})</summary><ol>${x.ev.map(e => { const [t, l] = evText(e); return `<li><time>${t}</time>${h(l)}</li>`; }).join('')}</ol></details>` : ''}
+  </li>`; }).join('') || '<li class="mute">No sessions yet.</li>'}</ul>${S.length > 100 ? `<p class="mute xs">Showing the latest 100 of ${S.length}. Export CSV for all of them.</p>` : ''}`;
+}
+function activity(V){
+  const S = V.sessions, now = Date.now(), t0 = new Date(); t0.setHours(0,0,0,0); const today = t0.getTime();
+  if (!S.length) return `<p class="mute">${AD.data.sessErr ? `Couldn’t read sessions (${h(AD.data.sessErr)}). Publish the new Firestore rules first.` : 'No sessions yet. Every visit by a signed-in player is recorded from now on.'}</p>`;
+  const sum = (a, f) => a.reduce((t, x) => t + (f(x) || 0), 0), len = x => Math.max(0, (x.end - (x.open || x.start)) / 1000);
+  const act = sum(S, x => x.act), idle = sum(S, x => x.idle), hid = sum(S, x => x.hid), all = act + idle + hid || 1;
+  const lens = S.map(len).sort((a, b) => a - b), med = lens[lens.length >> 1] || 0;
+  const bounce = S.filter(x => !x.cs).length, sT = S.filter(x => x.start >= today), s7 = S.filter(x => x.start >= now - 7*DAY);
+  const K = [
+    ['Opens today', sT.length, `${new Set(sT.map(x => x.uid)).size} players`],
+    ['Opens 7 days', s7.length, `${new Set(s7.map(x => x.uid)).size} players · ${S.length} in 30 days`],
+    ['Session length', dur(med), 'median, open to last activity'],
+    ['Active per session', dur(act / S.length), 'average'],
+    ['Active share', pct(act, all), 'of time with the game open', 'var(--green)'],
+    ['Idle share', pct(idle, all), 'open, but no input for a minute', 'var(--amber)'],
+    ['Away share', pct(hid, all), 'tab in the background'],
+    ['Left without a case', pct(bounce, S.length), `${bounce} sessions never opened a case`],
+    ['Cases per session', (sum(S, x => x.cf) / S.length).toFixed(1), `${sum(S, x => x.cs)} started · ${sum(S, x => x.cf)} finished`],
+    ['Active time today', dur(sum(sT, x => x.act)), 'all players together'],
+  ];
+  const days = [...Array(14)].map((_, i) => { const d = new Date(today); d.setDate(d.getDate() - (13 - i)); return {k:dkey(d.getTime()), x:i % 2 ? '' : (d.getMonth()+1)+'/'+d.getDate(), label:d.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'})}; });
+  const opens = days.map(d => ({...d, v:S.filter(x => dkey(x.start) === d.k).length}));
+  const minsPer = days.map(d => ({...d, v:Math.round(sum(S.filter(x => dkey(x.start) === d.k), x => x.act) / 60)}));
+  const hrs = [...Array(24)].map((_, i) => ({x:i % 6 ? '' : String(i).padStart(2,'0'), label:String(i).padStart(2,'0')+':00', v:0}));
+  for (const x of S) hrs[new Date(x.start).getHours()].v++;
+  const R = V.rows, top = (f, fmt, n = 10) => R.filter(r => f(r) > 0).sort((a, b) => f(b) - f(a)).slice(0, n).map(r => ({label:r.name || 'Analyst', n:f(r), shown:fmt(f(r))}));
+  const lb = (title, items, foot) => `<section class="adm-card"><h3>${h(title)}</h3>${items.length ? `<ol class="lb">${items.map((i, k) => `<li><em>${k + 1}</em><span>${h(i.label)}</span><b>${h(i.shown)}</b></li>`).join('')}</ol>` : '<p class="mute">Nobody yet.</p>'}${foot ? `<p class="mute xs">${foot}</p>` : ''}</section>`;
+  const longest = S.slice().sort((a, b) => len(b) - len(a)).slice(0, 10).map(x => ({label:who(x) + ' · ' + new Date(x.start).toLocaleDateString(), shown:dur(len(x))}));
+  const seenAgo = r => (now - r.seen) / DAY, ret = [['Today', r => seenAgo(r) < 1], ['1–3 days ago', r => seenAgo(r) >= 1 && seenAgo(r) < 3], ['3–7 days ago', r => seenAgo(r) >= 3 && seenAgo(r) < 7],
+    ['7–30 days ago', r => seenAgo(r) >= 7 && seenAgo(r) < 30], ['Over 30 days (gone)', r => r.seen && seenAgo(r) >= 30], ['Never played', r => !r.nCase]];
+  const sk = R.filter(r => r.sk != null), skB = [['Learning (under 30)', r => r.sk < .3, 'var(--red)'], ['Steady (30–54)', r => r.sk >= .3 && r.sk < .55, 'var(--amber)'], ['Strong (55–74)', r => r.sk >= .55 && r.sk < .75, 'var(--green)'], ['Expert (75+)', r => r.sk >= .75, 'var(--acc)']];
+  const G = V.games.filter(g => g.why), why = countBy(G, g => g.why);
+  const WHY = {new:'Easy start (first 3 cases)', mercy:'Easier after two losses', push:'Harder on a hot streak', flow:'Matched to skill', fixed:'Fixed case (daily or typed seed)'};
+  return `<div class="adm-kpis">${K.map(k => `<div class="kpi"><small>${k[0]}</small><b style="${k[3] ? 'color:'+k[3] : ''}">${k[1]}</b><span>${k[2]}</span></div>`).join('')}</div>
+    <div class="adm-grid">
+      <section class="adm-card"><h3>Game opens per day</h3>${bars(opens, {title:'Game opens per day'})}</section>
+      <section class="adm-card"><h3>Active minutes per day</h3>${bars(minsPer, {title:'Active minutes per day', color:'var(--green)'})}</section>
+      <section class="adm-card"><h3>When the game is opened</h3>${bars(hrs, {title:'Opens by hour', color:'var(--amber)'})}<p class="mute xs">Your local time.</p></section>
+      ${lb('Most active time', top(r => r.actT, dur), 'Time with input in the last minute, or a case running.')}
+      ${lb('Most cases played', top(r => r.nCase, n => n + ' cases'))}
+      ${lb('Most sessions', top(r => r.nSess, n => n + ' visits'))}
+      ${lb('Most idle time', top(r => r.idleT, dur), 'Game open with no input. Long idle often means they got stuck.')}
+      ${lb('Longest sessions', longest)}
+      ${lb('Best combos', top(r => r.bestCombo, n => n + ' wins in a row'))}
+      ${hlist('Last seen', ret.map(([l, f]) => ({label:l, n:R.filter(f).length})), R.length, {foot:'Players seen 7+ days ago are drifting away.'})}
+      ${hlist('Skill rating', skB.map(([l, f, c]) => ({label:l, n:sk.filter(f).length, color:c})), sk.length, {foot:'Hidden rating from 0 to 100. It sets how hard their next random case is.'})}
+      ${hlist('How the next case was chosen', sortE(why).map(([k, n]) => ({label:WHY[k] || k, n, note:'avg score ' + avgOf(G.filter(g => g.why === k))})), G.length, {foot:'Adaptive difficulty. Daily briefs and typed seeds are never adjusted.'})}
+    </div>
+    <div class="adm-bar" style="margin-top:14px"><h3 class="adm-sub" style="margin:0;flex:1">Latest sessions</h3><button class="btn" data-adm="csv-sessions">Export CSV</button></div>
+    ${sessList(S, true)}`;
+}
 function players(V){
   if (AD.sel){ const u = V.rows.find(r => r.uid === AD.sel); if (u) return player(u); AD.sel = null; }
   const q = AD.q.trim().toLowerCase();
   const S = {seen:(a, b) => b.seen - a.seen, joined:(a, b) => b.joined - a.joined, logins:(a, b) => b.nLog - a.nLog, cases:(a, b) => b.nCase - a.nCase,
-    score:(a, b) => (b.avg ?? -1) - (a.avg ?? -1), name:(a, b) => String(a.name).localeCompare(String(b.name))};
+    score:(a, b) => (b.avg ?? -1) - (a.avg ?? -1), name:(a, b) => String(a.name).localeCompare(String(b.name)),
+    active:(a, b) => b.actT - a.actT, sessions:(a, b) => b.nSess - a.nSess, idle:(a, b) => b.idleT - a.idleT, skill:(a, b) => (b.sk ?? -1) - (a.sk ?? -1)};
   const rows = V.rows.filter(r => !q || String(r.name || '').toLowerCase().includes(q)).sort((a, b) => (b.on - a.on) || S[AD.sort](a, b));
   return `<div class="adm-bar"><input type="search" id="adm-q" placeholder="Search players" value="${h(AD.q)}" aria-label="Search players">
-      <select id="adm-sort" aria-label="Sort players">${[['seen','Last active'],['joined','Newest'],['logins','Most logins'],['cases','Most cases'],['score','Best average'],['name','Name']].map(([k, l]) => `<option value="${k}"${AD.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <select id="adm-sort" aria-label="Sort players">${[['seen','Last active'],['active','Most active time'],['sessions','Most sessions'],['cases','Most cases'],['idle','Most idle time'],['skill','Highest skill'],['joined','Newest'],['logins','Most logins'],['score','Best average'],['name','Name']].map(([k, l]) => `<option value="${k}"${AD.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <button class="btn" data-adm="csv-players">Export CSV</button></div>
     <p class="mute xs">${rows.length} of ${V.rows.length} players. Tap a player to see their history.</p>
     <ul class="adm-list">${rows.map(r => `<li><button class="prow" data-adm="sel" data-uid="${h(r.uid)}">
       <div class="pr-1">${r.on ? '<i class="dot" title="Online now"></i>' : ''}<b>${h(r.name || 'Analyst')}</b><span class="g" style="color:${GC[r.best] || 'var(--dim)'}">${h(r.best)}</span></div>
-      <div class="pr-2"><span>Active <b>${ago(r.seen)}</b></span><span>Joined ${r.joined ? new Date(r.joined).toLocaleDateString() : '—'}</span><span>${r.nLog} logins</span><span>${r.nCase} cases${r.starts > r.nCase ? ` / ${r.starts} started` : ''}</span><span>avg ${r.avg ?? '—'}</span>${r.device ? `<span>${h(r.device)}</span>` : ''}</div>
+      <div class="pr-2"><span>Active <b>${ago(r.seen)}</b></span><span>Joined ${r.joined ? new Date(r.joined).toLocaleDateString() : '—'}</span><span>${r.nLog} logins</span><span>${r.nCase} cases${r.starts > r.nCase ? ` / ${r.starts} started` : ''}</span><span>avg ${r.avg ?? '—'}</span><span>active ${dur(r.actT)}</span><span>${r.nSess} sessions</span>${r.device ? `<span>${h(r.device)}</span>` : ''}</div>
     </button></li>`).join('') || '<li class="mute">No players match.</li>'}</ul>`;
 }
 function player(u){
@@ -2222,8 +2449,12 @@ function player(u){
     <div class="adm-kpis">${[
       ['Joined', u.joined ? when(u.joined) : '—'], ['Last active', ago(u.seen)], ['Logins', u.nLog], ['Cases', `${u.nCase}${u.starts ? ' / ' + u.starts + ' started' : ''}`],
       ['Average score', u.avg ?? '—'], ['Best grade', u.best], ['Right call', pct(u.right, g.length)], ['Time per case', mins(secs.length ? Math.round(secs.reduce((a, b) => a + b, 0)/secs.length) : 0)],
-      ['Favourite order', fav ? decName(fav[0]) : '—'], ['Most used check', topT ? toolName(topT[0]) : '—'], ['Device', u.device || '—'], ['Daily briefs', g.filter(x => x.mode === 'daily').length]
+      ['Favourite order', fav ? decName(fav[0]) : '—'], ['Most used check', topT ? toolName(topT[0]) : '—'], ['Device', u.device || '—'], ['Daily briefs', g.filter(x => x.mode === 'daily').length],
+      ['Sessions', u.nSess], ['Active time', dur(u.actT)], ['Idle time', dur(u.idleT)], ['Avg session', u.ss.length ? dur(u.ss.reduce((a, x) => a + Math.max(0, (x.end - (x.open || x.start)) / 1000), 0) / u.ss.length) : '—'],
+      ['Skill rating', skLabel(u.sk)], ['Best combo', u.bestCombo || 0], ['Usual hour', u.ss.length ? (() => { const c = countBy(u.ss, x => new Date(x.start).getHours()); return String(sortE(c)[0][0]).padStart(2, '0') + ':00'; })() : '—'],
+      ['Cases per session', u.ss.length ? (u.ss.reduce((a, x) => a + (x.cf || 0), 0) / u.ss.length).toFixed(1) : '—']
     ].map(k => `<div class="kpi"><small>${k[0]}</small><b class="sm">${h(k[1])}</b></div>`).join('')}</div>
+    <h3 class="adm-sub">Sessions, last 30 days (${u.ss.length})</h3>${sessList(u.ss, false)}
     <h3 class="adm-sub">Cases (${g.length})</h3>${caseList(g, false)}
     <h3 class="adm-sub">Logins, last 30 days (${u.lg.length})</h3>
     <ol class="alog">${u.lg.map(l => `<li><span>${when(msOf(l.at))}</span><time>${ago(msOf(l.at))}</time></li>`).join('') || '<li class="mute">None in the last 30 days.</li>'}</ol>`;
@@ -2233,7 +2464,7 @@ function caseList(G, names){
     <div class="c-1"><span class="g" style="color:${GC[g.grade] || 'var(--dim)'}">${h(g.grade)}</span><b>${h(g.score)}</b>${names ? `<button class="alink2" data-adm="sel" data-uid="${h(g.uid)}">${h(g.name)}</button>` : '<span></span>'}<time>${when(msOf(g.at))}</time></div>
     <div class="c-2">${h(storyName(g.story))} <em>· really ${h(TRUTH[g.truth] || g.truth)}</em></div>
     <div class="c-3"><span class="${g.right ? 'ok' : 'no'}">${g.right ? '✓' : '✗'} ${h(decName(g.dec))}</span><span style="color:${outGood(g.out) ? 'var(--green)' : 'var(--red)'}">${h(outName(g.out))}</span></div>
-    <div class="c-4"><span>${h(envName(g.env))}</span><span>${(g.tools || []).length} checks</span><span>decided ${g.dAt >= 0 ? 'at ' + g.dAt + ' h' : 'never'}</span><span>escalation ${h(g.esc)}</span><span>${mins(g.secs)}</span><span>${h({case:'free case', daily:'daily brief', archive:'past brief'}[g.mode] || g.mode)}</span>${g.device ? `<span>${h(g.device)}</span>` : ''}</div>
+    <div class="c-4"><span>${h(envName(g.env))}</span><span>${(g.tools || []).length} checks</span><span>decided ${g.dAt >= 0 ? 'at ' + g.dAt + ' h' : 'never'}</span><span>escalation ${h(g.esc)}</span><span>${mins(g.secs)}</span><span>${h({case:'free case', daily:'daily brief', archive:'past brief'}[g.mode] || g.mode)}</span>${g.device ? `<span>${h(g.device)}</span>` : ''}${g.diff != null ? `<span>difficulty ${Math.round(g.diff*100)}</span>` : ''}${g.combo ? `<span>combo ${g.combo}</span>` : ''}</div>
   </li>`).join('') || '<li class="mute">No finished cases yet.</li>'}</ul>${G.length > 150 ? `<p class="mute xs">Showing the latest 150 of ${G.length}. Export CSV for all of them.</p>` : ''}`;
 }
 function cases(V){
@@ -2248,17 +2479,17 @@ function loginsTab(V){
 }
 function drawAdmin(){
   if (mode !== 'admin') return;
-  const T = [['overview','Overview'],['players','Players'],['cases','Cases'],['logins','Logins']];
+  const T = [['overview','Overview'],['activity','Activity'],['players','Players'],['cases','Cases'],['logins','Logins']];
   const ae = document.activeElement, keep = ae && ae.id === 'adm-q' ? ae.selectionStart : null;
   const old = box.querySelector('.adm-b'), top = old ? old.scrollTop : 0;
   const V = view();
   const body = AD.err ? `<p class="no">Couldn’t load the dashboard (${h(AD.err)}).</p>` : !V ? '<p class="mute">Loading…</p>'
-    : AD.tab === 'players' ? players(V) : AD.tab === 'cases' ? cases(V) : AD.tab === 'logins' ? loginsTab(V) : overview(V);
+    : AD.tab === 'players' ? players(V) : AD.tab === 'cases' ? cases(V) : AD.tab === 'logins' ? loginsTab(V) : AD.tab === 'activity' ? activity(V) : overview(V);
   box.innerHTML = `<div class="adm"><header class="adm-h"><div class="adm-t">${LOGO_HTML()}<span>LATTICE</span><em>Admin</em></div>
       <span class="adm-u">${AD.loading ? 'Updating…' : AD.at ? 'Updated ' + new Date(AD.at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : ''}</span>
       <button class="btn" data-adm="refresh"${AD.loading ? ' disabled' : ''}>Refresh</button><button class="btn pri" data-auth="close">Back to game</button></header>
     <nav class="adm-tabs" role="tablist">${T.map(([k, l]) => `<button role="tab" aria-selected="${AD.tab === k}" class="${AD.tab === k ? 'on' : ''}" data-adm="tab" data-t="${k}">${l}</button>`).join('')}</nav>
-    <main class="adm-b">${body}<p class="mute xs adm-foot">Your own admin account is left out of every number. Case results are recorded only for signed-in players, starting with this version. Emails are not stored in the database: see them in Firebase console → Authentication → Users.</p></main></div>`;
+    <main class="adm-b">${body}<p class="mute xs adm-foot">Your admin account is never tracked, and neither is any account used on a browser where you have signed in as admin (so your test accounts stay out). Sessions are recorded for signed-in players only. Emails are not stored in the database: see them in Firebase console → Authentication → Users.</p></main></div>`;
   const nb = box.querySelector('.adm-b'); if (nb) nb.scrollTop = top;
   if (keep != null){ const q = document.getElementById('adm-q'); if (q){ q.focus(); q.setSelectionRange(keep, keep); } }
 }
@@ -2269,10 +2500,12 @@ function download(name, rows){
 }
 function exportCSV(kind){
   const V = view(); if (!V) return; const d = dkey(Date.now()), iso = ms => ms ? new Date(ms).toISOString() : '';
-  if (kind === 'players') download(`border-watch-players-${d}.csv`, [['name','account_id','joined','last_active','logins','cases_finished','cases_started','avg_score','best_grade','right_calls','device','online_now'],
-    ...V.rows.map(r => [r.name, r.uid, iso(r.joined), iso(r.seen), r.nLog, r.nCase, r.starts, r.avg ?? '', r.best, r.right, r.device || '', r.on ? 'yes' : 'no'])]);
-  else download(`border-watch-cases-${d}.csv`, [['finished_at','player','account_id','situation','truth','order','right_call','outcome','grade','score','condition','pressure','clearance','mode','checks','checks_used','game_hours','decided_at_h','escalation','real_seconds','chip_weeks_lost','device'],
-    ...V.games.map(g => [iso(msOf(g.at)), g.name, g.uid, storyName(g.story), TRUTH[g.truth] || g.truth, decName(g.dec), g.right ? 'yes' : 'no', outName(g.out), g.grade, g.score, envName(g.env), ['Calm','Tense','Hot'][g.clim] || g.clim, g.lvl, g.mode, (g.tools || []).length, (g.tools || []).join(' '), g.hrs, g.dAt, g.esc, g.secs, g.sup, g.device || ''])]);
+  if (kind === 'players') download(`border-watch-players-${d}.csv`, [['name','account_id','joined','last_active','logins','sessions','active_s','idle_s','cases_finished','cases_started','avg_score','best_grade','right_calls','skill','best_combo','device','online_now'],
+    ...V.rows.map(r => [r.name, r.uid, iso(r.joined), iso(r.seen), r.nLog, r.nSess, r.actT, r.idleT, r.nCase, r.starts, r.avg ?? '', r.best, r.right, r.sk ?? '', r.bestCombo, r.device || '', r.on ? 'yes' : 'no'])]);
+  else if (kind === 'sessions') download(`border-watch-sessions-${d}.csv`, [['opened_at','last_active','player','account_id','length_s','active_s','idle_s','away_s','cases_started','cases_finished','skill','combo','device','visit_no','referrer','screen_w','actions'],
+    ...V.sessions.map(x => [iso(x.open || x.start), iso(x.end), x.name, x.uid, Math.round(Math.max(0, (x.end - (x.open || x.start)) / 1000)), x.act, x.idle, x.hid, x.cs, x.cf, x.sk, x.combo, x.dev, x.n, x.ref, x.w, (x.ev || []).join(' ')])]);
+  else download(`border-watch-cases-${d}.csv`, [['finished_at','player','account_id','situation','truth','order','right_call','outcome','grade','score','condition','pressure','clearance','mode','checks','checks_used','game_hours','decided_at_h','escalation','real_seconds','chip_weeks_lost','device','difficulty','target','chosen_by','skill_after','combo_after'],
+    ...V.games.map(g => [iso(msOf(g.at)), g.name, g.uid, storyName(g.story), TRUTH[g.truth] || g.truth, decName(g.dec), g.right ? 'yes' : 'no', outName(g.out), g.grade, g.score, envName(g.env), ['Calm','Tense','Hot'][g.clim] || g.clim, g.lvl, g.mode, (g.tools || []).length, (g.tools || []).join(' '), g.hrs, g.dAt, g.esc, g.secs, g.sup, g.device || '', g.diff ?? '', g.tgt ?? '', g.why || '', g.sk ?? '', g.combo ?? ''])]);
 }
 box.addEventListener('click', e => {
   const el = e.target.closest('[data-adm]'); if (!el || mode !== 'admin' || el.disabled) return; e.preventDefault();
@@ -2283,6 +2516,7 @@ box.addEventListener('click', e => {
   else if (k === 'refresh') loadAdmin();
   else if (k === 'csv-players') exportCSV('players');
   else if (k === 'csv-cases') exportCSV('cases');
+  else if (k === 'csv-sessions') exportCSV('sessions');
 });
 box.addEventListener('input', e => {
   if (mode !== 'admin') return;
