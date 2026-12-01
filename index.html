@@ -485,7 +485,7 @@ body{background-image:none}
 svg.px,svg.i{image-rendering:pixelated;shape-rendering:crispEdges;filter:none!important}
 /* pixel type for chrome; body copy stays a plain readable sans */
 .classbar,.brand span,.clock,.flow span,.chip,.tab,.lbl,.card>.lbl,.btn,.act .nm,.title h1,.hero h1,.box .bh,.seclbl,.kv2 small,.verdict,.grade,
-.cal button,.cal i,.lv,.envc,.flag,.ticker,.legend,.hero .meta,.upl .tier,.ib,.fxb,.daily .dt b,.steps li::before,.prof .rk,.cf div b,.um span,.ume b,.seedrow input,.pcard .mt,.match>b{
+.cal button,.cal i,.lv,.envc,.flag,.ticker,.legend,.hero .meta,.upl .tier,.ib,.fxb,.daily .dt b,.steps li::before,.prof .rk,.cf div b,.um span,.ume b,.seedrow input,.combob b,.pcard .mt,.match>b{
  font-family:var(--pf)!important;font-weight:400!important;letter-spacing:0!important;-webkit-font-smoothing:none;font-smooth:never}
 .lbl,.card>.lbl,.chip,.tab,.btn,.act .nm,.box .bh,.seclbl,.kv2 small,.legend,.hero .meta,.envc,.flag,.lv,.classbar,.ib,.fxb,.daily .dt b,.prof .rk{text-transform:uppercase}
 .lbl,.card>.lbl,.seclbl,.kv2 small,.hero .meta,.legend,.envc,.flag{font-size:16px!important;line-height:1.25}
@@ -671,6 +671,10 @@ body.authon{overflow:hidden}
 .rv dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:13px}.rv dt{color:var(--mute)}.rv dd{margin:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg .btn{flex:1 1 110px}.seg .btn.on{border-color:var(--acc);color:var(--acc)}
 .rv input{width:100%;min-height:44px;box-sizing:border-box;padding:0 10px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit}
+.jn{margin:10px 0 4px}.jn .seg{margin-top:6px}.jn .btn{min-height:44px}
+.combob{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:-4px 0 12px;padding:10px 14px;border:2px solid var(--red);border-radius:3px;background:rgba(255,106,90,.14);color:var(--red);box-shadow:0 0 18px rgba(255,106,90,.25)}
+.title .tiny{margin-bottom:14px}
+.combob svg{flex:none;color:var(--red)}.combob b{font-size:26px;line-height:1;color:var(--red)}.combob span{flex:1 1 160px;font-size:14px;color:var(--ink)}.combob em{font-style:normal;font-weight:700;color:var(--red)}
 .hook{margin:0 0 8px;font-size:13px;color:var(--dim);display:flex;align-items:center;gap:6px}.hook b{color:var(--ink)}.hook.hot{color:var(--amber)}.hook.hot svg{color:var(--amber)}
 .combo{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-4px 0 12px;padding:10px;border:1px solid var(--line2);border-radius:4px;text-align:center}
 .combo b{font:700 20px var(--mono);letter-spacing:.06em;text-transform:uppercase}.combo span{font-size:13px;color:var(--dim)}
@@ -1069,6 +1073,11 @@ const SPR = {
  shed:`kkkkkkkkkkkk|krrrrrrrrrrk|kkkkkkkkkkkk|kGGGGGGGGGGk|kGkkGGGGkkGk|kGknGGGGknGk|kkkkkkkkkkkk`,
  light:`.kk.|krrk|kwwk|.kk.|.rk.|.wk.|.rk.|kkkk`,
  semisub:`............kk..........|...........kGGk.........|.kkkkkkkkkkkGGkkkkkkkk..|kGGGGGGGGGGGGGGGGGGGGGk.|.kggggggggggggggggggk...|..kkkkkkkkkkkkkkkkkk....`,
+ truck:`....kkkkkkkkkkkk........|....kAAAAAAAAAAk.kkkk...|....kAaAaAaAaAAk.kcck...|....kAAAAAAAAAAkkkcckk..|kkkkkkkkkkkkkkkkkkkkkkk.|.kGGk......kGGk..kGGk...|..kk........kk....kk....`,
+ pickup:`..........kkkkk.....|..........kccck.....|kkkkkkkkkkkcccckkk..|kgggggggggggggggggk.|kGGGGGGGGGGGGGGGGGGk|.kGGk........kGGk...|..kk..........kk....`,
+ mules:`...h......h......h....|..kok....kok....kok...|.kooook.kooook.kooook.|.kssssk.kssssk.kssssk.|.k..k...k..k...k..k...`,
+ moto:`.......hh.....|......kssk....|...kkkkrrkkk..|..krrrrrrrrrk.|.kGk......kGk.|..k........k..`,
+ chiva:`..kkkkkkkkkkkkkkkkkkkk....|..kroybroybroybroybrok....|..kcwcwcwcwcwcwcwcwcwkkkk.|..kyyyyyyyyyyyyyyyyyykyyk.|kkkkkkkkkkkkkkkkkkkkkkkkkk|.kkrrrrrrrrrrrrrrrrrrrrkk.|...kGGk..........kGGk.....|....kk............kk......`,
  gofast:`.........kk.............|........kwck............|kk..kkkkkkkkkkkkkkkk....|kkkkwwwwwwwwwwwwwwwwkk..|.kkbbbbbbbbbbbbbbbbbbbk.|..kkkkkkkkkkkkkkkkkkkk..`
 };
 const SPRC = {};
@@ -1108,6 +1117,7 @@ const SPRF = {heli:3, drone:2, burning:3, party:2, light:2, gull:2};
 const lowMo = () => document.documentElement.classList.contains('lowfx') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const AN = {last:0, rate:0, prev:{}, face:{}, fr:0};
 function wakeHTML(halfW, len, ph){
+  if (TX.land) return '';
   let s = '';
   for (let i=0; i<len; i++){ const spread = Math.floor(i/2)*PXU, x = -halfW - (i+1)*PXU;
     for (const sy of spread ? [-spread, spread] : [0]){ if (hashN(i, sy + ph, 31) < .3) continue;
@@ -1142,7 +1152,7 @@ Object.assign(ICONS, {
 // =====================================================================
 let LON0 = 114.2, LAT0 = 26.3, KY = 102, KX = KY * Math.cos(24 * Math.PI / 180);
 const P = (lon, lat) => [+((lon - LON0) * KX).toFixed(1), +((LAT0 - lat) * KY).toFixed(1)];
-const KM = 1.09;
+let KM = 1.09;
 let LAND = {
   china: [[113.5,22.2],[114.2,22.25],[114.5,22.6],[115.0,22.75],[115.6,22.75],[116.2,22.95],[116.7,23.3],[117.0,23.55],[117.3,23.65],[117.6,23.85],[117.9,24.1],[118.1,24.4],[118.0,24.55],[118.3,24.6],[118.6,24.75],[118.75,24.95],[119.0,25.05],[119.15,25.3],[119.45,25.35],[119.6,25.55],[119.5,25.75],[119.65,26.0],[119.75,26.25],[119.9,26.5],[120.2,26.8],[120.5,27.3],[113.5,27.3]],
   taiwan: [[121.54,25.30],[121.74,25.15],[121.92,25.12],[121.82,24.86],[121.86,24.60],[121.62,23.98],[121.52,23.50],[121.38,23.10],[121.15,22.75],[120.92,22.35],[120.85,21.90],[120.72,21.95],[120.60,22.35],[120.45,22.47],[120.27,22.62],[120.18,22.95],[120.10,23.15],[120.14,23.45],[120.25,23.75],[120.40,24.10],[120.50,24.27],[120.65,24.55],[120.92,24.85],[121.05,25.05],[121.15,25.10],[121.40,25.18]],
@@ -1411,6 +1421,7 @@ function freshState(seed, lvl=1, daily=null){
   const num = n => String(Math.floor(r()*10**n)).padStart(n,'0');
   const sc = {E, story, clim};
   sc.C = St.build(r, num);
+  if (sc.C.branches) sc.C.path = sc.C.path.concat(sc.C.branches[sc.C.real].pts);
   const up = DRIVERS_UP.slice(), dn = DRIVERS_DOWN.slice(), take = a => a.splice(Math.floor(r()*a.length), 1)[0];
   sc.drivers = [];
   const nUp = [1,2,3][clim]; for (let i=0;i<3;i++) sc.drivers.push(i < nUp ? ['+', ...take(up)] : ['−', ...take(dn)]);
@@ -1509,22 +1520,24 @@ function step(dt){
   for (const k in UNITS) moveUnit(k, dt, c);
   if (!G.res){
     if (G.truth === 'D' && s.actT != null){
-      if (G.decision === 'blockade' && ['frigate','cga'].every(k => G.units[k].st === 'on') && t <= s.actT){ G.stopT = t; resolve('stopped'); tick(fmt(TX.stopTick, {v:s.C.vessel.name})); }
+      if (G.decision === 'blockade' && (G.amb != null ? ambushHit(G, c) : ['frigate','cga'].every(k => G.units[k].st === 'on')) && t <= s.actT){ G.stopT = t; resolve('stopped'); tick(fmt(TX.stopTick, {v:s.C.vessel.name})); }
       else if (t >= s.actT){ const kind = G.decision ? {blockade:'cut', shadow:'caught', warn:'braced', break:'cut'}[G.decision] : 'cut'; resolve(kind);
-        tick(fmt(G.decision === 'blockade' ? TX.lateTick : TX.actTick, {v:s.C.vessel.name})); }
+        tick(fmt(G.decision === 'blockade' ? (G.amb != null && G.amb !== s.C.real && TX.missTick ? TX.missTick : TX.lateTick) : TX.actTick, {v:s.C.vessel.name})); }
     } else if (G.decision && G.dueT != null && t >= G.dueT){
       resolve(({S:{blockade:'incident', shadow:'documented', warn:'noisy', break:'ceded'}, L:{blockade:'seized', shadow:'tailed', warn:'falsealarm', break:'clear'}})[G.truth][G.decision]);
     }
   }
   if (G.res && t >= G.res.t + 1.5){ G.phase = 'end'; G.modal = null; }
 }
+const ambPt = G => G.sc.C.branches[G.amb].pts[0];
+function ambushHit(G, c){ if (G.amb !== G.sc.C.real || !['frigate','cga'].every(k => G.units[k].st === 'wait')) return false; const A = ambPt(G); return Math.hypot(c.x - A[0], c.y - A[1]) < 12; }
 function resolve(kind){ GS.res = {kind, t:GS.t}; dirty = true; }
 function mv(u, x, y, d){ const dx = x-u.x, dy = y-u.y, L = Math.hypot(dx,dy); if (L <= d + 1){ u.x = x; u.y = y; return true; } u.x += dx/L*d; u.y += dy/L*d; return false; }
 function speedOf(G, k){ return UNITS[k].speed * (envOf(G).storm ? 0.75 : 1); }
 function moveUnit(k, dt, c){
   const G = GS, u = G.units[k], U = UNITS[k], sp = speedOf(G, k) * dt;
   if (u.st === 'out'){
-    if (u.wp){ if (mv(u, u.wp[0], u.wp[1], sp)) u.wp = null; return; }
+    if (u.wp){ if (mv(u, u.wp[0], u.wp[1], sp)){ u.wp = null; if (u.hold){ u.st = 'wait'; tick(UNITS[k].name + ' in position at the roadblock.'); dirty = true; } } return; }
     const off = {frigate:[0,16], cga:[-14,-14], destroyer:[16,-8]}[k];
     if (mv(u, c.x + off[0], c.y + off[1], sp)){ u.st = 'on'; arrive(k); }
   } else if (u.st === 'on'){ const off = {frigate:[0,16], cga:[-14,-14], destroyer:[16,-8]}[k]; u.x = c.x + off[0]; u.y = c.y + off[1]; }
@@ -1533,7 +1546,7 @@ function moveUnit(k, dt, c){
 // the US destroyer starts east of Taiwan: it has to go round the island
 function routeOut(G, k){ const u = G.units[k]; u.st = 'out';
   if (k === 'destroyer' && TX.dwp){ const c = cpos(G, G.t), W = TX.dwp; u.wp = c.y < W[0] ? P(W[1], W[2]) : P(W[3], W[4]); } }
-function etaOf(G, k){ const u = G.units[k], c = cpos(G, G.t); if (u.st === 'on') return 0;
+function etaOf(G, k){ const u = G.units[k], c = cpos(G, G.t); if (u.st === 'on' || u.st === 'wait') return 0; if (u.hold && u.wp) return Math.hypot(u.wp[0]-u.x, u.wp[1]-u.y) / speedOf(G, k);
   let d = Math.hypot(c.x-u.x, c.y-u.y); if (k === 'destroyer' && u.st !== 'on' && TX.dwp){ const W = TX.dwp, w = c.y < W[0] ? P(W[1], W[2]) : P(W[3], W[4]); d = Math.hypot(w[0]-u.x, w[1]-u.y) + Math.hypot(c.x-w[0], c.y-w[1]); }
   return d / speedOf(G, k); }
 function arrive(k){
@@ -1585,12 +1598,16 @@ const H = {
     G.modal = null; },
   ask(){ if (GS.closed || (GS.busy && GS.busy.id === 'verify')) return; GS.modal = {type:'decide', d:null}; },
   pickD(d){ GS.modal.d = d.d; },
+  pickJ(d){ GS.modal.j = +d.j; },
   decide(){
-    const G = GS, m = G.modal, d = m.d; if (!d) return;
+    const G = GS, m = G.modal, d = m.d; if (!d || (d === 'blockade' && G.sc.C.branches && m.j == null)) return;
     G.modal = null; G.decision = d; G.decidedAt = G.t; G.closed = true; G.paused = false; G.busy = null; G.tab = 'case'; G.judge = judgement(G, d);
     tone(110,.35,'sine',.2); buzz(30); gcEvent('case-decided'); audit('DECISION: '+DEC[d].name);
     const want = d === 'blockade' ? ['frigate','cga','destroyer'] : d === 'shadow' ? ['frigate'] : [];
     for (const k in UNITS){ const u = G.units[k]; if (want.includes(k)){ if (u.st === 'base' || u.st === 'ret') routeOut(G, k); } else if (u.st === 'out' || u.st === 'on') u.st = 'ret'; }
+    if (d === 'blockade' && G.sc.C.branches){ G.amb = m.j; const A = ambPt(G), off = {frigate:[0,10], cga:[-12,-8], destroyer:[12,-8]};
+      for (const k of want){ const u = G.units[k]; u.wp = [A[0] + off[k][0], A[1] + off[k][1]]; u.hold = true; }
+      audit('ROADBLOCK: ' + G.sc.C.branches[G.amb].n); }
     if (d === 'blockade'){ G.dueT = +(G.t + Math.max(etaOf(G, 'frigate'), etaOf(G, 'cga')) + 0.5).toFixed(2); tick(TX.blockTick); }
     else if (d === 'shadow'){ G.dueT = +(G.t + etaOf(G, 'frigate') + 2).toFixed(2); tick(TX.shadowTick); }
     else { G.dueT = +(G.t + 4).toFixed(2); tick(d === 'warn' ? TX.warnTick : 'Contact broken off. Normal monitoring.'); }
@@ -1603,7 +1620,7 @@ const H = {
   newRun(){ GS = {v:7, phase:'title', seed:randomSeed()}; }
 };
 function randomSeed(){ const w = ['STRAIT','PENGHU','KINMEN','MATSU','TYPHOON','KUROSHIO','MEDIAN','BEACON','HARBOR','CABLE']; return w[Math.floor(Math.random()*w.length)]+'-'+(Math.floor(Math.random()*900)+100); }
-const LOGA = {hist:1, pick:1, start:1, rnd:1, daily:1, task:1, inspect:1, divert:1, decide:1, newRun:1, replay:1, lvl:1, achs:1, help:1, doReset:1, doResetAll:1, copy:1, tab:1, speed:1, sound:1};
+const LOGA = {pickJ:1, hist:1, pick:1, start:1, rnd:1, daily:1, task:1, inspect:1, divert:1, decide:1, newRun:1, replay:1, lvl:1, achs:1, help:1, doReset:1, doResetAll:1, copy:1, tab:1, speed:1, sound:1};
 function act(name, data){
   if (!H[name] || !GS) return;
   if (LOGA[name]) try { const d = data || {}, a = name === 'decide' ? GS.modal && GS.modal.d : d.id || d.v || d.t || d.n || ''; BWT.log(name + (a ? '-' + a : '')); } catch(e){}
@@ -1631,9 +1648,12 @@ function dailyHTML(){
     <span class="sm streak">${streak() ? `Streak <b>${streak()}</b> day${streak() === 1 ? '' : 's'}` : 'No streak yet'}${CR.bestStreak ? ` · best ${CR.bestStreak}` : ''}</span><div class="cal">${weekCal()}</div><span class="mute xs">Tap an earlier day to replay it as practice.</span></div>${dr ? `<button class="btn" data-act="copy" data-day="${day}" id="copyb" style="flex:none">Share</button>` : ''}</div>
   ${GS.shareOpen && dr ? `<textarea class="share" readonly aria-label="Share text">${esc(shareText(day))}</textarea>` : ''}`;
 }
+function comboHTML(){ const c = CR.combo || 0; if (c < 1) return '';
+  return `<div class="combob" role="status">${I('flame',26)}<b>Combo ${c}</b><span>Win the next case for <em>×${comboMult(c+1)} XP</em></span></div>`; }
 function profileHTML(){
   const L = lvlOf(CR.xp), lo = xpFor(L), hi = xpFor(L+1), nAch = Object.keys(CR.ach).filter(k => ACH[k]).length, nOut = Object.keys(CR.outs).filter(k => OUT[k]).length;
   return `<div class="prof">${I('person',22)}<div class="xp"><div style="display:flex;justify-content:space-between;font-size:13px"><span class="rk">${rankOf(L)} · lvl ${L}</span><span class="mute">${CR.xp} XP · ${CR.cases} case${CR.cases===1?'':'s'}</span></div><div class="bar"><b style="width:${Math.round((CR.xp-lo)/(hi-lo)*100)}%"></b></div></div><button class="ib" data-act="sound" aria-label="Sound" aria-pressed="${!!CR.sound}">${CR.sound ? '♪' : '<s>♪</s>'}</button><button class="ib fxb" data-act="fx" aria-label="Low effects: solid panels, no animation" aria-pressed="${!!CR.lowfx}">${CR.lowfx ? 'FX off' : 'FX'}</button></div>
+  ${comboHTML()}
   <label style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:600;margin-top:14px">Clearance</label>
   <div class="lvls">${[1,2,3,4,5].map(n => `<button class="lv ${CR.sel===n?'on':''}" data-act="lvl" data-n="${n}" ${n>CR.lvlMax?'disabled':''} aria-label="Clearance ${n}">${n>CR.lvlMax ? I('lock',12) : n}</button>`).join('')}</div>
   <div class="rule">${esc(LEVELS[CR.sel].rule)}${CR.lvlMax < 5 ? ` <span style="color:var(--dim)">· B or better at ${CR.lvlMax} unlocks ${CR.lvlMax+1}</span>` : ''}</div>
@@ -1654,21 +1674,16 @@ function acctHTML(){
 }
 function goBar(){
   const dr = CR.daily[today()], c = CR.combo || 0, sh = sessionCases % 3;
-  const hook = c >= 1 ? `<p class="hook hot">${I('flame',14)} Combo ${c} · win the next case for <b>×${comboMult(c+1)} XP</b></p>`
-    : sh ? `<p class="hook">Shift ${sh}/3 · finish ${3 - sh} more for <b>+75 XP</b></p>` : '';
+  const hook = sh ? `<p class="hook">Shift ${sh}/3 · finish ${3 - sh} more for <b>+75 XP</b></p>` : '';
   return `<div class="go">${hook}${dr ? `<button class="btn pri big" data-act="rnd">${I('play',18)} Play a new case</button>` : `<button class="btn pri big" data-act="daily">${I('play',18)} Play today’s brief</button>`}</div>`;
 }
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('more')) moreOpen = e.target.open; }, true);
 function titleHTML(){
   return `<div class="title">${CLASSBAR}<div class="stage"><div class="box"><div class="bh">${LOGO}LATTICE<span class="mute" style="font-weight:400;letter-spacing:0;margin-left:auto">Case ${CASE_NO}</span></div><div class="bb">
   ${acctHTML()}<h1>Border Watch <span class="mute" style="font-weight:400">· ${esc(PACKS[chosenPack()].region)}</span></h1>
+  ${profileHTML()}
   ${packsHTML()}${chosenPack() !== 'strait' ? `<p>${esc(PACKS[chosenPack()].blurb || '')}</p>` : `<p>A ship has left the Chinese coast and is heading into the Taiwan Strait. You are a US intelligence analyst. Taiwan makes most of the world’s advanced chips: if this ship is the start of something, America’s supply is at risk. <b>Collect</b>, <b>corroborate</b>, then <b>decide</b> before your window closes.</p>`}
   ${dailyHTML()}${histHTML()}
-  <details class="more" ${moreOpen ? 'open' : ''}><summary>${I('person',14)} Career, cases &amp; seed</summary>
-  ${casesHTML()}
-  ${profileHTML()}
-  <div class="seedrow" style="display:block"><label for="seed">Scenario seed · same seed, same case</label><div style="display:flex;gap:6px;margin-top:6px"><input id="seed" value="${esc(GS.seed || 'STRAIT-01')}" maxlength="24"><button class="btn pri" data-act="start" style="flex:none">Open case</button></div></div>
-  </details>
   ${storageOK ? '' : '<p class="no" style="font-size:13px">Storage is off: progress won’t be saved.</p>'}
   </div>${goBar()}</div></div></div>`;
 }
@@ -1695,13 +1710,16 @@ function mapSVG(){
   const G = GS; let grid = '';
   for (let lon = GRID.lon[0]; lon <= GRID.lon[1]; lon++){ const x = P(lon, 0)[0]; grid += `<line x1="${x}" y1="0" x2="${x}" y2="470"/>`; }
   for (let lat = GRID.lat[0]; lat <= GRID.lat[1]; lat++){ const y = P(0, lat)[1]; grid += `<line x1="0" y1="${y}" x2="900" y2="${y}"/>`; }
-  const land = Object.keys(LAND).map(k => `<path d="${pathOf(LAND[k])}" fill="#1E2329" stroke-width="2"/>`).join('');
+  const land = Object.keys(LAND).map(k => `<path d="${pathOf(LAND[k])}" fill="${TX.land ? (k === 'ecuador' ? '#20262A' : '#1A2A21') : '#1E2329'}" stroke-width="2"/>`).join('')
+    + (TX.roads || []).map(rd => { const q = rd.pts.map(p => P(p[0], p[1])), st = rd.k === 'river' ? 'stroke="#3d6ea8" stroke-width="3"' : rd.k === 'trail' ? 'stroke="#b39a6b" stroke-width="2" stroke-dasharray="4 4"' : 'stroke="#c9b38a" stroke-opacity=".8" stroke-width="3"';
+      return `<polyline points="${q.map(p => p.join(',')).join(' ')}" fill="none" ${st}/>` + (rd.n && rd.lp ? lab(P(rd.lp[0], rd.lp[1])[0], P(rd.lp[0], rd.lp[1])[1], rd.n, rd.k === 'river' ? '#6f9fd8' : '#d8c49a', 'middle', 10) : ''); }).join('')
+    + (TX.junction ? (j => `<rect x="${snap(j[0])-6}" y="${snap(j[1])-6}" width="12" height="12" fill="none" stroke="#ffc46b" stroke-width="2"/>`)(P(TX.junction[0], TX.junction[1])) : '');
   const cables = CABLES.map(c => `<polyline points="${c.pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="#c9a8ff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="3 6"/>${c.n ? lab((c.pts[0][0]+c.pts[1][0])/2, (c.pts[0][1]+c.pts[1][1])/2 - 6, c.n, '#d9c4ff', 'middle', 11) : ''}`).join('');
   const places = PLACES.map(p => { const q = P(p[1], p[2]); return `<rect x="${snap(q[0])-2}" y="${snap(q[1])-2}" width="4" height="4" fill="#b3c1d0"/>` + lab(q[0] + (p[3] === 'end' ? -6 : p[3] === 'start' ? 6 : 0), q[1] + (p[3] === 'middle' ? 16 : 4), p[0], '#b3c1d0', p[3], 11); }).join('');
   const seas = SEAP.map(s => { const q = P(s[1], s[2]); return lab(q[0], q[1], s[0], '#4f7a96', 'middle', 13); }).join('') + BIGL.map(s => { const q = P(s[1], s[2]); return lab(q[0], q[1], s[0], '#7FB6CC', 'middle', 22); }).join('');
   const m0 = MEDIAN[0], m1 = MEDIAN[1], ml = P(MEDLBL[0], MEDLBL[1]);
-  const traffic = TRAFFIC.map((s,i) => `<g id="tf${i}"><g transform="${S2}${s.b[0] < s.a[0] ? ' scale(-1,1)' : ''}">${sprImg('cargo', '', false)}</g></g>`).join('');
-  const units = Object.keys(UNITS).map(k => `<line id="ul-${k}" stroke="#5FD3E6" stroke-width="2" stroke-dasharray="4 4" stroke-opacity=".85" visibility="hidden"/><g id="ug-${k}"><g transform="${S2}"><g id="uw-${k}"></g>${sprImg(UNIT_SPR[k], '', false)}</g>${lab(0, -20, UNITS[k].lbl, '#8FE6F8', 'middle', 10)}</g>`).join('');
+  const traffic = TRAFFIC.map((s,i) => `<g id="tf${i}"><g transform="${S2}${s.b[0] < s.a[0] ? ' scale(-1,1)' : ''}">${sprImg(TX.trafSpr || 'cargo', '', false)}</g></g>`).join('');
+  const units = Object.keys(UNITS).map(k => `<line id="ul-${k}" stroke="#5FD3E6" stroke-width="2" stroke-dasharray="4 4" stroke-opacity=".85" visibility="hidden"/><g id="ug-${k}"><g transform="${S2}"><g id="uw-${k}"></g>${sprImg((TX.unitSpr || UNIT_SPR)[k], '', false)}</g>${lab(0, -20, UNITS[k].lbl, '#8FE6F8', 'middle', 10)}</g>`).join('');
   const homes = TX.homes.map(h => lab(h[1], h[2], h[0], '#7FB6CC', h[3], 11)).join('');
   return `<svg class="map" viewBox="0 0 900 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${TX.mapLabel}" shape-rendering="crispEdges">
   <rect x="-200" y="-200" width="1300" height="900" fill="#10161D"/>
@@ -1720,7 +1738,7 @@ function mapSVG(){
    <text id="clabel" x="-4" y="-29" font-size="12" fill="#ffd77a" class="pxt">CONTACT</text>
   </g>
   ${units}
-  <g id="plane" visibility="hidden"><g transform="${S2}">${sprImg('plane')}</g></g>
+  <g id="plane" visibility="hidden"><g transform="${S2}">${sprImg(TX.planeSpr || 'plane')}</g></g>
   </svg>`;
 }
 function frame(){
@@ -1806,7 +1824,7 @@ function renderPanel(){
   $('#ticker').innerHTML = last ? `<span class="tm">${hhmm(last.t)}</span>${esc(last.m)}` : '';
   const FL = FLOW, cur = FL.find(f => !fl[f[0]]);
   $('#flow').innerHTML = FL.map((f,j) => `<span class="${fl[f[0]] ? 'd' : cur && cur[0]===f[0] ? 'c' : ''}"><b>${fl[f[0]] ? '✓' : j+1}</b>${f[1]}</span>`).join('<em>›</em>');
-  $('#tabs').innerHTML = TABS.map(t => `<button class="tab ${G.tab===t[0]?'on':''} ${t[0]==='decide'?'dec':''}" data-act="${t[0]==='decide'?'ask':'tab'}" data-t="${t[0]}" ${t[0]==='decide'&&G.closed?'disabled':''}><span class="ti">${I(t[1],18)}</span>${t[2]}${G.badge===t[0]&&G.tab!==t[0]?'<span class="bd"></span>':''}</button>`).join('');
+  $('#tabs').innerHTML = TABS.map(t => `<button class="tab ${G.tab===t[0]?'on':''} ${t[0]==='decide'?'dec':''}" data-act="${t[0]==='decide'?'ask':'tab'}" data-t="${t[0]}" ${t[0]==='decide'&&G.closed?'disabled':''}><span class="ti">${I(t[1],18)}</span>${t[0]==='vessel' && TX.vTab ? TX.vTab : t[2]}${G.badge===t[0]&&G.tab!==t[0]?'<span class="bd"></span>':''}</button>`).join('');
   let h = '';
   const pbar = id => G.busy && G.busy.id === id ? '<i class="pg" id="pg"></i>' : '';
   const lock = G.closed || !!G.busy;
@@ -1826,11 +1844,11 @@ function renderPanel(){
     h += latticeCard(G);
   }
   if (G.tab === 'vessel'){
-    if (!vesselKnown(G)) h += `<div class="card"><div class="lbl"><span>Vessel</span></div><p class="mute">Only a radar track so far. Replay its AIS track or get eyes on it (Look tab) to tie it to a ship in the records.</p></div>`;
+    if (!vesselKnown(G)) h += `<div class="card"><div class="lbl"><span>${TX.vTab || 'Vessel'}</span></div><p class="mute">${TX.vNone || 'Only a radar track so far. Replay its AIS track or get eyes on it (Look tab) to tie it to a ship in the records.'}</p></div>`;
     else { const v = C.vessel;
-      h += `<div class="card"><div class="lbl"><span>Vessel</span><span>${G.done.registry?'registry checked':'not verified'}</span></div>
-       <div class="kv2"><span><small>Name</small><b>${esc(v.name)}</b></span><span><small>Type</small>${esc(v.type)}</span><span><small>Flag</small>${esc(v.flag)}</span>
-       <span><small>MMSI</small>${esc(v.mmsi)}</span><span><small>Owner</small>${esc(v.owner)}</span><span><small>Departed</small>${esc(v.port)}</span></div>
+      h += `<div class="card"><div class="lbl"><span>${TX.vTab || 'Vessel'}</span><span>${G.done.registry?'registry checked':'not verified'}</span></div>
+       <div class="kv2"><span><small>Name</small><b>${esc(v.name)}</b></span><span><small>Type</small>${esc(v.type)}</span><span><small>${TX.vk ? TX.vk.flag : 'Flag'}</small>${esc(v.flag)}</span>
+       <span><small>${TX.vk ? TX.vk.mmsi : 'MMSI'}</small>${esc(v.mmsi)}</span><span><small>Owner</small>${esc(v.owner)}</span><span><small>${TX.vk ? TX.vk.port : 'Departed'}</small>${esc(v.port)}</span></div>
        <span class="src" style="margin-top:6px">Claimed data until checked.</span></div>`; }
     h += `<div class="acts">${task('registry','search',TX.tReg[0],TX.tReg[1], {why: vesselKnown(G) ? '' : 'Needs a track or eyes on it first'})}${task('sigint','radio','Signals intercept','Listen to its radio and phones')}</div>`;
   }
@@ -1872,8 +1890,9 @@ function renderModal(){
     const eb = Math.max(etaOf(G, 'frigate'), etaOf(G, 'cga'));
     h = `<h2>${m.forced ? 'Time is up: decide now' : 'Final orders'}</h2>${latticeCard(G)}
       ${Object.keys(DEC).map(k => `<button class="btn choice ${m.d===k?'on':''}" data-act="pickD" data-d="${k}"><b>${I(DEC[k].icon)} ${DEC[k].name}</b><small>${DEC[k].text}${k === 'blockade' ? ` <span style="color:var(--amber)">${fmt(TX.screenH, {h:Math.ceil(eb)})}</span>` : k === 'shadow' ? (G.units.frigate.st === 'on' ? ' ' + TX.frigOn : ' ' + fmt(TX.frigAway, {h:Math.ceil(etaOf(G,'frigate'))})) : ''}</small></button>`).join('')}
+      ${m.d === 'blockade' && G.sc.C.branches ? `<div class="jn"><label class="seclbl">Where does the roadblock go? (past the Llorente junction)</label><div class="seg" role="radiogroup">${G.sc.C.branches.map((b, i) => `<button class="btn${m.j === i ? ' on' : ''}" role="radio" aria-checked="${m.j === i}" data-act="pickJ" data-j="${i}">${esc(b.n)}</button>`).join('')}</div></div>` : ''}
       ${!G.findings.some(f => domOf(f.key) !== 'R') ? '<p class="wn sm">You haven’t gathered any evidence yet.</p>' : ''}
-      <div class="row">${m.forced ? '' : '<button class="btn" data-act="cancel">Not yet</button>'}<button class="btn pri hold" data-act="decide" ${!m.d ? 'disabled' : ''}><span>${m.d ? 'Hold to confirm: '+DEC[m.d].name : 'Pick an order'}</span></button></div>`;
+      <div class="row">${m.forced ? '' : '<button class="btn" data-act="cancel">Not yet</button>'}<button class="btn pri hold" data-act="decide" ${!m.d || (m.d === 'blockade' && G.sc.C.branches && m.j == null) ? 'disabled' : ''}><span>${!m.d ? 'Pick an order' : m.d === 'blockade' && G.sc.C.branches && m.j == null ? 'Pick a road' : 'Hold to confirm: '+DEC[m.d].name + (m.d === 'blockade' && G.sc.C.branches ? ' · ' + G.sc.C.branches[m.j].n : '')}</span></button></div>`;
   }
   if (m.type === 'divert'){ const M = G.sc.may, free = !spent(G, 'p8') && !(G.busy && G.busy.id === 'p8');
     h = `<div class="alert"><b>${I('alert',14)} ALLIED REQUEST · ${hhmm(G.t)}</b><div>${esc(fmt(TX.mayAsk, {b:M.boat}))}</div></div>
@@ -1980,7 +1999,7 @@ function endHTML(){
    <div class="card"><div class="lbl"><span>Your decision</span><span>${hhmm(G.decidedAt ?? G.res.t)}</span></div>
     <div class="verdict">${G.decision ? I(DEC[G.decision].icon,18)+' '+DEC[G.decision].name : 'None: the ship acted first'}</div>
     <p class="mute sm" style="margin-top:4px">Lattice said <span style="color:${HC[lb]}">${HN[lb]} (${Math.round(p[lb]*100)}%)</span>. The truth: <span style="color:${HC[G.truth]}">${HN[G.truth]}</span>.</p></div>
-   <div class="card"><div class="lbl"><span>Situation</span><span>${esc(STORIES[s.story].name)}</span></div><p>${C.truth}</p>
+   <div class="card"><div class="lbl"><span>Situation</span><span>${esc(STORIES[s.story].name)}</span></div><p>${C.truth}</p>${C.branches ? `<p class="sm">It took the <b>${esc(C.branches[C.real].n)}</b>.${G.amb != null ? (G.amb === C.real ? ' Your roadblock was on the right road.' : ` Your roadblock was on the <b>${esc(C.branches[G.amb].n)}</b>.`) : ''}</p>` : ''}
     <p class="mute sm" style="margin-top:6px">Climate: ${TX.climWas} <b>${CLIM[s.clim].n.toLowerCase()}</b>. ${esc(CLIM[s.clim].t)}</p></div>
    ${uplinkCard(G, sc)}
    <details class="more dbx"><summary>${I('folder',14)} Full debrief</summary><div class="morein">
@@ -2083,7 +2102,7 @@ const BWT = window.BWT = (() => {
 const PACKS = {};
 let PACK = 'strait';
 function packData(){ return {TX, HN, HN2, HC, UNITS, TASKS, TASKNAME, SRC, LON0, LAT0, KY, KX, LAND, MEDIAN, CABLES, PLACES, SEAP, BIGL, GRID, MEDLBL, BASES, ENVS, ENV_ORDER, ENV_HARD, CLIM, DRIVERS_UP, DRIVERS_DOWN, STAKES, STORIES, REPS, REPW, TRAFFIC, DEC, PAY, OUT}; }
-function setPackData(d){ ({TX, HN, HN2, HC, UNITS, TASKS, TASKNAME, SRC, LON0, LAT0, KY, KX, LAND, MEDIAN, CABLES, PLACES, SEAP, BIGL, GRID, MEDLBL, BASES, ENVS, ENV_ORDER, ENV_HARD, CLIM, DRIVERS_UP, DRIVERS_DOWN, STAKES, STORIES, REPS, REPW, TRAFFIC, DEC, PAY, OUT} = d); STORY_KEYS = Object.keys(STORIES).filter(k => !STORIES[k].hist); TW = (LAND[d.HOME] || []).map(q => P(q[0], q[1])); }
+function setPackData(d){ ({TX, HN, HN2, HC, UNITS, TASKS, TASKNAME, SRC, LON0, LAT0, KY, KX, LAND, MEDIAN, CABLES, PLACES, SEAP, BIGL, GRID, MEDLBL, BASES, ENVS, ENV_ORDER, ENV_HARD, CLIM, DRIVERS_UP, DRIVERS_DOWN, STAKES, STORIES, REPS, REPW, TRAFFIC, DEC, PAY, OUT} = d); STORY_KEYS = Object.keys(STORIES).filter(k => !STORIES[k].hist); KM = d.KM || 1.09; TW = (LAND[d.HOME] || []).map(q => P(q[0], q[1])); }
 function addPack(meta, data){ PACKS[meta.id] = Object.assign({status:'draft', realism:'fictional-details', theater:'sea'}, meta, {data}); }
 function usePack(id){ if (!PACKS[id] || id === PACK) return PACK === id; setPackData(PACKS[id].data); PACK = id; return true; }
 const isAdminNow = () => !!(window.BWAuth && window.BWAuth.admin);
@@ -2353,6 +2372,264 @@ addPack({id:'narco', title:'Pacific Narco Watch', region:'Eastern Pacific', thea
         lesson:'A ship that stops can look like it is waiting for a pickup. Check for small boats and listen to the radio first.' }; }}
   }});
 }));
+// ---------- pack 3: NARIÑO LAND WATCH (real places, invented vehicles and people) ----------
+// The player is a US analyst supporting Colombian police and army in Nariño, near the Ecuador border.
+// A contact moves along the roads and trails from the coca areas: drug run (D), decoy or lookout (S), or legit traffic (L).
+// New on land: routes fork at the Llorente junction. A raid is a roadblock at ONE branch, so you must also read where it is going.
+const LAND_GEO = {LON0:-79.35, LAT0:2.3, KY:280, KX:280 * Math.cos(1.5 * Math.PI / 180)};
+addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theater:'land', status:'admin', home:'Colombia',
+  blurb:'A vehicle leaves the coca country of Nariño, near the Ecuador border. You support Colombian police and army as a US analyst. Drug run, decoy, or just farmers? Find out what it is and which road it will take.'},
+  withGeo(LAND_GEO, () => {
+  const S = PACKS.strait.data, N = PACKS.narco.data;
+  const env = (k, name, brief) => Object.assign({}, S.ENVS[k], {name, brief});
+  // the road network: everything meets at the Llorente junction
+  const LLO = P(-78.25,1.55);
+  const NORTH = {start:P(-78.05,2.25), path:[P(-78.12,2.0), P(-78.15,1.78), LLO]};
+  const EAST = {start:P(-77.66,1.1), path:[P(-77.98,1.22), P(-78.1,1.36), LLO]};
+  const BR = {
+    W:{n:'Tumaco coast', pts:[P(-78.4,1.63), P(-78.55,1.7), P(-78.78,1.8), P(-78.86,1.86)]},
+    S:{n:'Ecuador trail', pts:[P(-78.35,1.48), P(-78.45,1.39), P(-78.55,1.27), P(-78.62,1.12)]},
+    E:{n:'Pasto road', pts:[P(-78.17,1.45), P(-78.1,1.36), P(-77.98,1.22), P(-77.75,1.13)]},
+    N:{n:'Barbacoas road', pts:[P(-78.2,1.66), P(-78.15,1.78), P(-78.12,2.0)]}};
+  const fromN = (real, extra) => Object.assign({start:NORTH.start, path:NORTH.path.slice(), branches:[BR.W, BR.S, BR.E], real:['W','S','E'].indexOf(real)}, extra);
+  const fromE = (real, extra) => Object.assign({start:EAST.start, path:EAST.path.slice(), branches:[BR.W, BR.S, BR.N], real:['W','S','N'].indexOf(real)}, extra);
+  return Object.assign({}, LAND_GEO, {HOME:'ecuador', HC:S.HC, ENV_HARD:S.ENV_HARD, ENV_ORDER:S.ENV_ORDER, PAY:S.PAY, KM:111 / LAND_GEO.KY,
+  BASES:{air:{x:P(-78.74,1.81)[0], y:P(-78.74,1.81)[1]}, port:{x:P(-77.28,1.21)[0], y:P(-77.28,1.21)[1]}},
+  HN:N.HN, HN2:N.HN2,
+  UNITS:{
+    frigate:  {home:P(-78.74,1.81), speed:60, lbl:'HELO', name:'Army helicopter with a recon team'},
+    cga:      {home:P(-77.55,1.17), speed:50, lbl:'POLICE', name:'Police anti-narcotics team'},
+    destroyer:{home:P(-77.2,1.32), speed:40, lbl:'ARMY', name:'Army platoon'}},
+  TASKS:S.TASKS,
+  TASKNAME:{track:'Drone track', p8:'Helicopter overflight', sat:'Satellite retask', sigint:'Phone intercepts', registry:'Records check', humint:'Informants', port:'Checkpoint cameras'},
+  SRC:Object.assign({}, S.SRC, {track:'Army drone', p8:'Army helicopter', registry:'Vehicle & land records', sigint:'Phone & radio intercepts', humint:'Police / DEA sources', port:'Road checkpoint cameras', close:'Recon team, close look'}),
+  LAND:{
+    colombia:[[-78.0,2.6],[-78.2,2.4],[-78.35,2.25],[-78.5,2.08],[-78.62,1.95],[-78.7,1.87],[-78.86,1.84],[-78.8,1.75],[-78.92,1.62],[-78.95,1.5],[-78.88,1.45],[-78.92,1.35],[-79.0,1.2],[-79.3,1.05],[-80.0,0.95],[-80.0,-0.5],[-75.5,-0.5],[-75.5,2.6]],
+    ecuador:[[-78.88,1.45],[-78.5,1.25],[-78.1,1.04],[-77.66,0.81],[-77.3,0.62],[-76.9,0.41],[-75.8,0.0],[-75.8,-0.5],[-80.0,-0.5],[-80.0,0.95],[-79.3,1.05],[-79.0,1.2],[-78.92,1.35]]},
+  MEDIAN:[P(-79.0,1.513), P(-76.8,0.358)], MEDLBL:[-77.25,0.66],
+  CABLES:[],
+  PLACES:[['TUMACO',-78.78,1.8,'end'],['LLORENTE',-78.25,1.55,'start'],['BARBACOAS',-78.15,1.78,'start'],['JUNIN',-78.1,1.36,'start'],['RICAURTE',-77.98,1.22,'middle'],['TUQUERRES',-77.62,1.09,'middle'],['PASTO',-77.28,1.21,'start'],['IPIALES',-77.64,0.83,'start']],
+  SEAP:[['PACIFIC OCEAN',-79.0,2.05]],
+  BIGL:[['ECUADOR',-78.55,0.85],['COLOMBIA',-76.9,1.75]],
+  GRID:{lon:[-79,-77], lat:[1,2]},
+  TRAFFIC:[{n:'TRUCK',a:P(-78.78,1.8),b:P(-78.25,1.55),v:10,o:0.2},{n:'BUS',a:P(-77.28,1.21),b:P(-77.98,1.22),v:9,o:0.6},{n:'TRUCK',a:P(-77.64,0.83),b:P(-77.28,1.21),v:8,o:0.4}],
+  ENVS:{
+    clear:  env('clear', 'Dry spell', 'Clear skies and dry roads. Every sensor works and vehicles leave dust you can see.'),
+    cloud:  env('cloud', 'Low cloud', 'Cloud sits on the hills: optical satellites see nothing. Radar satellites still work, but show less.'),
+    night:  env('night', 'Moonless night', 'Dark: optical satellites and close looks show less. Loads like to move at night.'),
+    typhoon:env('typhoon', 'Heavy rain', 'Tropical downpours. The helicopter is grounded and every vehicle moves slower on muddy roads.'),
+    jamming:env('jamming', 'Drone jamming', 'Someone is jamming drone links in the area. Drone tracks are unreliable.'),
+    drills: env('drills', 'Lookouts on the roads', 'Halcones (paid lookouts on motorbikes) watch the roads and the base. Flying close tips them off sooner.')},
+  CLIM:N.CLIM,
+  DRIVERS_UP:[
+    ['Production', 'A record coca harvest was reported in Nariño this season.'],
+    ['Labs', 'Informants say two new cocaine labs started up near Barbacoas.'],
+    ['Roads', 'The rains ended and the jungle trails are dry and passable.'],
+    ['Prices', 'Buyers on the coast are paying more after last month’s seizures.'],
+    ['Rivals', 'Two armed groups are fighting over the routes and want loads moved fast.'],
+    ['Patrols', 'Half the police teams were sent north for an election this month.']],
+  DRIVERS_DOWN:[
+    ['Weather', 'Heavy rain has washed out several jungle trails.'],
+    ['Pressure', 'The army destroyed four labs near the border last month.'],
+    ['Checkpoints', 'New army checkpoints went up on the Tumaco road this week.'],
+    ['Politics', 'Peace talks with an armed group are keeping the area quiet for now.']],
+  STAKES:'Nariño is one of the biggest coca-growing regions in Colombia. Coca paste is turned into cocaine in jungle labs, then moved by road and trail to the Pacific coast or across the border to Ecuador. Every load that gets through pays for the armed groups that control the area.',
+  REPS:{
+    D:[['Police found a lab’s waste pit near Barbacoas, still fresh', 'A lab has been busy this week.'],
+       ['A trucking company in Tumaco was paid in cash for an “urgent” trip', 'Money moves before loads do.'],
+       ['Farmers report trucks on a jungle road at night', 'Unconfirmed, but it fits.'],
+       ['Radio silence from a known trafficking network', 'Sometimes quiet means a run is under way.']],
+    S:[['Lookouts on motorbikes were seen near the police base', 'Someone is watching the teams.'],
+       ['An empty truck drove the same road three nights in a row', 'Testing how fast you react.'],
+       ['Informants say a group is “checking the roads” before a big move', 'Trial runs come before real ones.'],
+       ['Armed-group accounts post photos of army checkpoints', 'They want you to know they see you.']],
+    L:[['Palm-oil harvest is in full swing around Tumaco', 'Expect many trucks on the coast road.'],
+       ['Market day in Túquerres this weekend', 'Buses and farm trucks on every road.'],
+       ['A crop-substitution programme is paying farmers to grow cocoa', 'Co-op trucks are moving harvests.'],
+       ['Phone coverage drops in the hills all the time', 'Most gaps in a track have a dull explanation.']]},
+  REPW:S.REPW,
+  DEC:{
+    blockade:{h:'D', name:'Raid', icon:'shield', sub:'Roadblock on the road you pick', text:'The army helicopter and the police team set up a roadblock past the Llorente junction, on the road you choose. Pick the wrong road and the load goes by. Raiding innocent people is a serious mistake.'},
+    shadow:  {h:'S', name:'Follow & record', icon:'eye', sub:'Drone and recon team follow it', text:'The recon team and a drone follow it out of sight and record who it meets. Nothing is stopped yet.'},
+    warn:    {h:'D', name:'Alert partners', icon:'radio', sub:'Pass it to Ecuador and the navy', text:'Send the track to Ecuador’s police and the Colombian Navy so they can watch the border and the beaches. No teams sent from here.'},
+    break:   {h:'L', name:'Stand down', icon:'check', sub:'Treat as legit, keep logging', text:'Treat it as normal traffic. Pull the teams back and keep normal monitoring.'}},
+  OUT:{
+    stopped:{g:true, h:'Load seized at the roadblock', sup:0, b:45}, cut:{g:false, h:'The load got through', sup:3, b:0},
+    caught:{g:false, h:'Caught at the handover, part of the load lost', sup:1, b:25}, braced:{g:false, h:'Partners caught the buyers, not the load', sup:1, b:20},
+    incident:{g:false, h:'You raided the decoy: the real load slipped past', sup:2, b:8}, documented:{g:true, h:'Followed back to its handlers: the network is exposed', sup:0, b:45},
+    noisy:{g:false, h:'Partners alerted, but the network stays hidden', sup:1, b:22}, ceded:{g:false, h:'Nobody watched: they learned where your gaps are', sup:1, b:15},
+    seized:{g:false, h:'You raided innocent people', sup:0, b:0}, tailed:{g:true, h:'Legit traffic followed without trouble', sup:0, b:32},
+    falsealarm:{g:false, h:'False alarm: partners chased nothing', sup:0, b:12}, clear:{g:true, h:'Legit traffic went on its way', sup:0, b:45}},
+  TX:Object.assign({}, N.TX, {
+    land:true, unitSpr:{frigate:'heli', cga:'pickup', destroyer:'truck'}, trafSpr:'truck', planeSpr:'heli',
+    vTab:'Vehicle', vNone:'Only a drone dot so far. Track it with the drone or fly over it (Look tab) to tie it to a vehicle in the records.',
+    vk:{flag:'Plates', mmsi:'Tracked phone', port:'Came from'},
+    roads:[
+      {n:'ROUTE 10', k:'road', pts:[[-78.86,1.86],[-78.78,1.8],[-78.55,1.7],[-78.4,1.63],[-78.25,1.55],[-78.17,1.45],[-78.1,1.36],[-77.98,1.22],[-77.62,1.09],[-77.28,1.21]], lp:[-78.55,1.74]},
+      {n:'', k:'road', pts:[[-78.25,1.55],[-78.2,1.66],[-78.15,1.78],[-78.12,2.0],[-78.05,2.25],[-78.0,2.4]]},
+      {n:'PAN-AMERICAN', k:'road', pts:[[-76.9,2.35],[-77.1,1.7],[-77.28,1.21],[-77.64,0.83],[-77.72,0.65]], lp:[-77.02,1.6]},
+      {n:'TRAIL', k:'trail', pts:[[-78.25,1.55],[-78.35,1.48],[-78.45,1.39],[-78.55,1.27],[-78.62,1.12],[-78.66,0.95]], lp:[-78.52,1.37]},
+      {n:'RIO MIRA', k:'river', pts:[[-78.0,0.9],[-78.3,1.2],[-78.62,1.45],[-78.92,1.58]], lp:[-78.2,1.05]},
+      {n:'RIO PATIA', k:'river', pts:[[-77.5,2.35],[-77.85,2.1],[-78.3,2.18],[-78.5,2.1]], lp:[-77.85,2.17]}],
+    junction:[-78.25,1.55],
+    mapLabel:'Map of Nariño, Colombia, near the Ecuador border', lineLbl:'ECUADOR BORDER', side:['Colombian side', 'Ecuador side'], near:'Border',
+    homes:[], air:[P(-78.74,1.81)[0], P(-78.74,1.81)[1]], dwp:null, flash:'NARINO WATCH', wait:'A load on the move will not wait for you.',
+    frigShort:'recon team', closeEsc:'the recon team nearby', closePre:'Recon team: ', closeTool:'Recon team close look',
+    inspTick:'Recon team flying out for a close look.', inspAudit:'ORDER: recon team to close on the contact', inspBtn:'Send the recon team to look',
+    stopTick:'Roadblock sprung. {v} stopped.', lateTick:'Too late: {v} passed the roadblock before it was set.', actTick:'{v} reached its handover.',
+    missTick:'{v} took another road. The roadblock waited for nothing.',
+    blockTick:'Raid ordered: helicopter and police team heading to the roadblock.', shadowTick:'Recon team and drone ordered to follow and record.', warnTick:'Track sent to Ecuador’s police and the Colombian Navy.',
+    climQ:'Are the armed groups moving loads right now?', climNote:'The climate sets the starting odds, not the answer. Most trucks out here are still just trucks.', climNow:'Trafficking right now:', climWas:'Trafficking was',
+    tTrack:['Drone track', 'Where it has been, how it moves'], tP8:['Helicopter overflight', 'Low pass, eyes on the cargo'], grounded:'Grounded: rain', lent:'Lent to the navy this watch',
+    tPort:['Checkpoint cameras', 'Its plates and past trips'], tReg:['Records check', 'Who owns the vehicle and the land'], tHum:['Ask informants', 'Police and DEA sources'],
+    help:['The teams keep moving while your analysts work.', 'The helicopter (+15) and the recon team close by (+25) can tip off the traffickers, who then move sooner.',
+          'The Intel tab says whether the armed groups are moving loads these days, and why. It changes the odds, not the answer.', 'raid, follow, alert partners or stand down. A raid is a roadblock on ONE road past the junction: read the clues to pick the right one.'],
+    screenH:'The roadblock needs about {h} h to set up.', frigOn:'The recon team is already close by.', frigAway:'Recon team about {h} h away.',
+    mayBoat:'The Colombian Navy', mayTick:'REQUEST: the Navy asks to borrow the helicopter.', mayAsk:'{b} asks to borrow your helicopter: a go-fast was reported off Tumaco.',
+    mayReal:'The report came from a navy patrol boat with a radar contact and a position.', mayFake:'The report came from an anonymous phone call, with no position, and the caller hung up.',
+    mayVFake:'No navy boat reported it, and the call came from a phone near your contact’s route. It looks like a lure to pull your helicopter away.',
+    mayVReal:'The navy confirms a radar contact. The request is genuine.', mayDecline:'The navy will have to cover it alone.',
+    mayCheck:'Check the navy’s request', maySent:'Helicopter lent to the navy for the rest of the watch.',
+    mayScore:['Lent the helicopter: the navy caught a real go-fast', 'Lent the helicopter to a lure', 'Declined the navy: the go-fast was real', 'Declined a lure: right call'],
+    protest:'Farmers complained about soldiers searching their trucks'}),
+  STORIES:{
+    T1:{cat:'D', name:'Cocaine truck to the coast', spr:'truck', build(r, num){ const nm = 'TRUCK '+num(3);
+      return fromN('W', { vessel:{name:nm, type:'Box truck · 8 t', flag:'Fake plates (copied from a bakery van)', owner:'Unknown', port:'Jungle road north of Barbacoas', mmsi:'none'}, end:'go',
+        alert:'A drone picks up a box truck coming out of a jungle road near Barbacoas at night, lights off.',
+        clues:{
+          track:['Drove with lights off, stopped twice at the same farm', 'The farm is where police found lab waste last year.', [3.5,1,0.5]],
+          p8:['Helicopter: armed men on motorbikes riding ahead of the truck', 'Escorts ride ahead to warn of checkpoints.', [4,0.8,0.3]],
+          sat:['Satellite: fresh tyre tracks to a clearing with blue plastic roofs', 'Blue plastic sheets over a clearing is how jungle labs look from above.', [3,1.1,0.5]],
+          sigint:['Calls to a boat captain in Tumaco: “ready on the beach tonight”', 'The load is meant for the coast, to go out by go-fast.', [3.5,1,0.4]],
+          registry:['The plates belong to a bakery van in Cali', 'Copied plates hide a vehicle that should not be traced.', [2.5,1.4,0.4]],
+          humint:['Informant: a load leaves for Tumaco this week', 'Police source in Llorente names the driver. The coast, not the border.', [3,1,0.6]],
+          port:['Checkpoint cameras: the same truck drove the Tumaco road last week, empty', 'A practice run on the same route.', [2.5,1.2,0.6]],
+          close:['Recon team: sacks under the fruit crates, a strong chemical smell', 'Up close, the cargo is clear.', [7,0.3,0.1]] },
+        truth:`The <b>${nm}</b> carried about one tonne of cocaine from a jungle lab to the Tumaco coast, to go out by go-fast.`,
+        outH:{stopped:'Truck stopped at the roadblock: one tonne seized', cut:'The load reached the beach and went out by go-fast', caught:'Caught at the beach, but half the load was already gone', braced:'The navy caught the go-fast, not the truck'},
+        lesson:'Lab clues tell you it is a drug run. Calls and informants about the coast tell you which road to block.' }); }},
+    T2:{cat:'D', name:'Mule team on the border trail', spr:'mules', build(r, num){ const nm = 'FOOT PARTY '+num(2);
+      return fromN('S', { vessel:{name:nm, type:'Six people on foot with backpacks', flag:'None', owner:'Unknown', port:'Coca fields north of Barbacoas', mmsi:'two phones, switched off'}, end:'go',
+        alert:'A drone sees a line of people with heavy backpacks walking south from the coca fields at dusk.',
+        clues:{
+          track:['Walking pace, single file, avoiding the road', 'Farmers use the road. People who avoid it have a reason.', [3,1.2,0.5]],
+          p8:['Helicopter: heavy square backpacks, two men with rifles', 'Armed guards walk with loads, not with farm workers.', [4,0.8,0.3]],
+          sat:['Satellite: a freshly cut path through the jungle toward the border', 'Someone cleared a new trail in the last few days.', [3,1,0.6]],
+          sigint:['Two phones switch on for a minute every few hours, on Ecuador numbers', 'Checking in with buyers across the border.', [3.5,1,0.4]],
+          registry:['No vehicle, nothing to check', 'People on foot leave no records.', [1.6,1.6,0.6]],
+          humint:['Informant: “the mules are going over the Mira to Ecuador”', 'Loads cross the river on foot where there is no checkpoint.', [3,1,0.6]],
+          port:['Checkpoint cameras: nothing on the roads', 'They are not using the roads at all.', [2,1.2,0.6]],
+          close:['Recon team: blocks wrapped in tape inside the backpacks', 'Each person carries about 25 kilos.', [7,0.3,0.1]] },
+        truth:`The <b>${nm}</b> carried about 150 kilos of cocaine on foot across the border into Ecuador.`,
+        outH:{stopped:'Mules stopped before the border: 150 kilos seized', cut:'The mules crossed into Ecuador', caught:'Caught at the river, half the load thrown in', braced:'Ecuador’s police caught the buyers, not the mules'},
+        lesson:'People on foot avoid roads for a reason. Ecuador phone numbers and a new trail point to the border.' }); }},
+    T3:{cat:'D', name:'Coca paste in a fruit truck', spr:'truck', build(r, num){ const nm = 'PLATANERA '+(2+Math.floor(r()*8));
+      return fromE('N', { vessel:{name:nm, type:'Fruit truck · 5 t', flag:'NAR-'+num(3), owner:'Cash buyer, registered last month', port:'Coca farms near Tuquerres', mmsi:'301 '+num(7)}, end:'go',
+        alert:'A fruit truck from the hills near Tuquerres is driving west toward the Llorente junction, late at night.',
+        clues:{
+          track:['Picked up at five farms in one night, all known coca farms', 'A fruit truck does not need to visit coca farms.', [3.5,1,0.5]],
+          p8:['Helicopter: plantains on top, the truck sits very low', 'Plantains are light. Something heavier is under them.', [3,1,0.6]],
+          sat:['Satellite: a new clearing with drying sheds north of Barbacoas', 'A lab needs paste to make cocaine. This one looks new.', [3,1.1,0.5]],
+          sigint:['The driver calls a number near Barbacoas: “the kitchen is waiting”', 'Traffickers call labs “kitchens”. The paste is going to the lab up north.', [3.5,1,0.4]],
+          registry:['Bought for cash a month ago by a man with no farm', 'A brand-new owner with nothing to transport.', [2.5,1.2,0.6]],
+          humint:['Informant: paste is being collected for a new lab on the Barbacoas road', 'Points north, not to the coast.', [3,1,0.6]],
+          port:['Checkpoint cameras: it avoided the checkpoint at Ricaurte by a farm track', 'Honest drivers do not dodge checkpoints.', [3,1,0.5]],
+          close:['Recon team: plastic drums of brown paste under the fruit', 'Coca paste, on its way to be turned into cocaine.', [6,0.4,0.2]] },
+        truth:`The <b>${nm}</b> carried coca paste from the farms to a new lab on the Barbacoas road.`,
+        outH:{stopped:'Paste seized at the roadblock: the lab never got it', cut:'The paste reached the lab', caught:'Caught at the lab, part of the paste burned', braced:'Partners raided the lab later, the truck got away'},
+        lesson:'Paste goes to labs before cocaine goes to the coast. “Kitchen” talk and a new lab point north.' }); }},
+    T4:{cat:'S', name:'Decoy truck', spr:'truck', build(r, num){ const nm = 'TRUCK '+num(3);
+      return fromN('W', { vessel:{name:nm, type:'Box truck · 6 t', flag:'NAR-'+num(3), owner:'Rented the day before', port:'Barbacoas', mmsi:'301 '+num(7)}, end:'loop',
+        alert:'A truck leaves Barbacoas in daylight and drives straight toward the police base road.',
+        clues:{
+          track:['Drives slowly back and forth on the same stretch', 'A real load goes somewhere. This one wants to be seen.', [1,3,0.6]],
+          p8:['Helicopter: the back is open and empty', 'Nothing to hide.', [0.7,3.5,0.6]],
+          sat:['Satellite: mules on a trail far to the south, going the other way', 'While every eye is here, something else is moving.', [1,3,0.5]],
+          sigint:['Loud open calls: “they are following us, keep going”', 'Traffickers keep quiet. This one wants to be heard.', [0.8,3.5,0.5]],
+          registry:['Rented yesterday with a fake ID', 'Cheap and throwaway.', [1.4,1.8,0.5]],
+          humint:['Informant: “a bait truck goes first”', 'Groups send an empty truck to pull the teams away.', [1,3.5,0.5]],
+          port:['Checkpoint cameras: it drove past the checkpoint twice, waving', 'It wants to be noticed.', [0.8,3,0.6]],
+          close:['Recon team: two young men in an empty truck, laughing', 'Bait, sent to waste your time.', [0.5,4,0.5]] },
+        truth:`The <b>${nm}</b> was bait: an empty truck sent to pull the teams away while a load moved on foot further south.`,
+        outH:{incident:'You raided the bait truck: the real load slipped past', documented:'Bait truck followed: its handlers and the real route exposed', noisy:'Partners alerted, but the real route stays hidden', ceded:'Nobody watched: they learned where your gaps are'},
+        lesson:'A vehicle that wants to be seen is rarely the one carrying the load.' }); }},
+    T5:{cat:'S', name:'Lookouts on motorbikes', spr:'moto', build(r, num){ const nm = 'MOTORBIKE '+num(3);
+      return fromE('W', { vessel:{name:nm, type:'Two motorbikes, two riders each', flag:'No plates', owner:'Unknown', port:'Ricaurte', mmsi:'301 '+num(7)}, end:'mill',
+        alert:'Two motorbikes keep riding past the police base near Tuquerres and stopping at the junctions.',
+        clues:{
+          track:['They stop at every junction and wait', 'Watching, not travelling.', [1,3,0.6]],
+          p8:['Helicopter: one rider films the police base with a phone', 'Counting the teams.', [0.8,3.5,0.5]],
+          sat:['Satellite: no load, no stops at farms', 'They are not carrying anything.', [1,2.5,0.7]],
+          sigint:['A phone reports every hour where the police trucks are', 'Counter-surveillance: someone wants to know where the teams are.', [1.2,4,0.3]],
+          registry:['No plates on either bike', 'Hard to trace, cheap to replace.', [1.3,2,0.6]],
+          humint:['Source: lookouts are paid 50 dollars a day', 'Armed groups pay young men to watch the roads.', [1,3,0.6]],
+          port:['Checkpoint cameras: the same bikes pass every few hours', 'Riding in circles.', [1,2.8,0.6]],
+          close:['Recon team: the riders hide their phones and say they are “visiting family”', 'Caught watching.', [0.8,3.5,0.5]] },
+        truth:`The <b>${nm}</b> riders were lookouts, paid to report where the police teams were so loads could move behind them.`,
+        outH:{incident:'You raided the lookouts: nothing illegal on them, the group just hired others', documented:'Lookouts followed: their calls exposed a whole network', noisy:'Partners warned, but the lookouts kept watching', ceded:'Nobody watched: the lookouts kept reporting your moves'},
+        lesson:'Some suspects carry nothing but a phone. Following lookouts leads further than stopping them.' }); }},
+    T6:{cat:'S', name:'Test walk on a new trail', spr:'mules', build(r, num){ const nm = 'FOOT PARTY '+num(2);
+      return fromN('S', { vessel:{name:nm, type:'Three people, light packs', flag:'None', owner:'Unknown', port:'Barbacoas area', mmsi:'one phone'}, end:'loop',
+        alert:'A small group walks the new border trail, then turns back halfway.',
+        clues:{
+          track:['Out and back on the trail, timing each stretch', 'Testing the route, not using it.', [1,3,0.6]],
+          p8:['Helicopter: light packs, one man with a GPS', 'Mapping, not carrying.', [1,3.5,0.4]],
+          sat:['Satellite: they stop where the trail meets the river', 'Checking the river crossing.', [1,3,0.5]],
+          sigint:['Phone talk about “how long it takes” and “where the army sleeps”', 'Planning a future run.', [1,3.5,0.4]],
+          registry:['No vehicle, nothing to check', 'People on foot leave no records.', [1.6,1.6,0.6]],
+          humint:['Informant: a group is “opening a new path” to Ecuador', 'A new route is being prepared.', [1,3,0.6]],
+          port:['Checkpoint cameras: nothing on the roads', 'They are not using the roads.', [1.4,2,0.6]],
+          close:['Recon team: notebooks with times and a hand-drawn map', 'A test walk for a future load.', [0.6,4,0.4]] },
+        truth:`The <b>${nm}</b> was testing a new trail to Ecuador, timing it for a future load.`,
+        outH:{incident:'You raided a test walk: they learned what your teams watch', documented:'Test walk followed: the new route was mapped and later blocked', noisy:'Partners warned, but the route was opened anyway', ceded:'Nobody watched: the new route is open'},
+        lesson:'Watch what traffickers are learning, not just what they carry. A test walk today is a load next month.' }); }},
+    T7:{cat:'L', name:'Palm-oil truck to Tumaco', spr:'truck', build(r, num){ const nm = 'PALMAS DEL MIRA '+(1+Math.floor(r()*9));
+      return fromE('W', { vessel:{name:nm, type:'Tanker truck · 20 t', flag:'NAR-'+num(3), owner:'Palm-oil co-operative (Tumaco)', port:'Túquerres depot', mmsi:'301 '+num(7)}, end:'go',
+        alert:'A tanker truck is heading west from Tuquerres toward the Llorente junction at night.',
+        clues:{
+          track:['Steady speed on the main road, stops at the fuel station', 'A normal working trip.', [0.5,0.8,2.8]],
+          p8:['Helicopter: co-op logo on the tank, driver waves', 'Nothing hidden.', [0.4,0.7,3]],
+          sat:['Satellite: same route as the other tankers this week', 'One of many.', [0.5,0.8,2.5]],
+          sigint:['The driver talks with his dispatcher about the delivery time', 'Drivers talk about deliveries.', [0.4,0.6,3]],
+          registry:['Co-op truck with 12 years of clean records', 'A long, boring record.', [0.5,0.9,2.2]],
+          humint:['Source: the palm harvest is in, tankers run day and night', 'Busy season.', [0.5,0.8,2.6]],
+          port:['Checkpoint cameras: it stops at every checkpoint, papers in order', 'Nothing to avoid.', [0.6,0.8,2]],
+          close:['Recon team: palm oil in the tank, delivery papers for Tumaco port', 'Just working.', [0.3,0.7,3.5]] },
+        truth:`The <b>${nm}</b> was a real palm-oil tanker on a night delivery to Tumaco.`,
+        outH:{seized:'You raided a palm-oil truck', tailed:'Followed a tanker for nothing', falsealarm:'Partners chased a palm-oil truck', clear:'The tanker delivered and went home'},
+        lesson:'Driving at night is not a crime. Real work stops at checkpoints and talks openly.' }); }},
+    T8:{cat:'L', name:'Market bus (chiva)', spr:'chiva', build(r, num){ const nm = 'CHIVA '+(1+Math.floor(r()*9));
+      return fromN('E', { vessel:{name:nm, type:'Painted country bus · 40 seats', flag:'NAR-'+num(3), owner:'Local bus co-operative', port:'Barbacoas', mmsi:'301 '+num(7)}, end:'go',
+        alert:'A crowded country bus leaves Barbacoas before dawn, roof piled high with sacks.',
+        clues:{
+          track:['Stops at every village, as always', 'A bus route.', [0.5,0.9,2.6]],
+          p8:['Helicopter: farmers on the roof with sacks and chickens', 'Market day.', [0.6,0.8,2.6]],
+          sat:['Satellite: same route every week', 'A timetable.', [0.5,0.8,2.5]],
+          sigint:['Passengers call family about prices at the market', 'Ordinary talk.', [0.4,0.6,3]],
+          registry:['Licensed bus, owned by the co-operative for 20 years', 'A long, boring record.', [0.5,0.9,2.2]],
+          humint:['Source: it is market day in Túquerres', 'Everyone is going to town.', [0.5,0.8,2.6]],
+          port:['Checkpoint cameras: it passes every week at the same time', 'Nothing new.', [0.6,0.8,2]],
+          close:['Recon team: potatoes, coffee and very annoyed farmers', 'Just people going to market.', [0.3,0.7,3.5]] },
+        truth:`The <b>${nm}</b> was taking farmers and their harvest to market.`,
+        outH:{seized:'You raided a market bus full of farmers', tailed:'Followed a bus for nothing', falsealarm:'Partners alerted over a market bus', clear:'The bus reached the market'},
+        lesson:'Sacks on a roof are usually just sacks. Check the routine before you suspect it.' }); }},
+    T9:{cat:'L', name:'Cocoa co-op truck', spr:'pickup', build(r, num){ const nm = 'CACAO NARINO '+(1+Math.floor(r()*9));
+      return fromE('N', { vessel:{name:nm, type:'Pickup truck · 2 t', flag:'NAR-'+num(3), owner:'Cocoa co-operative (crop-substitution programme)', port:'Ricaurte', mmsi:'301 '+num(7)}, end:'go',
+        alert:'A pickup that used to be seen at coca farms is driving the Barbacoas road with a full load.',
+        clues:{
+          track:['Visits farms that used to grow coca', 'That looks bad at first.', [1.5,0.9,1.4]],
+          p8:['Helicopter: sacks of cocoa beans drying in the back', 'Cocoa, not coca.', [0.4,0.7,3]],
+          sat:['Satellite: the farms it visits now show young cocoa trees', 'The coca fields were replaced.', [0.4,0.8,2.8]],
+          sigint:['The driver calls the co-op about bean prices', 'Business talk.', [0.4,0.6,3]],
+          registry:['Owned by a co-op in a government crop-substitution programme', 'Paid to replace coca with cocoa.', [0.3,0.8,3]],
+          humint:['Source: the co-op is shipping its first harvest this week', 'A good-news story.', [0.5,0.8,2.6]],
+          port:['Checkpoint cameras: stops at every checkpoint, receipts in hand', 'Nothing to hide.', [0.6,0.8,2]],
+          close:['Recon team: cocoa beans and a co-op receipt book', 'A legal crop, on its way to market.', [0.3,0.7,3.5]] },
+        truth:`The <b>${nm}</b> carried cocoa from farms that switched from coca to a legal crop.`,
+        outH:{seized:'You raided a cocoa co-op: the farmers who quit coca', tailed:'Followed a cocoa truck for nothing', falsealarm:'Partners alerted over a cocoa harvest', clear:'The co-op sold its first harvest'},
+        lesson:'A link to coca farms can be old news. Check what grows there now.' }); }}
+  }});
+}));
 
 // ---------- real operations: fixed cases built on what really happened ----------
 // Each one deals a fixed situation in a pack, with the real conditions. Ship and people names are changed in play;
@@ -2447,6 +2724,8 @@ window.LatticeTests = { run(){
       return G.sc.story === Hh.story && G.sc.E === Hh.E && !STORY_KEYS.includes(Hh.story) && ['track','p8','sat','sigint','registry','humint','port','close'].every(x => C.clues[x])
         && Object.keys(DEC).every(d => typeof Hh.real.compare(d) === 'string') && Hh.real.sources.length > 0; }); usePack(was);
     r.push(['history cases: fixed, never random, complete', ok]); }
+  { const was = PACK; usePack('land'); const ok = STORY_KEYS.every(k => { let sd = null; for (let i=0;i<4000 && !sd;i++) if (rollCase('LD'+i).story === k) sd = 'LD'+i; const C = sd && freshState(sd).sc.C;
+      return C && C.branches && C.branches[C.real] && C.path.length > 3; }); usePack(was); r.push(['land: every situation has a real road', ok]); }
   r.push(['every pack has the full set of tables', Object.values(PACKS).every(p => ["TX", "HN", "HN2", "HC", "UNITS", "TASKS", "TASKNAME", "SRC", "LON0", "LAT0", "KY", "KX", "LAND", "MEDIAN", "CABLES", "PLACES", "SEAP", "BIGL", "GRID", "MEDLBL", "BASES", "ENVS", "ENV_ORDER", "ENV_HARD", "CLIM", "DRIVERS_UP", "DRIVERS_DOWN", "STAKES", "STORIES", "REPS", "REPW", "TRAFFIC", "DEC", "PAY", "OUT"].every(k => p.data[k] != null))]);
   return {passed: r.every(x => x[1]), results: r};
 } };
