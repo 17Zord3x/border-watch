@@ -671,9 +671,28 @@ body.authon{overflow:hidden}
 .rv dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:13px}.rv dt{color:var(--mute)}.rv dd{margin:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg .btn{flex:1 1 110px}.seg .btn.on{border-color:var(--acc);color:var(--acc)}
 .rv input{width:100%;min-height:44px;box-sizing:border-box;padding:0 10px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tg{min-height:40px;padding:4px 10px;border:1px solid var(--line2);border-radius:3px;background:transparent;color:var(--dim);font:600 12px var(--mono);text-transform:uppercase;cursor:pointer}
+.tg.on{border-color:var(--c, var(--amber));color:var(--c, var(--amber));background:rgba(255,255,255,.06)}.tg.x.on{--c:var(--amber)}.tg:disabled{opacity:.6;cursor:default}
+.rel.rD,.rel.rE{color:var(--amber)}.rel.rA{color:var(--green)}
+.lbd{margin-top:10px}.lbh{display:flex;justify-content:space-between;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:4px}
+.lbr{display:flex;align-items:center;gap:10px;padding:5px 8px;border-top:1px solid var(--line);font-size:14px}.lbr b{width:22px;font-family:var(--mono);color:var(--dim)}.lbr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbr em{font-style:normal;font-family:var(--mono)}
+.lbr.me{background:rgba(95,211,230,.1);border-left:3px solid var(--acc)}
 .jn{margin:10px 0 4px}.jn .seg{margin-top:6px}.jn .btn{min-height:44px}
 .combob{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:-4px 0 12px;padding:10px 14px;border:2px solid var(--red);border-radius:3px;background:rgba(255,106,90,.14);color:var(--red);box-shadow:0 0 18px rgba(255,106,90,.25)}
 .title .tiny{margin-bottom:14px}
+.menu{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.mbtn{display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:14px 16px;text-align:left;background:var(--panel2);border:1px solid var(--line2);border-left:5px solid var(--acc);border-radius:4px;color:var(--ink);font:inherit;cursor:pointer}
+.mbtn>span{flex:1;min-width:0}.mbtn b{display:block;font-family:"Watchkeeper",var(--mono);font-size:24px;font-weight:400;letter-spacing:.04em;text-transform:uppercase;line-height:1.1}
+.mbtn small{display:block;font-size:14px;line-height:1.4;color:var(--mute);margin-top:4px}.mbtn .ic,.mbtn>svg{flex:none;color:var(--acc)}
+.mbtn:not(:disabled):hover,.mbtn:not(:disabled):focus-visible{background:rgba(95,211,230,.09)}.mbtn:disabled{cursor:default;opacity:.6}
+.mbtn.dly{border-left-color:var(--amber)}.mbtn.dly>svg{color:var(--amber)}.mbtn.live{border-left-color:var(--red)}.mbtn.live>svg{color:var(--red)}
+@media (max-width:760px){.mbtn{min-height:64px;padding:10px 12px;gap:12px}.mbtn b{font-size:20px}.mbtn small{font-size:13px;margin-top:2px}.mbtn>svg{width:22px;height:22px}
+ .mcase>.mbtn{border-left-width:5px}.diff{padding:0 12px 10px 17px}.diff .rule{font-size:13px;line-height:1.35}.menu{gap:10px;margin-top:12px}.lvlb{margin:8px 0}.title h1{margin:4px 0 8px}}
+.mbtn b .tbadge{font-style:normal;vertical-align:middle;margin-left:6px;font-size:11px}
+.mbtn .stk{flex:none;font-style:normal;font-family:var(--mono);color:var(--amber);display:flex;align-items:center;gap:4px}
+.mcase{border:1px solid var(--line2);border-radius:4px;background:var(--panel2)}.mcase>.mbtn{border:0;border-left:5px solid var(--acc);background:transparent}
+.diff{padding:0 16px 14px 21px}.diff label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:600;margin:2px 0 6px}.diff .rule{margin-bottom:0}
+.acctb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 8px;margin-left:-8px;background:none;border:1px solid transparent;border-radius:4px;color:var(--ink);font:inherit;cursor:pointer}.acctb:hover,.acctb:focus-visible{border-color:var(--line)}.title .rule{margin-bottom:16px}
 .combob svg{flex:none;color:var(--red)}.combob b{font-size:26px;line-height:1;color:var(--red)}.combob span{flex:1 1 160px;font-size:14px;color:var(--ink)}.combob em{font-style:normal;font-weight:700;color:var(--red)}
 .hook{margin:0 0 8px;font-size:13px;color:var(--dim);display:flex;align-items:center;gap:6px}.hook b{color:var(--ink)}.hook.hot{color:var(--amber)}.hook.hot svg{color:var(--amber)}
 .combo{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-4px 0 12px;padding:10px;border:1px solid var(--line2);border-radius:4px;text-align:center}
@@ -872,15 +891,17 @@ function loadCareer(){ try { const s = localStorage.getItem(CAREER); if (s){ con
 function saveCareer(){ try { localStorage.setItem(CAREER, JSON.stringify(CR)); } catch(e){ storageOK = false; } }
 // Clearance ladder (Slay the Spire "Ascension" pattern): each level adds one rule and stacks.
 const LEVELS = [null,
-  {rule:'Standard watch. Lattice shows its assessment.'},
-  {rule:'+ Hostile ships act 3 hours sooner.'},
+  {rule:'Training watch. Lattice helps you weigh the evidence, and few clues are planted.'},
+  {rule:'+ You build the evidence board yourself. More planted clues. Hostile contacts act 3 hours sooner.'},
   {rule:'+ Every check takes 2 hours longer. 22-hour window.'},
-  {rule:'+ No Lattice assessment: you weigh the evidence yourself.'},
+  {rule:'+ Up to 3 planted clues, and even good sources can be turned.'},
   {rule:'+ Only a 16-hour window.'}];
 // payoff of each decision against each truth, 0–100 (from the design report's matrix)
 let PAY = { blockade:{D:100,S:30,L:10}, shadow:{D:55,S:100,L:70}, warn:{D:45,S:50,L:30}, break:{D:0,S:35,L:100} };
 const letter = s => s >= 85 ? 'A' : s >= 70 ? 'B' : s >= 50 ? 'C' : s >= 30 ? 'D' : 'F';
 const GRADE_MIN = {A:85, B:70, C:50, D:30};
+// the best order depends on the situation: a load that crosses into a partner's territory before you can reach it is the partners' to stop
+function payOf(G, d, T){ if (T === 'D' && G.sc && G.sc.xb) return {blockade:45, shadow:40, warn:100, break:0}[d]; return PAY[d][T]; }
 const XPG = {A:100, B:60, C:35, D:15, F:5};
 const lvlOf = xp => Math.floor(Math.pow(xp/200, 1/1.4)) + 1;           // cum(L) = 200 × (L-1)^1.4
 const xpFor = L => Math.round(200 * Math.pow(L-1, 1.4));
@@ -955,7 +976,7 @@ function recordCase(G){
   if (G.lvl === CR.lvlMax && G.lvl < 5 && 'AB'.includes(sc.grade)) CR.lvlMax++;
   newAch = [];
   const give = id => { if (!CR.ach[id]){ CR.ach[id] = today(); newAch.push(id); } };
-  recordDaily(G, sc, G.decision ? PAY[G.decision][G.truth] : 0, give);
+  recordDaily(G, sc, G.decision ? payOf(G, G.decision, G.truth) : 0, give);
   CR.seenE = CR.seenE || {}; CR.seenS = CR.seenS || {}; CR.seenE[G.sc.E] = 1; CR.seenS[G.sc.story] = 1;
   if (ENV_ORDER.every(k => CR.seenE[k])) give('weather');
   if (STORY_KEYS.every(k => CR.seenS[k])) give('files');
@@ -974,9 +995,9 @@ function recordCase(G){
   try { BWT.cf++; BWT.log('end-' + sc.grade + Math.round(sc.s)); } catch(e){}
   saveCareer(); save();
   try { if (window.BWAuth && BWAuth.logGame) BWAuth.logGame({story:G.sc.story, truth:G.truth, dec:G.decision || 'none', out:G.res.kind, grade:sc.grade, score:Math.round(sc.s),
-    lvl:G.lvl || 1, env:G.sc.E, clim:G.sc.clim || 0, mode:G.daily ? 'daily' : G.arch ? 'archive' : G.hist ? 'history' : 'case', tools:Object.keys(G.done).filter(k => G.done[k]).slice(0, 12),
+    lvl:G.lvl || 1, env:G.sc.E, clim:G.sc.clim || 0, mode:G.daily ? 'daily' : G.arch ? 'archive' : G.hist === 'live' ? 'live' : G.hist ? 'history' : 'case', tools:Object.keys(G.done).filter(k => G.done[k]).slice(0, 12),
     hrs:Math.round(G.t*10)/10, dAt:G.decidedAt != null ? Math.round(G.decidedAt*10)/10 : -1, esc:Math.round(G.esc || 0),
-    secs:G.wall ? Math.min(86400, Math.round((Date.now() - G.wall)/1000)) : 0, right:!!G.decision && PAY[G.decision][G.truth] === 100, sup:o.sup || 0,
+    secs:G.wall ? Math.min(86400, Math.round((Date.now() - G.wall)/1000)) : 0, right:!!G.decision && payOf(G, G.decision, G.truth) === 100, sup:o.sup || 0,
     diff:dif, tgt:G.dda ? G.dda.t : -1, why:G.dda ? G.dda.why : 'fixed', sk:CR.sk, combo:CR.combo, pack:G.pack || 'strait'}); } catch(e){}
 }
 function usedTools(G){
@@ -1007,9 +1028,19 @@ function recordDaily(G, sc, pay, give){
   if (!G.daily || CR.daily[G.daily]) return;
   CR.daily[G.daily] = {g:sc.grade, d:G.decision, e:G.sc.E, s:sc.s, tier:tierOf(sc), pat:cluePattern(G), res: pay >= 80 ? '✅' : pay >= 50 ? '➖' : '❌',
     used: usedTools(G), t:hhmm(G.decidedAt ?? G.res.t), lvl:G.lvl};
+  try { window.BWAuth && BWAuth.postDaily && BWAuth.postDaily({day:G.daily, s:Math.round(sc.s), g:sc.grade, left:+Math.max(0, budget(G) - (G.decidedAt ?? budget(G))).toFixed(1)}); } catch(e){}
   const n = streak(); CR.bestStreak = Math.max(CR.bestStreak || 0, n);
   give('daily'); if (n >= 3) give('streak3');
 }
+// daily leaderboard: same case for everyone, ranked by score, then by window left
+function boardHTML(day, top){ const A = window.BWAuth; if (!A) return '';
+  if (!A.user) return '<p class="mute xs lbd">Sign in to join today’s leaderboard.</p>';
+  if (A.loadDaily) A.loadDaily(day); const B = A.board && A.board[day];
+  if (!B) return '<p class="mute xs lbd">Loading today’s leaderboard…</p>';
+  if (!B.length) return '<p class="mute xs lbd">Nobody has finished today’s brief yet. Be first.</p>';
+  const me = B.findIndex(r => r.uid === A.user.uid), rows = B.slice(0, top).map((r, i) => [i, r]);
+  if (me >= top) rows.push([me, B[me]]);
+  return `<div class="lbd"><div class="lbh"><span>Today’s leaderboard</span><span>${B.length} player${B.length > 1 ? 's' : ''}</span></div>${rows.map(([i, r]) => `<div class="lbr${i === me ? ' me' : ''}"><b>${i + 1}</b><span>${esc(r.name || '?')}</span><em>${esc(r.g)} · ${r.s}</em></div>`).join('')}</div>`; }
 function shareText(day){
   const r = CR.daily[day]; if (!r) return '';
   if (r.s == null){ const D = {blockade:'🛡️', shadow:'👁️', warn:'📡', break:'✅'}[r.d] || '—'; return `Lattice Border Watch #${dailyNo(day)} · ${r.g}\n${r.used || '—'} → ${D}\nClearance ${r.lvl} · decided ${r.t}`; }
@@ -1025,7 +1056,7 @@ function uplinkCard(G, sc){
    <p class="sm">Your score lifts the uplink: <b>${fmtKm(km)}</b>. ${top ? 'Highest landmark passed: ' + top[1] + '.' : 'Still on the ground.'}</p>
    ${next ? `<p class="mute sm">Next: ${next[1]} at ${fmtKm(next[0])}, ${scoreFor(next[0]) - sc.s} more point${scoreFor(next[0]) - sc.s === 1 ? '' : 's'}.</p>` : ''}
    ${sc.needle ? '<p class="ok sm">Against the odds: the base rate pointed elsewhere, and you followed the evidence.</p>' : ''}
-   ${G.daily ? `<p class="sm" style="margin-top:6px">Daily streak: <b>${streak()} day${streak() === 1 ? '' : 's'}</b> · best ${CR.bestStreak || streak()} · next brief in <span class="cd">${untilTomorrow()}</span></p>` : ''}</div>`;
+   ${G.daily ? `<p class="sm" style="margin-top:6px">Daily streak: <b>${streak()} day${streak() === 1 ? '' : 's'}</b> · best ${CR.bestStreak || streak()} · next brief in <span class="cd">${untilTomorrow()}</span></p>${boardHTML(G.daily, 10)}` : ''}</div>`;
 }
 setInterval(() => document.querySelectorAll('.cd').forEach(e => e.textContent = untilTomorrow()), 1000);
 // sound: tiny WebAudio tones, created on the first tap (browsers block audio before that)
@@ -1413,6 +1444,7 @@ function rollCase(seed){
   const opts = STORY_KEYS.filter(k => STORIES[k].cat === truth), story = opts[Math.floor(r()*opts.length)];
   return {r, E, truth, story, clim};
 }
+function alertText(sc, lvl, seed){ return lvl >= 2 && !/^HIST-/.test(seed) ? 'New contact: ' + sc.C.vessel.type + '. ' + (TX.alertTail || 'Find out what it is before your window closes.') : sc.C.alert; }
 function truthOf(seed){ return rollCase(seed).truth; }
 const priorOf = G => climPrior(envOf(G).prior, G.sc.clim);
 const plen = pts => pts.slice(1).reduce((a, q, i) => a + Math.hypot(q[0]-pts[i][0], q[1]-pts[i][1]), 0);
@@ -1422,6 +1454,14 @@ function freshState(seed, lvl=1, daily=null){
   const sc = {E, story, clim};
   sc.C = St.build(r, num);
   if (sc.C.branches) sc.C.path = sc.C.path.concat(sc.C.branches[sc.C.real].pts);
+  // deception: some checks return a clue planted from another situation; every clue carries a source grade (A good … E bad)
+  sc.plant = {}; sc.rel = {close:'A'};
+  { const dr = mulberry(hash(seed + '#DECEIVE')), hist = /^HIST-/.test(seed), f = [0, .5, 1, 1.15, 1.35, 1.35][lvl] || 1, cap = lvl >= 4 ? 3 : 2;
+    const PR = {track: ENVS[E].jam ? .35 : .1, p8:.05, sat:.1, sigint:.2, registry:.2, humint:.3, port:.2}, others = STORY_KEYS.filter(k => STORIES[k].cat !== truth); let n = 0;
+    for (const k of Object.keys(PR)){ const roll = dr(), pick = dr(), rr = dr();
+      if (!hist && n < cap && others.length && roll < PR[k] * f){ const rb = mulberry(hash(seed + '#PL' + k)), oc = STORIES[others[Math.floor(pick * others.length)]].build(rb, q => String(Math.floor(rb()*10**q)).padStart(q,'0'));
+        if (oc.clues && oc.clues[k]){ sc.plant[k] = oc.clues[k]; n++; } }
+      sc.rel[k] = (sc.plant[k] ? 'BBBBCCCCCCCDDDDDDEEE' : 'AAAAAAABBBBBBBBBCCCC')[Math.floor(rr * 20)]; } }
   const up = DRIVERS_UP.slice(), dn = DRIVERS_DOWN.slice(), take = a => a.splice(Math.floor(r()*a.length), 1)[0];
   sc.drivers = [];
   const nUp = [1,2,3][clim]; for (let i=0;i<3;i++) sc.drivers.push(i < nUp ? ['+', ...take(up)] : ['−', ...take(dn)]);
@@ -1431,6 +1471,10 @@ function freshState(seed, lvl=1, daily=null){
   const pts = [sc.C.start].concat(sc.C.path); sc.len = plen(pts);
   sc.actT = truth === 'D' ? +(24 + r()*6 - (lvl >= 2 ? 3 : 0)).toFixed(1) : null;
   sc.v = truth === 'D' ? sc.len / Math.max(6, sc.actT - 3) : (sc.C.end === 'loop' ? 9 : 7);
+  sc.crossT = null;
+  if (TX.partnerSide){ const tmp = {sc, stopT:null}, q0 = cpos(tmp, 0);
+    if (sideOfMedian(q0.x, q0.y) !== TX.partnerSide) for (let t = 0.25; t <= 40; t += 0.25){ const q = cpos(tmp, t); if (sideOfMedian(q.x, q.y) === TX.partnerSide){ sc.crossT = t; break; } } }
+  sc.xb = truth === 'D' && sc.crossT != null && sc.crossT < sc.actT;
   { const mr = mulberry(hash(seed + '#MAY')), real = mr() < 0.6, honest = mr() < 0.8;
     sc.may = {t:+(6 + mr()*6).toFixed(1), real, boat:TX.mayBoat, looksReal: real ? honest : !honest}; }
   const G = { v:7, pack:PACK, seed, phase:'play', t:0, speed:1, paused:true, truth, sc, units:{}, busy:null, done:{}, repSeen:{},
@@ -1438,7 +1482,7 @@ function freshState(seed, lvl=1, daily=null){
     tab:'look', modal:{type:'alert'}, lvl, daily, spent:{}, alerted:null, esc:0, escLog:[], mayAsk:false, may:null, mayV:null };
   for (const k in UNITS) G.units[k] = {st:'base', x:UNITS[k].home[0], y:UNITS[k].home[1]};
   G.trail.push(sc.C.start.slice());
-  G.ticker.push({t:0, m:'ALERT: '+sc.C.alert});
+  G.ticker.push({t:0, m:'ALERT: '+alertText(sc, lvl, seed)});
   G.audit.push({t:0, m:'Case '+CASE_NO+' opened · '+ENVS[E].name.toLowerCase()+' · climate '+CLIM[clim].n.toLowerCase()});
   return G;
 }
@@ -1461,7 +1505,7 @@ function trafficPos(s, t){ const L = Math.hypot(s.b[0]-s.a[0], s.b[1]-s.a[1]), f
 // ---------- evidence ----------
 function probs(G){
   const p = {...priorOf(G)};
-  for (const f of G.findings) if (f.w) HK.forEach((k,i) => p[k] *= Math.pow(f.w[i], f.dm ?? 1));
+  for (const f of G.findings) if (f.w) HK.forEach((k,i) => p[k] *= Math.pow(f.w[i], (f.dm ?? 1) * (RELW[f.rel] || 1)));
   const s = p.D+p.S+p.L; HK.forEach(k => p[k] /= s); return p;
 }
 function best(p){ return HK.reduce((a,b) => p[b] > p[a] ? b : a, 'D'); }
@@ -1470,6 +1514,8 @@ const DOMS = {K:'Movement', C:'Signals', I:'Imagery', S:'Sources'};
 const domOf = k => /^(track|p8)$/.test(k) ? 'K' : k === 'sigint' ? 'C' : /^(sat|port|close)$/.test(k) ? 'I' : /^rep-/.test(k) ? 'R' : 'S';
 const DIM = [1, 0.6, 0.35];
 function domCount(G){ const n = {K:0, C:0, I:0, S:0}; G.findings.forEach(f => { const d = domOf(f.key); if (f.w && d !== 'R') n[d]++; }); return n; }
+const REL = {A:'reliable', B:'usually reliable', C:'fairly reliable', D:'not usually reliable', E:'unreliable'}, RELW = {A:1, B:.85, C:.6, D:.35, E:.2};
+function markSrc(G, key){ const f = G.findings.find(x => x.key === key); if (f){ f.rel = (G.sc.rel || {})[key] || 'B'; f.pl = !!(G.sc.plant && G.sc.plant[key]); } }
 function addFinding(key, title, text, w, src){
   if (GS.findings.some(f => f.key === key)) return;
   const d = domOf(key), dm = !w ? 1 : d === 'R' ? 0.5 : DIM[Math.min(2, domCount(GS)[d])];
@@ -1481,7 +1527,7 @@ function addEsc(n, why){ const G = GS, before = G.esc || 0; G.esc = Math.min(100
     if ((before < 40 && G.esc >= 40 && mulberry(hash(G.seed + '#ESC'))() < 0.6) || G.esc >= 70){ G.alerted = why; if (G.truth === 'D' && G.sc.actT) G.sc.actT = +(Math.max(G.t + 3, G.sc.actT - 5)).toFixed(1); } } }
 const sqw = w => w.map(x => +Math.sqrt(x).toFixed(2));
 function clueFor(G, key){
-  const c = G.sc.C.clues[key], E = envOf(G); if (!c) return null;
+  const c = (G.sc.plant && G.sc.plant[key]) || G.sc.C.clues[key], E = envOf(G); if (!c) return null;
   if (key === 'sat' && (E.cloud || E.dark)) return ['Radar satellite (optical blocked): ' + c[0].replace('Satellite: ', ''), c[1] + ' Radar shows shapes, not detail.', sqw(c[2])];
   if (key === 'track' && E.jam) return [c[0], c[1] + ' GPS jamming makes this track uncertain.', sqw(c[2])];
   if (key === 'close' && E.dark) return ['Night vision: ' + c[0].replace(TX.closePre, ''), c[1], sqw(c[2])];
@@ -1505,7 +1551,7 @@ function finishTask(b){
   const G = GS; tone(880,.07,'triangle',.06);
   if (b.id === 'verify'){ const dc = domCount(G); G.mayV = dc.K && dc.C ? (G.sc.may.real ? 'real' : 'fake') : 'unsure'; G.modal = {type:'divert'}; tick('Request check: '+(G.mayV === 'unsure' ? 'inconclusive' : G.mayV === 'real' ? 'genuine' : 'looks like a decoy')+'.'); dirty = true; return; }
   G.done[b.id] = true; const c = clueFor(G, b.id);
-  if (c) addFinding(b.id, c[0], c[1], c[2], SRC[b.id]);
+  if (c){ addFinding(b.id, c[0], c[1], c[2], SRC[b.id]); markSrc(G, b.id); }
   if (b.id === 'p8') addEsc(envOf(G).drills ? 25 : 15, 'the patrol aircraft overhead');
   if (b.id === 'track' || b.id === 'p8') G.badge = 'vessel';
   dirty = true;
@@ -1516,12 +1562,15 @@ function step(dt){
   if (Math.hypot(c.x-last[0], c.y-last[1]) > 4){ G.trail.push([Math.round(c.x), Math.round(c.y)]); if (G.trail.length > 160) G.trail.shift(); }
   if (G.busy && t >= G.busy.end - 1e-6){ const b = G.busy; G.busy = null; finishTask(b); }
   s.reps.forEach((rp, i) => { if (!G.repSeen[i] && t >= rp.t && !G.res){ G.repSeen[i] = 1; addFinding('rep-'+i, rp.title, rp.text, rp.w, 'SITREP'); if (G.tab !== 'intel') G.badge = 'intel'; } });
-  if (s.may && !G.mayAsk && !G.closed && !G.res && t >= s.may.t){ G.mayAsk = true; G.modal = {type:'divert'}; tick(TX.mayTick); tone(660,.12,'square',.08); tone(660,.12,'square',.08,.2); buzz(60); }
+  if (s.may && !G.mayAsk && !G.closed && !G.res && t >= s.may.t && !envOf(G).storm && !spent(G, 'p8') && !(G.busy && G.busy.id === 'p8') && !G.done.p8){ G.mayAsk = true; G.modal = {type:'divert'}; tick(TX.mayTick); tone(660,.12,'square',.08); tone(660,.12,'square',.08,.2); buzz(60); }
   for (const k in UNITS) moveUnit(k, dt, c);
   if (!G.res){
     if (G.truth === 'D' && s.actT != null){
-      if (G.decision === 'blockade' && (G.amb != null ? ambushHit(G, c) : ['frigate','cga'].every(k => G.units[k].st === 'on')) && t <= s.actT){ G.stopT = t; resolve('stopped'); tick(fmt(TX.stopTick, {v:s.C.vessel.name})); }
-      else if (t >= s.actT){ const kind = G.decision ? {blockade:'cut', shadow:'caught', warn:'braced', break:'cut'}[G.decision] : 'cut'; resolve(kind);
+      if (G.decision === 'blockade' && s.xb && t >= s.crossT){ resolve('crossed'); tick(fmt(TX.crossTick || '{v} crossed the border before your teams reached it.', {v:s.C.vessel.name})); }
+      else if (G.decision === 'blockade' && (G.amb != null ? ambushHit(G, c) : ['frigate','cga'].every(k => G.units[k].st === 'on')) && t <= s.actT){ G.stopT = t; resolve('stopped'); tick(fmt(TX.stopTick, {v:s.C.vessel.name})); }
+      else if (t >= s.actT){ let kind = G.decision ? {blockade:'cut', shadow:'caught', warn:'braced', break:'cut'}[G.decision] : 'cut';
+        if (kind === 'braced' && s.xb && G.decidedAt <= s.crossT){ kind = 'handed'; resolve(kind); tick(fmt(TX.handTick || 'Partners stopped {v} across the border.', {v:s.C.vessel.name})); return; }
+        resolve(kind);
         tick(fmt(G.decision === 'blockade' ? (G.amb != null && G.amb !== s.C.real && TX.missTick ? TX.missTick : TX.lateTick) : TX.actTick, {v:s.C.vessel.name})); }
     } else if (G.decision && G.dueT != null && t >= G.dueT){
       resolve(({S:{blockade:'incident', shadow:'documented', warn:'noisy', break:'ceded'}, L:{blockade:'seized', shadow:'tailed', warn:'falsealarm', break:'clear'}})[G.truth][G.decision]);
@@ -1533,7 +1582,7 @@ const ambPt = G => G.sc.C.branches[G.amb].pts[0];
 function ambushHit(G, c){ if (G.amb !== G.sc.C.real || !['frigate','cga'].every(k => G.units[k].st === 'wait')) return false; const A = ambPt(G); return Math.hypot(c.x - A[0], c.y - A[1]) < 12; }
 function resolve(kind){ GS.res = {kind, t:GS.t}; dirty = true; }
 function mv(u, x, y, d){ const dx = x-u.x, dy = y-u.y, L = Math.hypot(dx,dy); if (L <= d + 1){ u.x = x; u.y = y; return true; } u.x += dx/L*d; u.y += dy/L*d; return false; }
-function speedOf(G, k){ return UNITS[k].speed * (envOf(G).storm ? 0.75 : 1); }
+function speedOf(G, k){ return UNITS[k].speed * (envOf(G).storm ? (TX.land && k === 'frigate' ? 0.4 : 0.75) : 1); }
 function moveUnit(k, dt, c){
   const G = GS, u = G.units[k], U = UNITS[k], sp = speedOf(G, k) * dt;
   if (u.st === 'out'){
@@ -1551,7 +1600,7 @@ function etaOf(G, k){ const u = G.units[k], c = cpos(G, G.t); if (u.st === 'on' 
   return d / speedOf(G, k); }
 function arrive(k){
   const G = GS;
-  if (k === 'frigate' && !G.closed && !G.done.close){ G.done.close = true; const c = clueFor(G, 'close'); addFinding('close', c[0], c[1], c[2], SRC.close); addEsc(25, TX.closeEsc); G.badge = 'look'; }
+  if (k === 'frigate' && !G.closed && !G.done.close){ G.done.close = true; const c = clueFor(G, 'close'); addFinding('close', c[0], c[1], c[2], SRC.close); markSrc(G, 'close'); addEsc(25, TX.closeEsc); G.badge = 'look'; }
   else tick(UNITS[k].name + ' on station near the contact.');
   dirty = true;
 }
@@ -1567,6 +1616,12 @@ let DEC = {
 // ---------- actions ----------
 const H = {
   rnd(){ H.start({new:1}); },
+  // Open case: a real operation you have not solved yet now and then, otherwise a generated case from a random operation
+  open(){ const done = CR.hist || {}, real = Object.values(HIST).filter(x => !x.live && canPlayHist(x.id) && !done[x.id]);
+    if (real.length && Math.random() < 0.35) return H.hist({id: real[Math.floor(Math.random() * real.length)].id});
+    const L = packsFor(); H.start({new:1, pack: L[Math.floor(Math.random() * L.length)].id}); },
+  live(){ const Hh = HIST.live; if (!Hh || !canPlayHist('live')) return; usePack(Hh.pack); GS = freshState('HIST-live', 2); GS.hist = 'live'; tone(440,.12,'triangle'); gcEvent('case-start-live'); },
+  acct(){ GS.modal = {type:'acct'}; },
   start(d){ usePack(d.pack && canPlay(d.pack) ? d.pack : chosenPack()); const typed = !d.new && (d.seed || '').trim().toUpperCase().slice(0,24), p = typed ? null : pickSeed();
     GS = freshState(typed || p.seed, CR.sel); GS.dda = p ? p.dda : null; tone(440,.12,'triangle'); gcEvent('case-start'); },
   daily(d){ usePack('strait'); const day = (d && d.day) || today(), arch = day !== today(); if (!arch && CR.daily[day]) return; const seed = 'DAILY-'+day;
@@ -1598,6 +1653,7 @@ const H = {
     G.modal = null; },
   ask(){ if (GS.closed || (GS.busy && GS.busy.id === 'verify')) return; GS.modal = {type:'decide', d:null}; },
   pickD(d){ GS.modal.d = d.d; },
+  tag(d){ const f = GS.findings.find(x => x.key === d.k); if (!f || GS.closed) return; f.tag = f.tag === d.v ? null : d.v; },
   pickJ(d){ GS.modal.j = +d.j; },
   decide(){
     const G = GS, m = G.modal, d = m.d; if (!d || (d === 'blockade' && G.sc.C.branches && m.j == null)) return;
@@ -1620,7 +1676,7 @@ const H = {
   newRun(){ GS = {v:7, phase:'title', seed:randomSeed()}; }
 };
 function randomSeed(){ const w = ['STRAIT','PENGHU','KINMEN','MATSU','TYPHOON','KUROSHIO','MEDIAN','BEACON','HARBOR','CABLE']; return w[Math.floor(Math.random()*w.length)]+'-'+(Math.floor(Math.random()*900)+100); }
-const LOGA = {pickJ:1, hist:1, pick:1, start:1, rnd:1, daily:1, task:1, inspect:1, divert:1, decide:1, newRun:1, replay:1, lvl:1, achs:1, help:1, doReset:1, doResetAll:1, copy:1, tab:1, speed:1, sound:1};
+const LOGA = {open:1, live:1, acct:1, tag:1, pickJ:1, hist:1, pick:1, start:1, rnd:1, daily:1, task:1, inspect:1, divert:1, decide:1, newRun:1, replay:1, lvl:1, achs:1, help:1, doReset:1, doResetAll:1, copy:1, tab:1, speed:1, sound:1};
 function act(name, data){
   if (!H[name] || !GS) return;
   if (LOGA[name]) try { const d = data || {}, a = name === 'decide' ? GS.modal && GS.modal.d : d.id || d.v || d.t || d.n || ''; BWT.log(name + (a ? '-' + a : '')); } catch(e){}
@@ -1645,7 +1701,7 @@ function weekCal(){ const day = today(); return [...Array(7)].map((_,i) => { con
 function dailyHTML(){
   const day = today(), dr = CR.daily[day];
   return `<div class="daily">${I('clock',18)}<div class="dt"><b>Daily brief #${dailyNo(day)} · ${dailyEnv(day)}</b><span class="mute sm">${dr ? `Done today: grade ${dr.g}${dr.tier ? ' · ' + dr.tier : ''}. Next brief in <span class="cd">${untilTomorrow()}</span>` : 'Same case for everyone today · one attempt · clearance 2'}</span>
-    <span class="sm streak">${streak() ? `Streak <b>${streak()}</b> day${streak() === 1 ? '' : 's'}` : 'No streak yet'}${CR.bestStreak ? ` · best ${CR.bestStreak}` : ''}</span><div class="cal">${weekCal()}</div><span class="mute xs">Tap an earlier day to replay it as practice.</span></div>${dr ? `<button class="btn" data-act="copy" data-day="${day}" id="copyb" style="flex:none">Share</button>` : ''}</div>
+    <span class="sm streak">${streak() ? `Streak <b>${streak()}</b> day${streak() === 1 ? '' : 's'}` : 'No streak yet'}${CR.bestStreak ? ` · best ${CR.bestStreak}` : ''}</span><div class="cal">${weekCal()}</div><span class="mute xs">Tap an earlier day to replay it as practice.</span>${boardHTML(day, 5)}</div>${dr ? `<button class="btn" data-act="copy" data-day="${day}" id="copyb" style="flex:none">Share</button>` : ''}</div>
   ${GS.shareOpen && dr ? `<textarea class="share" readonly aria-label="Share text">${esc(shareText(day))}</textarea>` : ''}`;
 }
 function comboHTML(){ const c = CR.combo || 0; if (c < 1) return '';
@@ -1656,8 +1712,7 @@ function profileHTML(){
   ${comboHTML()}
   <label style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:600;margin-top:14px">Clearance</label>
   <div class="lvls">${[1,2,3,4,5].map(n => `<button class="lv ${CR.sel===n?'on':''}" data-act="lvl" data-n="${n}" ${n>CR.lvlMax?'disabled':''} aria-label="Clearance ${n}">${n>CR.lvlMax ? I('lock',12) : n}</button>`).join('')}</div>
-  <div class="rule">${esc(LEVELS[CR.sel].rule)}${CR.lvlMax < 5 ? ` <span style="color:var(--dim)">· B or better at ${CR.lvlMax} unlocks ${CR.lvlMax+1}</span>` : ''}</div>
-  <div class="tiny">${HK.map(T => `<span class="flag ${CR.bests[T] ? 'ok' : 'unk'}">${HN[T]}: ${CR.bests[T] || '—'}</span>`).join('')}<span class="flag info">outcomes ${nOut}/${Object.keys(OUT).length}</span><span class="flag warn" data-act="achs" style="cursor:pointer">badges ${nAch}/${Object.keys(ACH).length}</span></div>`;
+  <div class="rule">${esc(LEVELS[CR.sel].rule)}${CR.lvlMax < 5 ? ` <span style="color:var(--dim)">· B or better at ${CR.lvlMax} unlocks ${CR.lvlMax+1}</span>` : ''}</div>`;
 }
 function casesHTML(){
   const sE = CR.seenE || {}, sS = CR.seenS || {}, nE = ENV_ORDER.filter(k => sE[k]).length, nS = STORY_KEYS.filter(k => sS[k]).length;
@@ -1669,8 +1724,8 @@ let moreOpen = typeof matchMedia === 'function' ? !matchMedia('(max-width:760px)
 function gcEvent(p){ if (String(p).startsWith('case-start') && GS){ GS.wall = Date.now(); try { BWT.cs++; window.BWAuth && BWAuth.logStart && BWAuth.logStart(); } catch(e){} }
   try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path:p, title:p, event:true}); } catch(e){} }
 function acctHTML(){
-  const A = window.BWAuth; if (!A || !A.user) return '';
-  return `<div class="acct">${I('person',14)}<span>${esc(A.user.name)}</span>${A.online != null ? `<em class="onl" title="Players active in the last 2 minutes"><i></i>${A.online} online</em>` : ''}${A.admin ? '<button class="btn" data-auth="stats">Admin</button>' : ''}<button class="btn" data-auth="out">Sign out</button></div>`;
+  const A = window.BWAuth; if (!A || !A.user) return `<div class="acct"><button class="acctb" data-act="acct" aria-label="Your account">${I('person',14)}<span>Account</span></button></div>`;
+  return `<div class="acct"><button class="acctb" data-act="acct" aria-label="Your account">${I('person',14)}<span>${esc(A.user.name)}</span></button>${A.online != null ? `<em class="onl" title="Players active in the last 2 minutes"><i></i>${A.online} online</em>` : ''}${A.admin ? '<button class="btn" data-auth="stats">Admin</button>' : ''}<button class="btn" data-auth="out">Sign out</button></div>`;
 }
 function goBar(){
   const dr = CR.daily[today()], c = CR.combo || 0, sh = sessionCases % 3;
@@ -1678,14 +1733,28 @@ function goBar(){
   return `<div class="go">${hook}${dr ? `<button class="btn pri big" data-act="rnd">${I('play',18)} Play a new case</button>` : `<button class="btn pri big" data-act="daily">${I('play',18)} Play today’s brief</button>`}</div>`;
 }
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('more')) moreOpen = e.target.open; }, true);
+function levelHTML(){ const L = lvlOf(CR.xp), lo = xpFor(L), hi = xpFor(L+1);
+  return `<div class="prof lvlb">${I('person',22)}<div class="xp"><div style="display:flex;justify-content:space-between;font-size:13px"><span class="rk">${rankOf(L)} · lvl ${L}</span><span class="mute">${CR.xp} XP</span></div><div class="bar"><b style="width:${Math.round((CR.xp-lo)/(hi-lo)*100)}%"></b></div></div></div>`; }
+const agoH = ms => { const h = Math.max(0, Math.round((Date.now() - ms) / 3600e3)); return h < 1 ? 'just now' : h + ' h ago'; };
+function menuHTML(){
+  const dr = CR.daily[today()], lv = HIST.live, st = streak();
+  const live = lv && canPlayHist('live')
+    ? `<button class="mbtn live" data-act="live">${I('radar',26)}<span><b>Real-time scenario${lv.status !== 'live' ? ' <i class="tbadge">TEST</i>' : ''}</b><small>${esc(lv.title)} · news from ${agoH(lv.at)}</small></span></button>`
+    : `<button class="mbtn live" disabled>${I('radar',26)}<span><b>Real-time scenario</b><small>${!LIVE.loaded ? 'Checking the news…' : lv ? 'Opening to players soon.' : 'Nothing new in the last 24 hours. Check back later.'}</small></span></button>`;
+  return `<div class="menu">
+    <div class="mcase"><button class="mbtn" data-act="open">${I('folder',26)}<span><b>Open case</b><small>A random operation, based on real places and events</small></span></button>
+      <div class="diff"><label>Difficulty</label>
+      <div class="lvls">${[1,2,3,4,5].map(n => `<button class="lv ${CR.sel===n?'on':''}" data-act="lvl" data-n="${n}" ${n>CR.lvlMax?'disabled':''} aria-label="Difficulty ${n}">${n>CR.lvlMax ? I('lock',12) : n}</button>`).join('')}</div>
+      <div class="rule">${esc(LEVELS[CR.sel].rule)}${CR.lvlMax < 5 ? ` <span style="color:var(--dim)">· B or better at ${CR.lvlMax} unlocks ${CR.lvlMax+1}</span>` : ''}</div></div></div>
+    <button class="mbtn dly" data-act="daily"${dr ? ' disabled' : ''}>${I('clock',26)}<span><b>Daily challenge</b><small>${dr ? `Done today: grade ${dr.g} · next in <span class="cd">${untilTomorrow()}</span>` : `#${dailyNo(today())} · same case for everyone · one attempt`}</small></span>${st ? `<em class="stk">${I('flame',14)} ${st}</em>` : ''}</button>
+    ${live}</div>`;
+}
 function titleHTML(){
   return `<div class="title">${CLASSBAR}<div class="stage"><div class="box"><div class="bh">${LOGO}LATTICE<span class="mute" style="font-weight:400;letter-spacing:0;margin-left:auto">Case ${CASE_NO}</span></div><div class="bb">
-  ${acctHTML()}<h1>Border Watch <span class="mute" style="font-weight:400">· ${esc(PACKS[chosenPack()].region)}</span></h1>
-  ${profileHTML()}
-  ${packsHTML()}${chosenPack() !== 'strait' ? `<p>${esc(PACKS[chosenPack()].blurb || '')}</p>` : `<p>A ship has left the Chinese coast and is heading into the Taiwan Strait. You are a US intelligence analyst. Taiwan makes most of the world’s advanced chips: if this ship is the start of something, America’s supply is at risk. <b>Collect</b>, <b>corroborate</b>, then <b>decide</b> before your window closes.</p>`}
-  ${dailyHTML()}${histHTML()}
+  ${acctHTML()}<h1>Border Watch</h1>
+  ${levelHTML()}${menuHTML()}
   ${storageOK ? '' : '<p class="no" style="font-size:13px">Storage is off: progress won’t be saved.</p>'}
-  </div>${goBar()}</div></div></div>`;
+  </div></div></div></div>`;
 }
 function playHTML(){
   return `<div class="hdr">${CLASSBAR}<div class="top"><div class="brand">${LOGO}<span>LATTICE</span>${GS.hist && HIST[GS.hist] && HIST[GS.hist].status !== 'live' && PACKS[PACK].status === 'live' ? '<span class="tbadge">TEST</span>' : testBadge(PACK)}<span class="crumb">${GS.daily ? 'Daily #'+dailyNo(GS.daily) : GS.arch ? 'Archive #'+dailyNo(GS.arch) : 'Cases'}<i>/</i>${CASE_NO}<i>/</i>Clearance ${GS.lvl||1}</span></div>
@@ -1754,7 +1823,7 @@ function frame(){
     TRAFFIC.forEach((s,i) => { const p = trafficPos(s, G.t); $('#tf'+i).setAttribute('transform', `translate(${snap(p.x)},${snap(p.y)})`); }); }
   const sn = vesselKnown(G) ? STORIES[G.sc.story].spr : 'unknown', cs = $('#cspr');
   if (cs._n !== sn){ cs._n = sn; cs.innerHTML = sprImg(sn); }
-  const pp = probs(G), bb = best(pp), sure = !blind(G) && G.findings.some(f => domOf(f.key) !== 'R') && pp[bb] >= 0.75;
+  const rd = G.lvl >= 2 ? boardRead(G) : null, pp = rd ? rd.p : probs(G), bb = best(pp), sure = (rd ? rd.n > 0 : G.findings.some(f => domOf(f.key) !== 'R')) && pp[bb] >= 0.75;
   const col = !sure ? '#F0B726' : HC[bb];
   $('#ctagb').setAttribute('fill', col); setTxt('#ctag', !sure ? '?' : bb === 'L' ? 'N' : 'H');
   setTxt('#clabel', vesselKnown(G) ? C.vessel.name.replace(/ \(.*/, '') : 'CONTACT');
@@ -1841,14 +1910,14 @@ function renderPanel(){
       ${task('port','image',TX.tPort[0],TX.tPort[1])}
       <button class="act wide ${G.done.close?'done':''} ${fs==='out'?'go':''}" data-act="inspect" ${G.closed || fs!=='base' || G.done.close ? 'disabled' : ''}><span class="ic">${I('ship',18)}</span><span class="nm">${TX.inspBtn}</span><span class="ds">${G.done.close ? 'Close look done' : fs==='out' ? 'Sailing… ' + Math.ceil(etaOf(G,'frigate')) + ' h' : 'Close look, about ' + Math.ceil(etaOf(G,'frigate')) + ' h away · +25 escalation on arrival'}</span></button>
     </div>`;
-    h += latticeCard(G);
+    h += readCard(G);
   }
   if (G.tab === 'vessel'){
     if (!vesselKnown(G)) h += `<div class="card"><div class="lbl"><span>${TX.vTab || 'Vessel'}</span></div><p class="mute">${TX.vNone || 'Only a radar track so far. Replay its AIS track or get eyes on it (Look tab) to tie it to a ship in the records.'}</p></div>`;
     else { const v = C.vessel;
       h += `<div class="card"><div class="lbl"><span>${TX.vTab || 'Vessel'}</span><span>${G.done.registry?'registry checked':'not verified'}</span></div>
-       <div class="kv2"><span><small>Name</small><b>${esc(v.name)}</b></span><span><small>Type</small>${esc(v.type)}</span><span><small>${TX.vk ? TX.vk.flag : 'Flag'}</small>${esc(v.flag)}</span>
-       <span><small>${TX.vk ? TX.vk.mmsi : 'MMSI'}</small>${esc(v.mmsi)}</span><span><small>Owner</small>${esc(v.owner)}</span><span><small>${TX.vk ? TX.vk.port : 'Departed'}</small>${esc(v.port)}</span></div>
+       <div class="kv2"><span><small>Name</small><b>${esc(v.name)}</b></span><span><small>Type</small>${esc(v.type)}</span>${G.lvl >= 2 ? '<span><small>Records</small>See the records check</span>' : `<span><small>${TX.vk ? TX.vk.flag : 'Flag'}</small>${esc(v.flag)}</span>
+       <span><small>${TX.vk ? TX.vk.mmsi : 'MMSI'}</small>${esc(v.mmsi)}</span><span><small>Owner</small>${esc(v.owner)}</span><span><small>${TX.vk ? TX.vk.port : 'Departed'}</small>${esc(v.port)}</span>`}</div>
        <span class="src" style="margin-top:6px">Claimed data until checked.</span></div>`; }
     h += `<div class="acts">${task('registry','search',TX.tReg[0],TX.tReg[1], {why: vesselKnown(G) ? '' : 'Needs a track or eyes on it first'})}${task('sigint','radio','Signals intercept','Listen to its radio and phones')}</div>`;
   }
@@ -1860,22 +1929,40 @@ function renderPanel(){
     h += `<div class="card"><div class="lbl"><span>Situation reports</span><span>${reps.length}/3</span></div>${reps.length ? reps.map(f => `<div class="ev"><b>${esc(f.title)}</b><span>${esc(f.text)}</span><span class="src">${hhmm(f.t)} · SITREP</span></div>`).join('') : '<p class="mute sm">Reports arrive on their own during the watch. Not all of them are about your contact.</p>'}</div>`;
   }
   if (G.tab === 'case'){
-    h += latticeCard(G);
+    h += readCard(G);
     const ev = G.findings.filter(f => !/^rep-/.test(f.key));
-    h += ev.length ? `<div class="card"><div class="lbl"><span>Evidence</span><span>${ev.length}</span></div>${ev.map(f => `<div class="ev" style="border-color:${f.w?HC[best({D:f.w[0],S:f.w[1],L:f.w[2]})]:'var(--line)'}"><b>${esc(f.title)}</b><span>${esc(f.text)}</span><span class="src">${hhmm(f.t)} · ${esc(f.src)} · ${DOMS[domOf(f.key)] || ''}${f.dm < 1 ? ' · counts ' + Math.round(f.dm*100) + '%' : ''}</span></div>`).join('')}</div>` : '';
+    h += ev.length ? `<div class="card"><div class="lbl"><span>Evidence</span><span>${ev.length}</span></div>${ev.map(f => evHTML(G, f)).join('')}</div>` : '';
     h += `<details class="more dbx" ${G.auditOpen ? 'open' : ''} data-audit><summary>${I('doc',14)} Audit log · ${G.audit.length}</summary><div class="audit" style="padding-top:6px">${G.audit.slice().reverse().map(a => `<div>${hhmm(a.t)} ${esc(a.m)}</div>`).join('')}</div></details>`;
   }
   if (G.tab === 'decide' && G.closed) h += `<div class="card"><div class="verdict">Decision: ${I(DEC[G.decision].icon)} ${DEC[G.decision].name}</div><p class="mute sm">Time runs fast to the outcome.</p></div>`;
   $('#body').innerHTML = h;
 }
+function boardRead(G){ const p = {D:0, S:0, L:0}; let n = 0;
+  G.findings.forEach(f => { if (f.tag && f.tag !== 'X' && domOf(f.key) !== 'R'){ p[f.tag] += RELW[f.rel] || 1; n++; } });
+  const t = p.D + p.S + p.L; if (t) HK.forEach(k => p[k] /= t); return {p, n}; }
+function boardCard(G){ const br = boardRead(G), ev = G.findings.filter(f => domOf(f.key) !== 'R'), un = ev.filter(f => !f.tag).length, b = best(br.p);
+  return `<div class="card"><div class="lbl"><span>Your board</span><span>${br.n} tagged</span></div>
+    ${br.n ? `<div class="verdict" style="color:${HC[b]}">${esc(HN[b])} · ${Math.round(br.p[b]*100)}%</div>` : '<div class="verdict mute">No tags yet</div>'}
+    <div class="mute sm">${ev.length ? (un ? `${un} clue${un > 1 ? 's' : ''} not tagged yet. ` : '') + 'Tag each clue in the Case tab: what it points to, or Doubt if you don’t trust it. Weak sources count less.' : 'Gather evidence, then tag each clue in the Case tab. Some clues are planted to fool you.'}</div>
+    <div class="tri">${HK.map(k => `<b style="width:${(br.p[k]*100).toFixed(1)}%;background:${HC[k]}"></b>`).join('')}</div>
+    <div class="legend">${HK.map(k => `<span style="color:${HC[k]}">${esc(HN[k])} ${Math.round(br.p[k]*100)}%</span>`).join('')}</div>${intelHTML(G)}</div>`; }
+const readCard = G => G.lvl >= 2 ? boardCard(G) : latticeCard(G);
+function evHTML(G, f){ const dis = G.closed ? ' disabled' : '';
+  const tags = HK.map(k => `<button class="tg${f.tag === k ? ' on' : ''}" style="--c:${HC[k]}" data-act="tag" data-k="${f.key}" data-v="${k}" aria-pressed="${f.tag === k}"${dis}>${esc(HN[k])}</button>`).join('')
+    + `<button class="tg x${f.tag === 'X' ? ' on' : ''}" data-act="tag" data-k="${f.key}" data-v="X" aria-pressed="${f.tag === 'X'}"${dis}>Doubt</button>`;
+  return `<div class="ev" style="border-color:${f.tag && f.tag !== 'X' ? HC[f.tag] : 'var(--line)'}"><b>${esc(f.title)}</b><span>${esc(f.text)}</span><span class="src">${hhmm(f.t)} · ${esc(f.src)} · ${DOMS[domOf(f.key)] || ''}${f.rel ? ` · <span class="rel r${f.rel}">source ${f.rel}: ${REL[f.rel]}</span>` : ''}${f.dm < 1 ? ' · counts ' + Math.round(f.dm*100) + '%' : ''}</span><div class="tgs" role="group" aria-label="Tag this clue">${tags}</div></div>`; }
+function tagScore(G){ let ok = 0, n = 0;
+  G.findings.forEach(f => { if (!f.tag || domOf(f.key) === 'R' || !f.w) return; n++; const mx = Math.max(...f.w);
+    if (f.pl ? (f.tag === 'X' || f.tag === G.truth) : (f.tag !== 'X' && f.w[HK.indexOf(f.tag)] >= mx * 0.9)) ok++; });
+  return {ok, n, pts: clamp(ok * 3 - (n - ok) * 2, -6, 12)}; }
 function latticeCard(G){ return assessCard(G, probs(G), G.findings.filter(f => domOf(f.key) !== 'R').length, HK, HN, HC, CLIM[G.sc.clim].t); }
 function renderModal(){
   const m = GS && GS.modal, box = $('#modal');
-  if (!m || (GS.phase !== 'play' && m.type !== 'achs')){ box.innerHTML = ''; return; }
+  if (!m || (GS.phase !== 'play' && m.type !== 'achs' && m.type !== 'acct')){ box.innerHTML = ''; return; }
   const G = GS, C = G.sc ? G.sc.C : null; let h = '';
-  if (m.type === 'alert' || m.type === 'help') h = `${m.type==='alert' ? `<div class="alert"><b>${I('alert',14)} FLASH · ${hhmm(G.t)} · ${TX.flash}</b><div>${esc(C.alert)}</div></div>` : '<h2>How to work the case</h2>'}
+  if (m.type === 'alert' || m.type === 'help') h = `${m.type==='alert' ? `<div class="alert"><b>${I('alert',14)} FLASH · ${hhmm(G.t)} · ${TX.flash}</b><div>${esc(alertText(G.sc, G.lvl, G.seed))}</div></div>` : '<h2>How to work the case</h2>'}
     <div class="envb">${I(envOf(G).ic,18)}<div><b>${esc(envOf(G).name)}</b><span>${esc(envOf(G).brief)}</span></div></div>
-    ${m.type==='alert' && G.hist ? `<p class="sm hist-note">${I('folder',14)} <b>Real operation · ${esc(HIST[G.hist].date)}.</b> Based on what really happened. Names are changed; you find out the real story at the end.</p>` : ''}${m.type==='alert' ? `<p class="sm" style="margin:10px 0 6px">${TX.climNow} <span class="flag ${CLIM[G.sc.clim].c}">${CLIM[G.sc.clim].n}</span> ${esc(CLIM[G.sc.clim].t)} <span class="mute">(Intel tab)</span></p>
+    ${m.type==='alert' && G.hist ? (HIST[G.hist].live ? `<p class="sm hist-note">${I('radar',14)} <b>Real-time scenario · ${esc(HIST[G.hist].date)}.</b> Built from news of the last 24 hours. Nobody knows yet how it ends: names and details are invented, and at the end you see what the news says.</p>` : `<p class="sm hist-note">${I('folder',14)} <b>Real operation · ${esc(HIST[G.hist].date)}.</b> Based on what really happened. Names are changed; you find out the real story at the end.</p>`) : ''}${m.type==='alert' ? `<p class="sm" style="margin:10px 0 6px">${TX.climNow} <span class="flag ${CLIM[G.sc.clim].c}">${CLIM[G.sc.clim].n}</span> ${esc(CLIM[G.sc.clim].t)} <span class="mute">(Intel tab)</span></p>
     <p class="sm" style="margin:6px 0">This could be <b style="color:${HC.D}">${HN2.D}</b>, <b style="color:${HC.S}">${HN2.S}</b> or <b style="color:${HC.L}">${HN2.L}</b>. You have <b>${budget(G)} hours</b> to decide. ${TX.wait}</p>
     <div class="lbl" style="margin-top:8px"><span>Your options</span></div>
     <div class="opts">${Object.keys(DEC).map(k => `<div>${I(DEC[k].icon,14)}<b>${DEC[k].name}</b><span class="mute">${DEC[k].sub}</span></div>`).join('')}</div>` : `<ol class="steps">
@@ -1888,7 +1975,8 @@ function renderModal(){
     <div class="row"><button class="btn pri" data-act="close">${m.type==='alert' ? 'Open the case' : 'Back'}</button></div>`;
   if (m.type === 'decide'){
     const eb = Math.max(etaOf(G, 'frigate'), etaOf(G, 'cga'));
-    h = `<h2>${m.forced ? 'Time is up: decide now' : 'Final orders'}</h2>${latticeCard(G)}
+    h = `<h2>${m.forced ? 'Time is up: decide now' : 'Final orders'}</h2>${readCard(G)}
+      ${TX.partnerSide && G.done.track && G.sc.crossT != null && G.sc.crossT > G.t ? `<p class="sm wn">At its pace it crosses into ${esc(TX.partner)} in about ${Math.ceil(G.sc.crossT - G.t)} h. Your teams can’t act there; ${esc(TX.partner)}’s police can.</p>` : ''}
       ${Object.keys(DEC).map(k => `<button class="btn choice ${m.d===k?'on':''}" data-act="pickD" data-d="${k}"><b>${I(DEC[k].icon)} ${DEC[k].name}</b><small>${DEC[k].text}${k === 'blockade' ? ` <span style="color:var(--amber)">${fmt(TX.screenH, {h:Math.ceil(eb)})}</span>` : k === 'shadow' ? (G.units.frigate.st === 'on' ? ' ' + TX.frigOn : ' ' + fmt(TX.frigAway, {h:Math.ceil(etaOf(G,'frigate'))})) : ''}</small></button>`).join('')}
       ${m.d === 'blockade' && G.sc.C.branches ? `<div class="jn"><label class="seclbl">Where does the roadblock go? (past the Llorente junction)</label><div class="seg" role="radiogroup">${G.sc.C.branches.map((b, i) => `<button class="btn${m.j === i ? ' on' : ''}" role="radio" aria-checked="${m.j === i}" data-act="pickJ" data-j="${i}">${esc(b.n)}</button>`).join('')}</div></div>` : ''}
       ${!G.findings.some(f => domOf(f.key) !== 'R') ? '<p class="wn sm">You haven’t gathered any evidence yet.</p>' : ''}
@@ -1902,6 +1990,13 @@ function renderModal(){
     ${G.mayV ? `<p class="sm ${G.mayV==='fake'?'no':G.mayV==='real'?'ok':'wn'}" style="margin:8px 0"><b>Check:</b> ${G.mayV==='fake' ? TX.mayVFake : G.mayV==='real' ? TX.mayVReal : 'Inconclusive. You need a Movement check and a Signals intercept to cross-check it.'}</p>`
       : `<button class="btn choice" data-act="divert" data-v="verify" ${timeLeft(G) >= 2 ? '' : 'disabled'}><b>${I('search')} Check the request</b><small>2 h · only conclusive if you have a Movement check and a Signals intercept</small></button>`}
     <button class="btn choice" data-act="divert" data-v="stay"><b>${I('eye')} Decline, keep it on this case</b><small>${TX.mayDecline}</small></button>`; }
+  if (m.type === 'acct'){ const A = window.BWAuth, L = lvlOf(CR.xp), nAch = Object.keys(CR.ach).filter(k => ACH[k]).length;
+    h = `<h2>${I('person',18)} ${A && A.user ? esc(A.user.name) : 'Your account'}</h2>
+    <dl class="rl"><dt>Level</dt><dd>${rankOf(L)} · lvl ${L} · ${CR.xp} XP</dd><dt>Cases</dt><dd>${CR.cases}</dd><dt>Daily streak</dt><dd>${streak()} day${streak() === 1 ? '' : 's'}${CR.bestStreak ? ' · best ' + CR.bestStreak : ''}</dd>
+    <dt>Best grades</dt><dd>${HK.map(T => `${HN[T]}: ${CR.bests[T] || '—'}`).join(' · ')}</dd></dl>
+    <div class="lbl" style="margin-top:12px"><span>Badges ${nAch}/${Object.keys(ACH).length}</span></div>
+    ${Object.keys(ACH).map(id => `<div class="ach" style="${CR.ach[id]?'':'opacity:.45'}">${CR.ach[id]?I('check',14):I('lock',14)}<span><b>${ACH[id][0]}</b> · ${ACH[id][1]}</span></div>`).join('')}
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="sound" aria-pressed="${!!CR.sound}">Sound ${CR.sound ? 'on' : 'off'}</button><button class="btn" data-act="fx" aria-pressed="${!!CR.lowfx}">Effects ${CR.lowfx ? 'low' : 'full'}</button><button class="btn pri" data-act="cancel">Close</button></div>`; }
   if (m.type === 'achs') h = `<h2>${I('check',18)} Badges</h2>${Object.keys(ACH).map(id => `<div class="ach" style="${CR.ach[id]?'':'opacity:.45'}">${CR.ach[id]?I('check',14):I('lock',14)}<span><b>${ACH[id][0]}</b> · ${ACH[id][1]}${CR.ach[id]?` <span class="mute">${CR.ach[id]}</span>`:''}</span></div>`).join('')}<div class="row"><button class="btn" data-act="cancel">Close</button></div>`;
   if (m.type === 'reset') h = `<h2>Start over?</h2><p><b>Reset case</b> deletes this case only. <b>Reset everything</b> also wipes your rank, clearances, archive and badges.</p>
     <div class="row"><button class="btn" data-act="cancel">Cancel</button><button class="btn red" data-act="doReset">Reset case</button></div><div class="row" style="margin-top:6px"><button class="btn red" data-act="doResetAll">Reset everything</button></div>`;
@@ -1918,10 +2013,10 @@ let OUT = {
   falsealarm:{g:false, h:'False alarm: markets and allies rattled', sup:1, b:12}, clear:{g:true, h:'Routine traffic went on its way', sup:0, b:45}
 };
 const supTxt = w => TX.sup(w);
-function judgement(G, d){ const p = probs(G); return HK.reduce((a,T) => a + p[T]*PAY[d][T], 0); }
+function judgement(G, d){ const p = probs(G); return HK.reduce((a,T) => a + p[T]*payOf(G, d, T), 0); }
 function missedClue(G){
   const ti = HK.indexOf(G.truth), have = new Set(G.findings.map(f => f.key)), cand = [], E = envOf(G);
-  for (const k of Object.keys(TASKS).concat(['close'])){ if (have.has(k) || (k === 'p8' && E.storm)) continue; const c = clueFor(G, k); if (!c) continue;
+  for (const k of Object.keys(TASKS).concat(['close'])){ if (have.has(k) || (k === 'p8' && E.storm) || (G.sc.plant && G.sc.plant[k])) continue; const c = clueFor(G, k); if (!c) continue;
     cand.push({tool: k === 'close' ? TX.closeTool : TASKNAME[k], title:c[0], r: c[2][ti] / Math.max(...c[2].filter((_,i) => i !== ti))}); }
   return cand.filter(c => c.r > 1.5).sort((a,b) => b.r - a.r)[0] || null;
 }
@@ -1937,9 +2032,11 @@ function score(G){
     L.push([TX.mayScore[G.may === 'sent' ? (M.real ? 0 : 1) : (M.real ? 2 : 3)], v]); }
   if (G.alerted && G.truth !== 'L'){ s -= 5; L.push([G.alerted.charAt(0).toUpperCase() + G.alerted.slice(1)+' pushed escalation to '+G.esc+' and tipped them off', -5]); }
   if (G.truth === 'L' && G.esc >= 40){ s -= 4; L.push([TX.protest, -4]); }
-  const needle = !!G.decision && againstOdds(priorOf(G), G.truth, PAY[G.decision][G.truth]);
+  const needle = !!G.decision && againstOdds(priorOf(G), G.truth, payOf(G, G.decision, G.truth));
   if (needle){ s += 8; L.push(['Against the odds: the less likely answer, called right', 8]); }
+  const tg = tagScore(G); if (tg.n){ s += tg.pts; L.push(['Read the evidence: ' + tg.ok + ' of ' + tg.n + ' tags right', tg.pts]); }
   s = clamp(s, 0, 100);
+  if (G.findings.filter(f => domOf(f.key) !== 'R').length < 3 && s > 69){ L.push(['Fewer than 3 clues: capped at C', 69 - s]); s = 69; }
   return {s, L, needle, grade: letter(s)};
 }
 function debriefExtra(G, sc, p, lb){
@@ -1951,18 +2048,19 @@ function debriefExtra(G, sc, p, lb){
   return `<div class="card"><div class="lbl"><span>Your read of the evidence</span><span>${n} clues</span></div>
     <p>${n ? `Your evidence pointed to <b style="color:${HC[lb]}">${HN[lb]} at ${Math.round(p[lb]*100)}%</b>.` : `You decided with no evidence, on the climate alone.`} The truth was <b style="color:${HC[G.truth]}">${HN[G.truth]}</b>.</p>${luck}
     ${gap ? `<p class="mute sm" style="margin-top:6px">${gap} point${gap>1?'s':''} short of ${nextG}.</p>` : ''}
+    ${G.findings.some(f => f.pl) ? `<p class="sm" style="margin-top:8px"><b>Planted:</b> ${G.findings.filter(f => f.pl).map(f => `${esc(f.title)} <span class="mute">(source ${f.rel})</span>`).join(' · ')}</p>` : G.sc.plant && Object.keys(G.sc.plant).length ? `<p class="mute sm" style="margin-top:8px">${Object.keys(G.sc.plant).length} planted clue${Object.keys(G.sc.plant).length > 1 ? 's were' : ' was'} waiting in checks you didn’t run.</p>` : ''}
     ${miss ? `<div class="ev" style="margin-top:10px;border-color:var(--amber)"><b>Missed: ${esc(miss.tool)}</b><span>${esc(miss.title)}</span></div>` : '<p class="mute sm" style="margin-top:6px">You found every telling clue.</p>'}</div>`;
 }
 function callsCard(G){
-  const cf = Object.keys(DEC).map(k => `<div class="${G.decision===k?'you':''} ${PAY[k][G.truth]===100?'best':''}"><b>${letter(PAY[k][G.truth])}</b>${DEC[k].name}${G.decision===k?' · you':''}</div>`).join('');
+  const cf = Object.keys(DEC).map(k => `<div class="${G.decision===k?'you':''} ${payOf(G, k, G.truth)===100?'best':''}"><b>${letter(payOf(G, k, G.truth))}</b>${DEC[k].name}${G.decision===k?' · you':''}</div>`).join('');
   return `<div class="card"><div class="lbl"><span>How each order would have ended</span></div><div class="cf">${cf}</div></div>`;
 }
-function realCard(G){ const Hh = HIST[G.hist]; if (!Hh) return ''; const R = Hh.real;
-  return `<div class="card real"><div class="lbl"><span>${I('folder',14)} What really happened</span><span>${esc(Hh.date)}</span></div>
+function realCard(G){ const Hh = HIST[G.hist]; if (!Hh) return ''; const R = Hh.real, lv = !!Hh.live;
+  return `<div class="card real"><div class="lbl"><span>${I(lv ? 'radar' : 'folder',14)} ${lv ? 'What is happening now' : 'What really happened'}</span><span>${esc(Hh.date)}</span></div>
     <h3>${esc(Hh.title)}</h3><p class="mute sm" style="margin:0 0 8px">${esc(Hh.place)}</p>
-    <dl class="rl"><dt>What they knew</dt><dd>${esc(R.known)}</dd><dt>What they did</dt><dd>${esc(R.did)}</dd><dt>What happened</dt><dd>${esc(R.result)}</dd></dl>
-    <p class="sm" style="margin:8px 0 0"><b>Your call vs theirs:</b> ${esc(R.compare(G.decision))}</p>
-    <p class="xs mute" style="margin:8px 0 0">In the game, ship names and some details were changed. Sources: ${R.sources.map(x => `<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p></div>`; }
+    <dl class="rl"><dt>${lv ? 'What the news says' : 'What they knew'}</dt><dd>${esc(R.known)}</dd><dt>${lv ? 'How it is being handled' : 'What they did'}</dt><dd>${esc(R.did)}</dd><dt>${lv ? 'Still open' : 'What happened'}</dt><dd>${esc(R.result)}</dd></dl>
+    <p class="sm" style="margin:8px 0 0"><b>${lv ? 'Your call vs the real response so far' : 'Your call vs theirs'}:</b> ${esc(R.compare(G.decision))}</p>
+    <p class="xs mute" style="margin:8px 0 0">${lv ? 'Built from news reports; how this ends is not known yet. Ship names and some details are invented.' : 'In the game, ship names and some details were changed.'} Sources: ${R.sources.map(x => `<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p></div>`; }
 function rewardCard(G){
   const M = G.meta; if (!M) return '';
   const L = M.after, lo = xpFor(L), hi = xpFor(L+1), pc = Math.round((M.xpAfter - lo) / (hi - lo) * 100);
@@ -2017,7 +2115,7 @@ function endHTML(){
 function intelHTML(G){
   const dc = domCount(G), e = G.esc || 0;
   return `<div class="intel">${Object.keys(DOMS).map(k => `<span class="${dc[k]?'on':''}"><b>${DOMS[k]}</b>${[0,1,2].map(i => `<i class="${dc[k]>i?'f':''}"></i>`).join('')}</span>`).join('')}</div>
-   <div class="escm ${e>=40?'hot':''}"><span>Escalation <b>${e}</b>/100</span><span class="bar"><i style="width:${e}%"></i><em style="left:40%"></em><em style="left:70%"></em></span><small>${(G.escLog||[]).length ? G.escLog.map(x => esc(x[0])+' +'+x[1]).join(' · ') : 'Quiet so far. At 40 a hostile ship may notice you.'}</small></div>
+   <div class="escm ${e>=40?'hot':''}"><span>Escalation <b>${e}</b>/100</span><span class="bar"><i style="width:${e}%"></i><em style="left:40%"></em><em style="left:70%"></em></span><small>${(G.escLog||[]).length ? G.escLog.map(x => esc(x[0])+' +'+x[1]).join(' · ') : 'Quiet so far. At 40 ' + (TX.land ? 'the convoy' : 'a hostile ship') + ' may notice you.'}</small></div>
    <p class="mute xs">Domains: a 2nd source in the same domain counts 60%, a 3rd 35%. Spread your checks.</p>`;
 }
 function assessCard(G, p, n, keys, names, cols, base){
@@ -2110,7 +2208,8 @@ const canPlay = id => !!PACKS[id] && (PACKS[id].status === 'live' || (PACKS[id].
 const packsFor = () => Object.values(PACKS).filter(p => canPlay(p.id));
 // approvals live in Firestore (config/scenarios); the code only gives each pack its starting status
 const PSTAT = ['draft', 'admin', 'live'];
-function applyApprovals(m){ for (const id in PACKS){ const p = PACKS[id], a = m && m[id];
+let LAST_APPR = null;
+function applyApprovals(m){ LAST_APPR = m; for (const id in PACKS){ const p = PACKS[id], a = m && m[id];
   p.base = p.base || p.status; p.status = id === 'strait' ? 'live' : a && PSTAT.includes(a.status) ? a.status : p.base; p.review = a || null; }
   if (typeof HIST !== 'undefined') for (const id in HIST){ const h = HIST[id], a = m && m['hist:' + id]; h.base = h.base || h.status; h.status = a && PSTAT.includes(a.status) ? a.status : h.base; h.review = a || null; } }
 window.applyApprovals = applyApprovals;
@@ -2472,7 +2571,8 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
       {n:'RIO MIRA', k:'river', pts:[[-78.0,0.9],[-78.3,1.2],[-78.62,1.45],[-78.92,1.58]], lp:[-78.2,1.05]},
       {n:'RIO PATIA', k:'river', pts:[[-77.5,2.35],[-77.85,2.1],[-78.3,2.18],[-78.5,2.1]], lp:[-77.85,2.17]}],
     junction:[-78.25,1.55],
-    mapLabel:'Map of Nariño, Colombia, near the Ecuador border', lineLbl:'ECUADOR BORDER', side:['Colombian side', 'Ecuador side'], near:'Border',
+    mapLabel:'Map of Nariño, Colombia, near the Ecuador border', lineLbl:'ECUADOR BORDER', side:['Colombian side', 'Ecuador side'], near:'Border', partnerSide:-1, partner:'Ecuador',
+    crossTick:'{v} crossed into Ecuador. Your teams cannot follow.', handTick:'Ecuador’s police stopped {v} across the border.',
     homes:[], air:[P(-78.74,1.81)[0], P(-78.74,1.81)[1]], dwp:null, flash:'NARINO WATCH', wait:'A load on the move will not wait for you.',
     frigShort:'recon team', closeEsc:'the recon team nearby', closePre:'Recon team: ', closeTool:'Recon team close look',
     inspTick:'Recon team flying out for a close look.', inspAudit:'ORDER: recon team to close on the contact', inspBtn:'Send the recon team to look',
@@ -2631,6 +2731,10 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
   }});
 }));
 
+// every pack knows the two border outcomes (only packs with a partner side ever reach them)
+for (const id in PACKS){ const O = PACKS[id].data.OUT;
+  O.crossed = O.crossed || {g:false, h:'It crossed the border before your teams reached it', sup:3, b:5};
+  O.handed = O.handed || {g:true, h:'Partners seized it across the border', sup:0, b:42}; }
 // ---------- real operations: fixed cases built on what really happened ----------
 // Each one deals a fixed situation in a pack, with the real conditions. Ship and people names are changed in play;
 // the debrief tells the real story with sources. Status works like packs: admin test first, then live.
@@ -2697,6 +2801,45 @@ addHist({id:'munro19', pack:'narco', story:'H2', E:'clear', clim:1, date:'18 Jun
       lesson:'Patrol aircraft find the low boats. Cutters and boarding teams finish the job, fast, before the crew can sink the evidence.' }; }});
 // a pack's live STORY_KEYS must not include the history situations just added
 setPackData(PACKS[PACK].data);
+
+// ---------- real-time scenario: one case a day built from the last 24 h of news (live/latest.json) ----------
+// The file is plain data (no code). It is checked against the pack before it can be played, and it is admin-only
+// until the "hist:live" type is approved in the admin Review tab.
+var LIVE = {loaded:false, err:null}, LIVE_MAX_H = 36;
+function liveCheck(j){
+  const p = PACKS[j && j.pack]; if (!p || p.theater !== 'sea') return 'pack must be a sea operation';
+  const st = j.story || {}, D = p.data, ref = Object.values(D.STORIES).find(x => !x.hist && x.cat === st.cat); if (!ref) return 'story.cat must be D, S or L';
+  const R = ref.build(() => 0.5, q => '0'.repeat(q));
+  for (const k of Object.keys(R.clues)){ const c = st.clues && st.clues[k];
+    if (!Array.isArray(c) || c.length !== 3 || typeof c[0] !== 'string' || typeof c[1] !== 'string' || !Array.isArray(c[2]) || c[2].length !== 3 || !c[2].every(v => typeof v === 'number' && v > 0 && v < 10)) return 'clue ' + k; }
+  if (Object.keys(R.outH).some(k => typeof (st.outH || {})[k] !== 'string')) return 'outH needs ' + Object.keys(R.outH).join(', ');
+  if (!D.ENVS[j.E]) return 'E must be one of ' + Object.keys(D.ENVS).join(', ');
+  const ll = a => Array.isArray(a) && a.length === 2 && a.every(v => typeof v === 'number' && isFinite(v));
+  if (!ll(st.start) || !Array.isArray(st.path) || !st.path.length || !st.path.every(ll)) return 'start/path must be [lon, lat]';
+  if (!['go', 'loop', 'mill', 'zig', 'drag', 'drift'].includes(st.end)) return 'end';
+  for (const k of ['name', 'spr', 'alert', 'truth', 'lesson']) if (typeof st[k] !== 'string' || !st[k]) return 'story.' + k;
+  for (const k of ['name', 'type', 'flag', 'owner', 'port']) if (typeof (st.vessel || {})[k] !== 'string') return 'vessel.' + k;
+  for (const k of ['title', 'date', 'place', 'teaser', 'at']) if (typeof j[k] !== 'string' || !j[k]) return k;
+  const N = j.news || {}; for (const k of ['summary', 'response', 'open']) if (typeof N[k] !== 'string') return 'news.' + k;
+  if (!Array.isArray(N.sources) || !N.sources.length || !N.sources.every(x => Array.isArray(x) && /^https:\/\//.test(x[1] || ''))) return 'news.sources';
+  if (typeof (j.calls || {}).none !== 'string' || Object.keys(D.DEC).some(k => typeof j.calls[k] !== 'string')) return 'calls needs none, ' + Object.keys(D.DEC).join(', ');
+  if (!(Date.parse(j.at) > 0)) return 'at must be an ISO time';
+  return ''; }
+const plain = s => String(s).replace(/<[^>]*>/g, '');
+function addLive(j){ const st = JSON.parse(JSON.stringify(j.story)), pt = a => P(a[0], a[1]);
+  st.truth = esc(plain(st.truth)).replace(/\{v\}/g, '<b>' + esc(st.vessel.name) + '</b>');
+  addHist({id:'live', live:true, pack:j.pack, story:'LV', E:j.E, clim:[0, 1, 2].includes(j.clim) ? j.clim : 1, date:j.date, title:j.title, place:j.place, teaser:j.teaser, at:Date.parse(j.at),
+    real:{known:j.news.summary, did:j.news.response, result:j.news.open, compare:d => j.calls[d] || j.calls.none, sources:j.news.sources.slice(0, 4)}},
+    {cat:st.cat, name:st.name, spr:st.spr, build(){ return {vessel:Object.assign({mmsi:'—'}, st.vessel), start:pt(st.start), path:st.path.map(pt), end:st.end, drag:st.drag,
+      alert:st.alert, clues:JSON.parse(JSON.stringify(st.clues)), truth:st.truth, outH:st.outH, lesson:st.lesson}; }});
+  setPackData(PACKS[PACK].data); if (LAST_APPR) applyApprovals(LAST_APPR); }
+function loadLive(){
+  if (typeof fetch !== 'function' || location.protocol === 'file:'){ LIVE.loaded = true; return; }
+  fetch('live/latest.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
+    if (j){ const e = liveCheck(j); if (e){ LIVE.err = e; console.warn('live scenario rejected:', e); }
+      else if ((Date.now() - Date.parse(j.at)) / 3600e3 <= LIVE_MAX_H) addLive(j); }
+  }).catch(e => { LIVE.err = String(e); }).finally(() => { LIVE.loaded = true; try { if (GS && GS.phase === 'title') render(); } catch(e){} }); }
+loadLive();
 
 // ---------- test hooks ----------
 window.Lattice = {
@@ -2901,6 +3044,14 @@ document.addEventListener('click', e => {
 // ---------- player activity (written by every signed-in player, readable only by admins) ----------
 const DEVICE = () => { try { return matchMedia('(pointer:coarse)').matches ? 'phone' : 'desktop'; } catch(e){ return 'desktop'; } };
 A.logStart = () => { if (!A.user || !db || noTrack()) return; F.updateDoc(F.doc(db, 'users', A.user.uid), {starts:F.increment(1), device:DEVICE(), lastSeen:F.serverTimestamp()}).catch(e => console.warn('log start', e)); };
+A.board = {}; const BDT = {};
+A.postDaily = r => { if (!A.user || !db) return; const uid = A.user.uid;
+  F.setDoc(F.doc(db, 'daily', r.day + '_' + uid), {uid, name:A.user.name, day:r.day, s:r.s, g:r.g, left:r.left, at:F.serverTimestamp()})
+    .then(() => { BDT[r.day] = 0; A.loadDaily(r.day); }, e => console.warn('daily board', e)); };
+A.loadDaily = day => { if (!A.user || !db || Date.now() - (BDT[day] || 0) < 60000) return; BDT[day] = Date.now();
+  F.getDocs(F.query(F.collection(db, 'daily'), F.where('day', '==', day), F.limit(500))).then(q => {
+    A.board[day] = q.docs.map(d => d.data()).sort((a, b) => b.s - a.s || b.left - a.left || ((a.at && a.at.ms) || 0) - ((b.at && b.at.ms) || 0));
+    try { if (GS && (GS.phase === 'title' || GS.phase === 'end')) render(); } catch(e){} }, e => { console.warn('daily board', e); A.board[day] = A.board[day] || []; }); };
 A.logGame = g => { if (!A.user || !db || noTrack()) return; const uid = A.user.uid, dev = DEVICE();
   F.addDoc(F.collection(db, 'games'), {...g, uid, name:A.user.name, device:dev, at:F.serverTimestamp()}).catch(e => console.warn('log game', e));
   F.updateDoc(F.doc(db, 'users', uid), {cases:F.increment(1), lastCase:F.serverTimestamp(), device:dev}).catch(() => {}); };
@@ -2979,7 +3130,7 @@ function bars(series, opt){
 function hlist(title, items, total, opt = {}){
   const max = Math.max(1, ...items.map(i => i.n));
   return `<section class="adm-card"><h3>${h(title)}</h3>${items.length ? `<ul class="hl">${items.map(i => `<li><div class="hl-t"><span>${h(i.label)}</span><b>${i.n}${total ? ` <small>${pct(i.n, total)}</small>` : ''}</b></div>
-    <div class="hl-b"><i style="width:${(i.n/max*100).toFixed(1)}%;background:${i.color || 'var(--acc)'}"></i></div>${i.note ? `<small class="hl-n">${h(i.note)}</small>` : ''}</li>`).join('')}</ul>` : '<p class="mute">No cases yet.</p>'}${opt.foot ? `<p class="mute xs">${opt.foot}</p>` : ''}</section>`;
+    <div class="hl-b"><i style="width:${(i.n/max*100).toFixed(1)}%;background:${i.color || 'var(--acc)'}"></i></div>${i.note ? `<small class="hl-n">${h(i.note)}</small>` : ''}</li>`).join('')}</ul>` : `<p class="mute">${opt.empty || 'No cases yet.'}</p>`}${opt.foot ? `<p class="mute xs">${opt.foot}</p>` : ''}</section>`;
 }
 const countBy = (arr, f) => { const m = {}; for (const x of arr){ const k = f(x); if (k == null) continue; m[k] = (m[k] || 0) + 1; } return m; };
 const sortE = m => Object.entries(m).sort((a, b) => b[1] - a[1]);
@@ -3184,15 +3335,81 @@ function review(V){
       <input id="note-hist:${h(x.id)}" placeholder="Note (optional)" maxlength="200" aria-label="Note for ${h(x.title)}">
       <div class="seg" role="group" aria-label="Status">${PSTAT.map(s2 => `<button class="btn${st === s2 ? ' on' : ''}" data-adm="pstat" data-p="hist:${h(x.id)}" data-s="${s2}">${{draft:'Draft', admin:'Admin test', live:'Approve: live'}[s2]}</button>`).join('')}</div></section>`; }).join('')}</div>`;
 }
+// ---- Traffic tab: GoatCounter stats. Needs a read-only GoatCounter API key, saved once by an admin in Firestore (admins only can read it) ----
+const GCB = 'https://zord3x.goatcounter.com';
+const GT = {range:7, key:null, keyLoaded:false, data:null, err:null, loading:false, at:0};
+async function gcKey(){ if (GT.keyLoaded) return GT.key;
+  try { const d = await F.getDoc(F.doc(db, 'secrets', 'goatcounter')); GT.key = d.exists() ? (d.data().key || null) : null; } catch(e){ console.warn('gc key', e); GT.key = null; GT.err = 'could not read the saved key (' + (e.code || 'error') + '). Are the new Firestore rules published?'; }
+  GT.keyLoaded = true; return GT.key; }
+const gcGet = (path, q) => fetch(GCB + '/api/v0/' + path + '?' + new URLSearchParams(q), {headers:{Authorization:'Bearer ' + GT.key, 'Content-Type':'application/json'}})
+  .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(r.status === 401 ? 'GoatCounter rejected the key' : r.status === 403 ? 'the key is missing the “Read statistics” permission' : (j.error || 'HTTP ' + r.status)); return j; });
+const gcWait = ms => new Promise(r => setTimeout(r, ms));
+async function loadTraffic(){
+  if (GT.loading) return; GT.loading = true; GT.err = null; drawAdmin();
+  try {
+    if (await gcKey()){
+      const end = new Date(); end.setMinutes(0, 0, 0); end.setHours(end.getHours() + 1); const start = new Date(end.getTime() - GT.range * DAY);
+      const q = {start:start.toISOString(), end:end.toISOString()};
+      const [total, hits] = await Promise.all([gcGet('stats/total', q), gcGet('stats/hits', {...q, limit:50})]);
+      const out = {total, hits, start:start.getTime(), end:end.getTime(), range:GT.range};
+      for (const grp of [['toprefs', 'campaigns', 'browsers'], ['systems', 'sizes', 'locations']]){   // GoatCounter allows 4 requests a second
+        await gcWait(1100); const r = await Promise.all(grp.map(p => gcGet('stats/' + p, {...q, limit:10}).catch(e => ({err:e.message})))); grp.forEach((p, i) => out[p] = r[i]); }
+      GT.data = out; GT.at = Date.now();
+    }
+  } catch(e){ GT.err = e.message || 'error'; console.warn('goatcounter', e); }
+  GT.loading = false; drawAdmin();
+}
+function gcSeries(D){
+  const pts = []; for (const st of (D.total.stats || [])){ const d0 = new Date(st.day + 'T00:00:00').getTime();
+    if (D.range <= 1) (st.hourly || []).forEach((v, hr) => pts.push({t:d0 + hr*3600e3, v})); else pts.push({t:d0, v:st.daily || 0}); }
+  let P = D.range <= 1 ? pts.filter(p => p.t >= D.start && p.t < D.end) : pts;
+  if (D.range > 45){ const wk = []; for (let i = 0; i < P.length; i += 7){ const c = P.slice(i, i + 7); wk.push({t:c[0].t, v:c.reduce((a, b) => a + b.v, 0)}); } P = wk; }
+  const every = Math.ceil(P.length / 8);
+  return P.map((p, i) => { const d = new Date(p.t);
+    return {v:p.v, x:i % every ? '' : D.range <= 1 ? String(d.getHours()).padStart(2, '0') : (d.getMonth()+1) + '/' + d.getDate(),
+      label:D.range <= 1 ? d.toLocaleString([], {weekday:'short', hour:'2-digit', minute:'2-digit'}) : (D.range > 45 ? 'Week of ' : '') + d.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'})}; });
+}
+function traffic(){
+  if (!GT.keyLoaded){ if (!GT.loading) setTimeout(loadTraffic); return '<p class="mute">Loading…</p>'; }
+  const keyForm = `<section class="adm-card"><h3>Connect GoatCounter</h3>
+    <p class="mute xs">In GoatCounter click your name (top right) → API → New API key. Tick only <b>Read statistics</b>, save, and paste the key here. It is stored in Firestore where only admins can read it.</p>
+    <div class="seg"><input id="gc-key" type="password" autocomplete="off" spellcheck="false" placeholder="GoatCounter API key" aria-label="GoatCounter API key" maxlength="200"><button class="btn pri" data-adm="gckey">Save key</button></div></section>`;
+  const err = GT.err ? `<p class="no">Traffic: ${h(GT.err)}</p>` : '';
+  if (!GT.key) return err + keyForm;
+  if (!GT.data && !GT.loading && !GT.err) setTimeout(loadTraffic);
+  const rng = [[1, 'Last day'], [7, 'Week'], [30, 'Month'], [91, 'Quarter'], [182, 'Half year'], [365, 'Year']];
+  const head = `<div class="seg" role="group" aria-label="Period">${rng.map(([r, l]) => `<button class="btn${GT.range === r ? ' on' : ''}" data-adm="gcr" data-r="${r}"${GT.range === r ? ' aria-pressed="true"' : ''}>${l}</button>`).join('')}
+    <a class="btn" href="${GCB}" target="_blank" rel="noopener" style="color:var(--acc);text-decoration:none;display:inline-flex;align-items:center">Open GoatCounter ↗</a></div>`;
+  const D = GT.data; if (!D) return head + err + (GT.err && !GT.loading ? keyForm.replace('Connect GoatCounter', 'Replace the GoatCounter key') : '') + `<p class="mute">${GT.loading ? 'Loading GoatCounter…' : ''}</p>`;
+  const T = D.total || {}, hits = (D.hits && D.hits.hits) || [], pages = hits.filter(x => !x.event), evs = hits.filter(x => x.event);
+  const st = (k, empty) => { const r = D[k] || {}; if (r.err) return {err:r.err}; return {items:(r.stats || []).map(x => ({label:x.name || empty || '(unknown)', n:x.count || 0}))}; };
+  const card = (title, k, empty, foot) => { const r = st(k, empty); return r.err ? `<section class="adm-card"><h3>${h(title)}</h3><p class="no">${h(r.err)}</p></section>`
+    : hlist(title, r.items, r.items.reduce((a, b) => a + b.n, 0), {empty:'Nothing in this period.', foot}); };
+  const view = (T.total || 0) - (T.total_events || 0);
+  const K = [['Visitors', T.total || 0, 'pages and events'], ['Page visitors', view, pages.length + ' page' + (pages.length === 1 ? '' : 's')], ['Game events', T.total_events || 0, evs.length + ' kinds']];
+  const ttl = D.range <= 1 ? 'Visitors per hour' : D.range > 45 ? 'Visitors per week' : 'Visitors per day';
+  return head + err + `<div class="adm-kpis">${K.map(k => `<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b><span>${k[2]}</span></div>`).join('')}</div>
+    <div class="adm-grid">
+      <section class="adm-card"><h3>${ttl}</h3>${bars(gcSeries(D), {title:ttl, color:'var(--acc)'})}<p class="mute xs">${new Date(D.start).toLocaleDateString()} – ${new Date(D.end - 1).toLocaleDateString()}</p></section>
+      ${hlist('Pages', pages.map(x => ({label:x.path, n:x.count || 0, note:x.title && x.title !== x.path ? x.title : ''})), 0, {empty:'Nothing in this period.'})}
+      ${hlist('Game events', evs.map(x => ({label:x.path, n:x.count || 0, color:'var(--violet)'})), 0, {empty:'Nothing in this period.', foot:'Sent by the game: case starts, decisions and so on.'})}
+      ${card('Top referrers', 'toprefs', '(direct or unknown)')}
+      ${card('Campaigns', 'campaigns')}
+      ${card('Browsers', 'browsers')}
+      ${card('Systems', 'systems')}
+      ${card('Screen sizes', 'sizes')}
+      ${card('Locations', 'locations')}
+    </div><p class="mute xs">From GoatCounter${GT.at ? ', fetched ' + new Date(GT.at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : ''}. It counts every visit, including signed-out visitors and your own. <button class="alink2" data-adm="gcdel">Remove saved key</button></p>`;
+}
 function drawAdmin(){
   if (mode !== 'admin') return;
-  const T = [['overview','Overview'],['activity','Activity'],['players','Players'],['cases','Cases'],['logins','Logins'],['review','Review']];
+  const T = [['overview','Overview'],['activity','Activity'],['traffic','Traffic'],['players','Players'],['cases','Cases'],['logins','Logins'],['review','Review']];
   const ae = document.activeElement, keep = ae && ae.id === 'adm-q' ? ae.selectionStart : null;
   const old = box.querySelector('.adm-b'), top = old ? old.scrollTop : 0;
   const V = view();
   const body = AD.err ? `<p class="no">Couldn’t load the dashboard (${h(AD.err)}).</p>` : !V ? '<p class="mute">Loading…</p>'
     : AD.tab === 'players' ? players(V) : AD.tab === 'cases' ? cases(V) : AD.tab === 'logins' ? loginsTab(V) : AD.tab === 'activity' ? activity(V) : overview(V);
-  const bodyR = AD.tab === 'review' ? review(V) : body;
+  const bodyR = AD.tab === 'review' ? review(V) : AD.tab === 'traffic' ? traffic() : body;
   box.innerHTML = `<div class="adm"><header class="adm-h"><div class="adm-t">${LOGO_HTML()}<span>LATTICE</span><em>Admin</em></div>
       <span class="adm-u">${AD.loading ? 'Updating…' : AD.at ? 'Updated ' + new Date(AD.at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : ''}</span>
       <button class="btn" data-adm="refresh"${AD.loading ? ' disabled' : ''}>Refresh</button><button class="btn pri" data-auth="close">Back to game</button></header>
@@ -3221,7 +3438,13 @@ box.addEventListener('click', e => {
   if (k === 'tab'){ AD.tab = el.dataset.t; AD.sel = null; drawAdmin(); toTop(); }
   else if (k === 'sel'){ AD.tab = 'players'; AD.sel = el.dataset.uid; drawAdmin(); toTop(); }
   else if (k === 'back'){ AD.sel = null; drawAdmin(); toTop(); }
-  else if (k === 'refresh'){ loadApprovals(); loadAdmin(); }
+  else if (k === 'refresh'){ loadApprovals(); loadAdmin(); if (AD.tab === 'traffic' && GT.key){ GT.data = null; loadTraffic(); } }
+  else if (k === 'gcr'){ GT.range = +el.dataset.r; GT.data = null; GT.err = null; loadTraffic(); }
+  else if (k === 'gckey'){ const v = ((document.getElementById('gc-key') || {}).value || '').trim(); if (!v) return;
+    F.setDoc(F.doc(db, 'secrets', 'goatcounter'), {key:v, by:(A.user && A.user.name) || '', at:F.serverTimestamp()})
+      .then(() => { GT.key = v; GT.keyLoaded = true; GT.data = null; GT.err = null; loadTraffic(); }, e => { GT.err = 'could not save the key (' + (e.code || 'error') + '). Are the new Firestore rules published?'; drawAdmin(); }); }
+  else if (k === 'gcdel'){ if (!confirm('Remove the saved GoatCounter key? The Traffic tab will ask for a new one.')) return;
+    F.deleteDoc(F.doc(db, 'secrets', 'goatcounter')).then(() => { GT.key = null; GT.data = null; drawAdmin(); }, e => { GT.err = 'could not remove the key (' + (e.code || 'error') + ')'; drawAdmin(); }); }
   else if (k === 'ptest'){ hide(); act('start', {pack: el.dataset.p, new: 1}); }
   else if (k === 'htest'){ hide(); act('hist', {id: el.dataset.h}); }
   else if (k === 'pstat'){ const id = el.dataset.p, st = el.dataset.s, n = document.getElementById('note-' + id);
