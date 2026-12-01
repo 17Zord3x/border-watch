@@ -163,6 +163,10 @@ svg.graph text{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;pointer-ev
 .hero::after{content:"";display:block;clear:both}.hero h1{margin:6px 0!important}
 .dbx{margin-top:4px!important;padding:4px 12px 8px!important;border:1px solid var(--line2);border-radius:6px;background:rgba(255,255,255,.02)}
 .dbx .morein{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.grade.rk{float:none!important;display:block;margin:0 0 10px!important;text-align:center;font-size:30px!important;letter-spacing:4px;padding:8px 10px 6px!important}
+.grade.rk small{display:block;font-size:15px;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.stars{color:var(--amber);letter-spacing:2px;white-space:nowrap}
+.cf{min-width:0}.cf div{min-width:0;overflow:hidden}.cf div b.stars{font:400 clamp(9px,2.6vw,15px)/1.4 system-ui,sans-serif!important;letter-spacing:0;color:var(--amber)!important;text-shadow:none}.cf div.best b.stars{color:#72CA9B!important}
 .grade{font:700 40px var(--mono);float:right;margin-left:10px;line-height:1;padding:6px 10px;border-radius:3px;background:var(--panel2)}
 .sc div{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-top:1px solid var(--line2)}
 .sc div b{font-family:var(--mono)}
@@ -900,6 +904,12 @@ const LEVELS = [null,
 let PAY = { blockade:{D:100,S:30,L:10}, shadow:{D:55,S:100,L:70}, warn:{D:45,S:50,L:30}, break:{D:0,S:35,L:100} };
 const letter = s => s >= 85 ? 'A' : s >= 70 ? 'B' : s >= 50 ? 'C' : s >= 30 ? 'D' : 'F';
 const GRADE_MIN = {A:85, B:70, C:50, D:30};
+// case rating shown to players: 1-5 stars with a military intelligence rank (the letter is only kept internally)
+const STARN = {A:5, B:4, C:3, D:2, F:1}, RANKN = {A:'General', B:'Major', C:'Lieutenant', D:'Sergeant', F:'Private'};
+const stars = g => '★'.repeat(STARN[g] || 0) + '☆'.repeat(5 - (STARN[g] || 0));
+const rankTxt = g => STARN[g] ? stars(g) + ' ' + RANKN[g] : '—';
+const rankHTML = g => STARN[g] ? `<span class="stars" aria-label="${STARN[g]} of 5 stars">${stars(g)}</span> ${RANKN[g]}` : '—';
+window.rankTxt = rankTxt;
 // the best order depends on the situation: a load that crosses into a partner's territory before you can reach it is the partners' to stop
 function payOf(G, d, T){ if (T === 'D' && G.sc && G.sc.xb) return {blockade:45, shadow:40, warn:100, break:0}[d]; return PAY[d][T]; }
 const XPG = {A:100, B:60, C:35, D:15, F:5};
@@ -913,13 +923,13 @@ const ACH = {
   stopped:['Line held', 'Stop a hostile operation with a blockade.'],
   documented:['Camera, not cannon', 'Expose a pressure probe by shadowing it.'],
   light:  ['Just a ship', 'Break contact with a routine ship.'],
-  calm:   ['Cool head', 'Get an A with escalation under 20.'],
+  calm:   ['Cool head', 'Reach General (5 stars) with escalation under 20.'],
   daily:  ['Daily watch', 'Finish a daily brief.'],
   lvl5:   ['Clearance 5', 'Unlock the top clearance.'],
   outs:   ['Case archive', 'See all 12 possible outcomes.'],
   weather:['All conditions', 'Finish a case in all six conditions.'],
   files:  ['Full case file', 'See all nine situations.'],
-  needle: ['Needle in a haystack', 'Call the unlikely answer right and get an A.'],
+  needle: ['Needle in a haystack', 'Call the unlikely answer right and reach General (5 stars).'],
   streak3:['Three in a row', 'Finish daily briefs three days running.'],
   combo5: ['On fire', 'Win five cases in a row (B or better).']
 };
@@ -1040,23 +1050,18 @@ function boardHTML(day, top){ const A = window.BWAuth; if (!A) return '';
   if (!B.length) return '<p class="mute xs lbd">Nobody has finished today’s brief yet. Be first.</p>';
   const me = B.findIndex(r => r.uid === A.user.uid), rows = B.slice(0, top).map((r, i) => [i, r]);
   if (me >= top) rows.push([me, B[me]]);
-  return `<div class="lbd"><div class="lbh"><span>Today’s leaderboard</span><span>${B.length} player${B.length > 1 ? 's' : ''}</span></div>${rows.map(([i, r]) => `<div class="lbr${i === me ? ' me' : ''}"><b>${i + 1}</b><span>${esc(r.name || '?')}</span><em>${esc(r.g)} · ${r.s}</em></div>`).join('')}</div>`; }
+  return `<div class="lbd"><div class="lbh"><span>Today’s leaderboard</span><span>${B.length} player${B.length > 1 ? 's' : ''}</span></div>${rows.map(([i, r]) => `<div class="lbr${i === me ? ' me' : ''}"><b>${i + 1}</b><span>${esc(r.name || '?')}</span><em><span class="stars" title="${esc(RANKN[r.g] || '')}">${stars(r.g)}</span> · ${r.s}</em></div>`).join('')}</div>`; }
 function shareText(day){
   const r = CR.daily[day]; if (!r) return '';
-  if (r.s == null){ const D = {blockade:'🛡️', shadow:'👁️', warn:'📡', break:'✅'}[r.d] || '—'; return `Lattice Border Watch #${dailyNo(day)} · ${r.g}\n${r.used || '—'} → ${D}\nClearance ${r.lvl} · decided ${r.t}`; }
-  const km = altOf(r.s), top = MARKS.filter(m => km >= m[0]).pop(), n = streak();
-  return `LATTICE Strait Watch #${dailyNo(day)} · ${ENVS[r.e] ? ENVS[r.e].name : 'Border Watch'}\nGrade ${r.g} · ${r.tier}${n > 1 ? ' · 🔥' + n : ''}\n${r.pat || '·'} → ${r.res}\nUplink ${fmtKm(km)}${top ? ' · past ' + top[1] : ''}`;
+  if (r.s == null){ const D = {blockade:'🛡️', shadow:'👁️', warn:'📡', break:'✅'}[r.d] || '—'; return `Lattice Border Watch #${dailyNo(day)} · ${rankTxt(r.g)}\n${r.used || '—'} → ${D}\nClearance ${r.lvl} · decided ${r.t}`; }
+  const n = streak();
+  return `LATTICE Border Watch #${dailyNo(day)} · ${ENVS[r.e] ? ENVS[r.e].name : 'Border Watch'}\n${rankTxt(r.g)} · ${r.s}/100${n > 1 ? ' · 🔥' + n : ''}\n${r.pat || '·'} → ${r.res}`;
 }
-function uplinkCard(G, sc){
-  const km = altOf(sc.s), top = MARKS.filter(m => km >= m[0]).pop(), next = MARKS.find(m => km < m[0]);
-  const pos = k => k <= 1 ? 0 : Math.log(k) / Math.log(GEO) * 100, me = pos(km);
-  return `<div class="card upl"><div class="lbl"><span>Uplink</span><span class="tier">${tierOf(sc)}</span></div>
-   <div class="upw" aria-hidden="true"><div class="ume" style="--to:${me.toFixed(1)}%"><b>${fmtKm(km)}</b></div>
-    ${MARKS.map(m => `<div class="um ${km >= m[0] ? 'on' : ''}" style="bottom:${pos(m[0]).toFixed(1)}%;--d:${(0.3 + 1.6 * pos(m[0]) / Math.max(me, 1)).toFixed(2)}s"><span>${fmtKm(m[0])}</span><em>${m[2]}</em></div>`).join('')}</div>
-   <p class="sm">Your score lifts the uplink: <b>${fmtKm(km)}</b>. ${top ? 'Highest landmark passed: ' + top[1] + '.' : 'Still on the ground.'}</p>
-   ${next ? `<p class="mute sm">Next: ${next[1]} at ${fmtKm(next[0])}, ${scoreFor(next[0]) - sc.s} more point${scoreFor(next[0]) - sc.s === 1 ? '' : 's'}.</p>` : ''}
+function dailyCard(G, sc){
+  if (!G.daily && !sc.needle) return '';
+  return `<div class="card"><div class="lbl"><span>${G.daily ? 'Daily brief' : 'Against the odds'}</span>${G.daily ? `<span>${rankHTML(sc.grade)}</span>` : ''}</div>
    ${sc.needle ? '<p class="ok sm">Against the odds: the base rate pointed elsewhere, and you followed the evidence.</p>' : ''}
-   ${G.daily ? `<p class="sm" style="margin-top:6px">Daily streak: <b>${streak()} day${streak() === 1 ? '' : 's'}</b> · best ${CR.bestStreak || streak()} · next brief in <span class="cd">${untilTomorrow()}</span></p>${boardHTML(G.daily, 10)}` : ''}</div>`;
+   ${G.daily ? `<p class="sm">Daily streak: <b>${streak()} day${streak() === 1 ? '' : 's'}</b> · best ${CR.bestStreak || streak()} · next brief in <span class="cd">${untilTomorrow()}</span></p>${boardHTML(G.daily, 10)}` : ''}</div>`;
 }
 setInterval(() => document.querySelectorAll('.cd').forEach(e => e.textContent = untilTomorrow()), 1000);
 // sound: tiny WebAudio tones, created on the first tap (browsers block audio before that)
@@ -1697,10 +1702,10 @@ function render(){
 }
 const dkey = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function weekCal(){ const day = today(); return [...Array(7)].map((_,i) => { const d = new Date(); d.setDate(d.getDate()-6+i); const k = dkey(d), r = CR.daily[k], cls = r ? ('AB'.includes(r.g)?'g':r.g==='F'?'b':'') : '';
-  return k === day ? `<i class="${cls} now" title="Today">${r ? r.g : '·'}</i>` : `<button class="${cls}" data-act="daily" data-day="${k}" aria-label="Replay brief #${dailyNo(k)} (${dailyEnv(k)}) as practice">${r ? r.g : '·'}</button>`; }).join(''); }
+  return k === day ? `<i class="${cls} now" title="Today${r ? ': ' + RANKN[r.g] : ''}">${r ? STARN[r.g] + '★' : '·'}</i>` : `<button class="${cls}" data-act="daily" data-day="${k}" aria-label="Replay brief #${dailyNo(k)} (${dailyEnv(k)}) as practice">${r ? STARN[r.g] + '★' : '·'}</button>`; }).join(''); }
 function dailyHTML(){
   const day = today(), dr = CR.daily[day];
-  return `<div class="daily">${I('clock',18)}<div class="dt"><b>Daily brief #${dailyNo(day)} · ${dailyEnv(day)}</b><span class="mute sm">${dr ? `Done today: grade ${dr.g}${dr.tier ? ' · ' + dr.tier : ''}. Next brief in <span class="cd">${untilTomorrow()}</span>` : 'Same case for everyone today · one attempt · clearance 2'}</span>
+  return `<div class="daily">${I('clock',18)}<div class="dt"><b>Daily brief #${dailyNo(day)} · ${dailyEnv(day)}</b><span class="mute sm">${dr ? `Done today: ${rankHTML(dr.g)}. Next brief in <span class="cd">${untilTomorrow()}</span>` : 'Same case for everyone today · one attempt · clearance 2'}</span>
     <span class="sm streak">${streak() ? `Streak <b>${streak()}</b> day${streak() === 1 ? '' : 's'}` : 'No streak yet'}${CR.bestStreak ? ` · best ${CR.bestStreak}` : ''}</span><div class="cal">${weekCal()}</div><span class="mute xs">Tap an earlier day to replay it as practice.</span>${boardHTML(day, 5)}</div>${dr ? `<button class="btn" data-act="copy" data-day="${day}" id="copyb" style="flex:none">Share</button>` : ''}</div>
   ${GS.shareOpen && dr ? `<textarea class="share" readonly aria-label="Share text">${esc(shareText(day))}</textarea>` : ''}`;
 }
@@ -1712,7 +1717,7 @@ function profileHTML(){
   ${comboHTML()}
   <label style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:600;margin-top:14px">Clearance</label>
   <div class="lvls">${[1,2,3,4,5].map(n => `<button class="lv ${CR.sel===n?'on':''}" data-act="lvl" data-n="${n}" ${n>CR.lvlMax?'disabled':''} aria-label="Clearance ${n}">${n>CR.lvlMax ? I('lock',12) : n}</button>`).join('')}</div>
-  <div class="rule">${esc(LEVELS[CR.sel].rule)}${CR.lvlMax < 5 ? ` <span style="color:var(--dim)">· B or better at ${CR.lvlMax} unlocks ${CR.lvlMax+1}</span>` : ''}</div>`;
+  <div class="rule">${esc(LEVELS[CR.sel].rule)}${CR.lvlMax < 5 ? ` <span style="color:var(--dim)">· 4 stars at ${CR.lvlMax} unlocks ${CR.lvlMax+1}</span>` : ''}</div>`;
 }
 function casesHTML(){
   const sE = CR.seenE || {}, sS = CR.seenS || {}, nE = ENV_ORDER.filter(k => sE[k]).length, nS = STORY_KEYS.filter(k => sS[k]).length;
@@ -1745,8 +1750,8 @@ function menuHTML(){
     <div class="mcase"><button class="mbtn" data-act="open">${I('folder',26)}<span><b>Open case</b><small>A random operation, based on real places and events</small></span></button>
       <div class="diff"><label>Difficulty</label>
       <div class="lvls">${[1,2,3,4,5].map(n => `<button class="lv ${CR.sel===n?'on':''}" data-act="lvl" data-n="${n}" ${n>CR.lvlMax?'disabled':''} aria-label="Difficulty ${n}">${n>CR.lvlMax ? I('lock',12) : n}</button>`).join('')}</div>
-      <div class="rule">${esc(LEVELS[CR.sel].rule)}${CR.lvlMax < 5 ? ` <span style="color:var(--dim)">· B or better at ${CR.lvlMax} unlocks ${CR.lvlMax+1}</span>` : ''}</div></div></div>
-    <button class="mbtn dly" data-act="daily"${dr ? ' disabled' : ''}>${I('clock',26)}<span><b>Daily challenge</b><small>${dr ? `Done today: grade ${dr.g} · next in <span class="cd">${untilTomorrow()}</span>` : `#${dailyNo(today())} · same case for everyone · one attempt`}</small></span>${st ? `<em class="stk">${I('flame',14)} ${st}</em>` : ''}</button>
+      <div class="rule">${esc(LEVELS[CR.sel].rule)}${CR.lvlMax < 5 ? ` <span style="color:var(--dim)">· 4 stars at ${CR.lvlMax} unlocks ${CR.lvlMax+1}</span>` : ''}</div></div></div>
+    <button class="mbtn dly" data-act="daily"${dr ? ' disabled' : ''}>${I('clock',26)}<span><b>Daily challenge</b><small>${dr ? `Done today: ${rankHTML(dr.g)} · next in <span class="cd">${untilTomorrow()}</span>` : `#${dailyNo(today())} · same case for everyone · one attempt`}</small></span>${st ? `<em class="stk">${I('flame',14)} ${st}</em>` : ''}</button>
     ${live}</div>`;
 }
 function titleHTML(){
@@ -1993,7 +1998,7 @@ function renderModal(){
   if (m.type === 'acct'){ const A = window.BWAuth, L = lvlOf(CR.xp), nAch = Object.keys(CR.ach).filter(k => ACH[k]).length;
     h = `<h2>${I('person',18)} ${A && A.user ? esc(A.user.name) : 'Your account'}</h2>
     <dl class="rl"><dt>Level</dt><dd>${rankOf(L)} · lvl ${L} · ${CR.xp} XP</dd><dt>Cases</dt><dd>${CR.cases}</dd><dt>Daily streak</dt><dd>${streak()} day${streak() === 1 ? '' : 's'}${CR.bestStreak ? ' · best ' + CR.bestStreak : ''}</dd>
-    <dt>Best grades</dt><dd>${HK.map(T => `${HN[T]}: ${CR.bests[T] || '—'}`).join(' · ')}</dd></dl>
+    <dt>Best ranks</dt><dd>${HK.map(T => `${HN[T]}: ${rankHTML(CR.bests[T])}`).join(' · ')}</dd></dl>
     <div class="lbl" style="margin-top:12px"><span>Badges ${nAch}/${Object.keys(ACH).length}</span></div>
     ${Object.keys(ACH).map(id => `<div class="ach" style="${CR.ach[id]?'':'opacity:.45'}">${CR.ach[id]?I('check',14):I('lock',14)}<span><b>${ACH[id][0]}</b> · ${ACH[id][1]}</span></div>`).join('')}
     <div class="row" style="margin-top:12px"><button class="btn" data-act="sound" aria-pressed="${!!CR.sound}">Sound ${CR.sound ? 'on' : 'off'}</button><button class="btn" data-act="fx" aria-pressed="${!!CR.lowfx}">Effects ${CR.lowfx ? 'low' : 'full'}</button><button class="btn pri" data-act="cancel">Close</button></div>`; }
@@ -2036,23 +2041,23 @@ function score(G){
   if (needle){ s += 8; L.push(['Against the odds: the less likely answer, called right', 8]); }
   const tg = tagScore(G); if (tg.n){ s += tg.pts; L.push(['Read the evidence: ' + tg.ok + ' of ' + tg.n + ' tags right', tg.pts]); }
   s = clamp(s, 0, 100);
-  if (G.findings.filter(f => domOf(f.key) !== 'R').length < 3 && s > 69){ L.push(['Fewer than 3 clues: capped at C', 69 - s]); s = 69; }
+  if (G.findings.filter(f => domOf(f.key) !== 'R').length < 3 && s > 69){ L.push(['Fewer than 3 clues: capped at Lieutenant (3 stars)', 69 - s]); s = 69; }
   return {s, L, needle, grade: letter(s)};
 }
 function debriefExtra(G, sc, p, lb){
   const J = G.decision ? (G.judge ?? judgement(G, G.decision)) : 0, good = OUT[G.res.kind].g;
   let luck = '';
-  if (!good && J >= 70) luck = `<p class="sm" style="margin-top:6px"><span class="flag info">good read, bad luck</span> Your evidence really did point this way. The grade keeps that.</p>`;
+  if (!good && J >= 70) luck = `<p class="sm" style="margin-top:6px"><span class="flag info">good read, bad luck</span> Your evidence really did point this way. Your rank keeps that.</p>`;
   else if (good && J < 45) luck = `<p class="sm" style="margin-top:6px"><span class="flag warn">lucky</span> It worked out, but your evidence didn’t support this call.</p>`;
   const nextG = 'FDCBA'['FDCBA'.indexOf(sc.grade)+1], gap = nextG ? GRADE_MIN[nextG] - sc.s : 0, miss = missedClue(G), n = G.findings.filter(f => domOf(f.key) !== 'R').length;
   return `<div class="card"><div class="lbl"><span>Your read of the evidence</span><span>${n} clues</span></div>
     <p>${n ? `Your evidence pointed to <b style="color:${HC[lb]}">${HN[lb]} at ${Math.round(p[lb]*100)}%</b>.` : `You decided with no evidence, on the climate alone.`} The truth was <b style="color:${HC[G.truth]}">${HN[G.truth]}</b>.</p>${luck}
-    ${gap ? `<p class="mute sm" style="margin-top:6px">${gap} point${gap>1?'s':''} short of ${nextG}.</p>` : ''}
+    ${gap ? `<p class="mute sm" style="margin-top:6px">${gap} point${gap>1?'s':''} short of ${RANKN[nextG]} (${STARN[nextG]} stars).</p>` : ''}
     ${G.findings.some(f => f.pl) ? `<p class="sm" style="margin-top:8px"><b>Planted:</b> ${G.findings.filter(f => f.pl).map(f => `${esc(f.title)} <span class="mute">(source ${f.rel})</span>`).join(' · ')}</p>` : G.sc.plant && Object.keys(G.sc.plant).length ? `<p class="mute sm" style="margin-top:8px">${Object.keys(G.sc.plant).length} planted clue${Object.keys(G.sc.plant).length > 1 ? 's were' : ' was'} waiting in checks you didn’t run.</p>` : ''}
     ${miss ? `<div class="ev" style="margin-top:10px;border-color:var(--amber)"><b>Missed: ${esc(miss.tool)}</b><span>${esc(miss.title)}</span></div>` : '<p class="mute sm" style="margin-top:6px">You found every telling clue.</p>'}</div>`;
 }
 function callsCard(G){
-  const cf = Object.keys(DEC).map(k => `<div class="${G.decision===k?'you':''} ${payOf(G, k, G.truth)===100?'best':''}"><b>${letter(payOf(G, k, G.truth))}</b>${DEC[k].name}${G.decision===k?' · you':''}</div>`).join('');
+  const cf = Object.keys(DEC).map(k => `<div class="${G.decision===k?'you':''} ${payOf(G, k, G.truth)===100?'best':''}"><b class="stars" title="${RANKN[letter(payOf(G, k, G.truth))]}">${stars(letter(payOf(G, k, G.truth)))}</b>${DEC[k].name}${G.decision===k?' · you':''}</div>`).join('');
   return `<div class="card"><div class="lbl"><span>How each order would have ended</span></div><div class="cf">${cf}</div></div>`;
 }
 function realCard(G){ const Hh = HIST[G.hist]; if (!Hh) return ''; const R = Hh.real, lv = !!Hh.live;
@@ -2067,10 +2072,10 @@ function rewardCard(G){
   const rows = [['Case', M.base], M.comboXP ? ['Combo ×' + M.mult, M.comboXP] : null, M.shift ? ['Shift complete: 3 cases', M.shift] : null, M.comm ? ['Commendation from command', M.comm] : null].filter(Boolean);
   const combo = M.combo >= 2 ? `<div class="combo hot"><b>Combo ×${M.mult}</b><span>${M.combo} wins in a row · next win ×${comboMult(M.combo+1)}</span></div>`
     : M.combo === 1 ? `<div class="combo"><b>Combo started</b><span>Win the next case for ×1.5 XP</span></div>`
-    : M.lost >= 2 ? `<div class="combo lost"><b>Combo lost at ${M.lost}</b><span>Get a B or better to start a new one</span></div>` : '';
-  const near = !M.win && M.gap > 0 && M.gap <= 6 ? `<p class="near">Only <b>${M.gap} point${M.gap > 1 ? 's' : ''}</b> from ${M.nextG === 'B' || M.nextG === 'A' ? 'a ' + M.nextG + ' and a combo' : 'a ' + M.nextG}.</p>` : '';
+    : M.lost >= 2 ? `<div class="combo lost"><b>Combo lost at ${M.lost}</b><span>Reach Major (4 stars) or better to start a new one</span></div>` : '';
+  const near = !M.win && M.gap > 0 && M.gap <= 6 ? `<p class="near">Only <b>${M.gap} point${M.gap > 1 ? 's' : ''}</b> from ${RANKN[M.nextG]} (${STARN[M.nextG]} stars)${M.nextG === 'B' || M.nextG === 'A' ? ' and a combo' : ''}.</p>` : '';
   const goal = M.unlocked ? `<p class="ok sm" style="margin-top:8px">${I('check',14)} Clearance ${M.unlocked} unlocked: ${esc(LEVELS[M.unlocked].rule.replace('+ ',''))}</p>`
-    : G.lvl < 5 && G.lvl === CR.lvlMax ? `<p class="mute sm" style="margin-top:8px">Next goal: a B or better at clearance ${G.lvl} unlocks clearance ${G.lvl+1}.</p>` : '';
+    : G.lvl < 5 && G.lvl === CR.lvlMax ? `<p class="mute sm" style="margin-top:8px">Next goal: Major (4 stars) or better at clearance ${G.lvl} unlocks clearance ${G.lvl+1}.</p>` : '';
   return `<div class="card rew">${combo}${near}<div class="lbl"><span>Rewards</span><span>+${M.gain} XP</span></div>
     <div class="sc">${rows.map(r => `<div><span>${esc(r[0])}</span><b class="ok">+${r[1]}</b></div>`).join('')}</div>
     <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px"><b>${rankOf(L)} · level ${L}</b><span class="mute">${M.xpAfter} / ${hi} XP</span></div>
@@ -2081,7 +2086,7 @@ function careerCard(G){
   const M = G.meta; if (!M) return '';
   const L = M.after, lo = xpFor(L), hi = xpFor(L+1), pct = Math.round((M.xpAfter - lo) / (hi - lo) * 100);
   const goal = M.unlocked ? `<p class="ok sm" style="margin-top:8px">${I('check',14)} Clearance ${M.unlocked} unlocked: ${esc(LEVELS[M.unlocked].rule.replace('+ ',''))}</p>`
-    : G.lvl < 5 && G.lvl === CR.lvlMax ? `<p class="mute sm" style="margin-top:8px">Next goal: a B or better at clearance ${G.lvl} unlocks clearance ${G.lvl+1}.</p>` : '';
+    : G.lvl < 5 && G.lvl === CR.lvlMax ? `<p class="mute sm" style="margin-top:8px">Next goal: Major (4 stars) or better at clearance ${G.lvl} unlocks clearance ${G.lvl+1}.</p>` : '';
   return `<div class="card"><div class="lbl"><span>Career</span><span>+${M.gain} XP</span></div>
     <div style="display:flex;justify-content:space-between;font-size:13px"><b>${rankOf(L)} · level ${L}</b><span class="mute">${M.xpAfter} / ${hi} XP</span></div>
     <div class="bar"><b style="width:${pct}%"></b></div>${M.after > M.before ? `<p class="ok sm" style="margin-top:6px">Level up!</p>` : ''}${goal}
@@ -2090,7 +2095,7 @@ function careerCard(G){
 function endHTML(){
   const G = GS, o = OUT[G.res.kind], sc = score(G), s = G.sc, C = s.C, p = probs(G), lb = best(p), Ev = envOf(G), head = (C.outH && C.outH[G.res.kind]) || o.h;
   return `${CLASSBAR}<div class="end">
-   <div class="hero ${o.g?'good':'bad'}"><div class="grade ${o.g?'ok':'no'}">${sc.grade}</div><h1>${esc(head)}</h1><p class="sm" style="margin-top:6px">${supTxt(o.sup)}</p></div>
+   <div class="hero ${o.g?'good':'bad'}"><div class="grade rk ${o.g?'ok':'no'}"><span class="stars" aria-label="${STARN[sc.grade]} of 5 stars">${stars(sc.grade)}</span><small>${RANKN[sc.grade]}</small></div><h1>${esc(head)}</h1><p class="sm" style="margin-top:6px">${supTxt(o.sup)}</p></div>
    ${G.hist ? realCard(G) : ''}${rewardCard(G)}
    ${callsCard(G)}
    <div class="card"><div class="lbl"><span>Score</span><span>${sc.s}/100</span></div><div class="sc">${sc.L.map(l => `<div><span>${esc(l[0])}</span><b class="${l[1]>0?'ok':l[1]<0?'no':'mute'}">${l[1]>0?'+':''}${l[1]}</b></div>`).join('')}</div></div>
@@ -2099,7 +2104,7 @@ function endHTML(){
     <p class="mute sm" style="margin-top:4px">Lattice said <span style="color:${HC[lb]}">${HN[lb]} (${Math.round(p[lb]*100)}%)</span>. The truth: <span style="color:${HC[G.truth]}">${HN[G.truth]}</span>.</p></div>
    <div class="card"><div class="lbl"><span>Situation</span><span>${esc(STORIES[s.story].name)}</span></div><p>${C.truth}</p>${C.branches ? `<p class="sm">It took the <b>${esc(C.branches[C.real].n)}</b>.${G.amb != null ? (G.amb === C.real ? ' Your roadblock was on the right road.' : ` Your roadblock was on the <b>${esc(C.branches[G.amb].n)}</b>.`) : ''}</p>` : ''}
     <p class="mute sm" style="margin-top:6px">Climate: ${TX.climWas} <b>${CLIM[s.clim].n.toLowerCase()}</b>. ${esc(CLIM[s.clim].t)}</p></div>
-   ${uplinkCard(G, sc)}
+   ${dailyCard(G, sc)}
    <details class="more dbx"><summary>${I('folder',14)} Full debrief</summary><div class="morein">
    <p class="mute sm">Case ${CASE_NO} · ${esc(Ev.name)} · ${hhmm(G.res.t)} · seed ${esc(G.seed)}</p>
    ${debriefExtra(G, sc, p, lb)}
@@ -3187,7 +3192,7 @@ function overview(V){
       <section class="adm-card"><h3>When players play</h3>${bars(hrs, {title:'Activity by hour', color:'var(--amber)'})}<p class="mute xs">Logins and finished cases by hour of day, your local time.</p></section>
       ${hlist('What the ship really was', truthRows, G.length)}
       ${hlist('Orders given', sortE(byDec).map(([k, n]) => ({label:decName(k), n, note:'right call ' + rightIn(G.filter(g => g.dec === k))})), G.length)}
-      ${hlist('Grades', 'ABCDF'.split('').map(k => ({label:'Grade ' + k, n:byGrade[k] || 0, color:GC[k]})), G.length)}
+      ${hlist('Ranks', 'ABCDF'.split('').map(k => ({label:rankTxt(k), n:byGrade[k] || 0, color:GC[k]})), G.length)}
       ${hlist('Outcomes', sortE(byOut).map(([k, n]) => ({label:outName(k), n, color:outGood(k) ? 'var(--green)' : 'var(--red)'})), G.length, {foot:'Green = a good ending, red = a bad one.'})}
       ${hlist('Situations', sortE(byStory).map(([k, n]) => ({label:storyName(k), n, note:'right call ' + rightIn(G.filter(g => g.story === k))})), G.length, {foot:'A low right-call rate means that situation is hard to read.'})}
       ${hlist('Checks used', sortE(tools).map(([k, n]) => ({label:toolName(k), n, note:'in ' + pct(n, G.length) + ' of cases'})), 0)}
@@ -3306,7 +3311,7 @@ function player(u){
     <p class="mute xs">Account ID ${h(u.uid)}</p>
     <div class="adm-kpis">${[
       ['Joined', u.joined ? when(u.joined) : '—'], ['Last active', ago(u.seen)], ['Logins', u.nLog], ['Cases', `${u.nCase}${u.starts ? ' / ' + u.starts + ' started' : ''}`],
-      ['Average score', u.avg ?? '—'], ['Best grade', u.best], ['Right call', pct(u.right, g.length)], ['Time per case', mins(secs.length ? Math.round(secs.reduce((a, b) => a + b, 0)/secs.length) : 0)],
+      ['Average score', u.avg ?? '—'], ['Best rank', rankTxt(u.best)], ['Right call', pct(u.right, g.length)], ['Time per case', mins(secs.length ? Math.round(secs.reduce((a, b) => a + b, 0)/secs.length) : 0)],
       ['Favourite order', fav ? decName(fav[0]) : '—'], ['Most used check', topT ? toolName(topT[0]) : '—'], ['Last device', u.ss[0] && u.ss[0].os ? devOf(u.ss[0]) : u.device || '—'], ['Last region', placeOf(u.ss[0]) || '—'], ['Daily briefs', g.filter(x => x.mode === 'daily').length],
       ['Sessions', u.nSess], ['Active time', dur(u.actT)], ['Idle time', dur(u.idleT)], ['Avg session', u.ss.length ? dur(u.ss.reduce((a, x) => a + Math.max(0, (x.end - (x.open || x.start)) / 1000), 0) / u.ss.length) : '—'],
       ['Skill rating', skLabel(u.sk)], ['Best combo', u.bestCombo || 0], ['Usual hour', u.ss.length ? (() => { const c = countBy(u.ss, x => new Date(x.start).getHours()); return String(sortE(c)[0][0]).padStart(2, '0') + ':00'; })() : '—'],
@@ -3320,7 +3325,7 @@ function player(u){
 }
 function caseList(G, names){
   return `<ul class="adm-cases">${G.slice(0, 150).map(g => `<li>
-    <div class="c-1"><span class="g" style="color:${GC[g.grade] || 'var(--dim)'}">${h(g.grade)}</span><b>${h(g.score)}</b>${names ? `<button class="alink2" data-adm="sel" data-uid="${h(g.uid)}">${h(g.name)}</button>` : '<span></span>'}<time>${when(msOf(g.at))}</time></div>
+    <div class="c-1"><span class="g stars" title="${h(RANKN[g.grade] || '')}">${STARN[g.grade] ? STARN[g.grade] + '★' : '—'}</span><b>${h(g.score)}</b>${names ? `<button class="alink2" data-adm="sel" data-uid="${h(g.uid)}">${h(g.name)}</button>` : '<span></span>'}<time>${when(msOf(g.at))}</time></div>
     <div class="c-2">${h(storyName(g.story))} <em>· really ${h(truthName(g.truth, g.pack))}</em></div>
     <div class="c-3"><span class="${g.right ? 'ok' : 'no'}">${g.right ? '✓' : '✗'} ${h(decName(g.dec, g.pack))}</span><span style="color:${outGood(g.out) ? 'var(--green)' : 'var(--red)'}">${h(outName(g.out, g.pack))}</span></div>
     <div class="c-4"><span>${h(packName(g.pack))}</span><span>${h(envName(g.env, g.pack))}</span><span>${(g.tools || []).length} checks</span><span>decided ${g.dAt >= 0 ? 'at ' + g.dAt + ' h' : 'never'}</span><span>escalation ${h(g.esc)}</span><span>${mins(g.secs)}</span><span>${h({case:'free case', daily:'daily brief', archive:'past brief'}[g.mode] || g.mode)}</span>${g.device ? `<span>${h(g.device)}</span>` : ''}${g.diff != null ? `<span>difficulty ${Math.round(g.diff*100)}</span>` : ''}${g.combo ? `<span>combo ${g.combo}</span>` : ''}</div>
@@ -3450,12 +3455,12 @@ function download(name, rows){
 }
 function exportCSV(kind){
   const V = view(); if (!V) return; const d = dkey(Date.now()), iso = ms => ms ? new Date(ms).toISOString() : '';
-  if (kind === 'players') download(`border-watch-players-${d}.csv`, [['name','account_id','joined','last_active','logins','sessions','active_s','idle_s','cases_finished','cases_started','avg_score','best_grade','right_calls','skill','best_combo','device','online_now'],
-    ...V.rows.map(r => [r.name, r.uid, iso(r.joined), iso(r.seen), r.nLog, r.nSess, r.actT, r.idleT, r.nCase, r.starts, r.avg ?? '', r.best, r.right, r.sk ?? '', r.bestCombo, r.device || '', r.on ? 'yes' : 'no'])]);
+  if (kind === 'players') download(`border-watch-players-${d}.csv`, [['name','account_id','joined','last_active','logins','sessions','active_s','idle_s','cases_finished','cases_started','avg_score','best_rank','right_calls','skill','best_combo','device','online_now'],
+    ...V.rows.map(r => [r.name, r.uid, iso(r.joined), iso(r.seen), r.nLog, r.nSess, r.actT, r.idleT, r.nCase, r.starts, r.avg ?? '', RANKN[r.best] || '', r.right, r.sk ?? '', r.bestCombo, r.device || '', r.on ? 'yes' : 'no'])]);
   else if (kind === 'sessions') download(`border-watch-sessions-${d}.csv`, [['opened_at','last_active','player','account_id','length_s','active_s','idle_s','away_s','cases_started','cases_finished','skill','combo','device','system','browser','time_zone','language','visit_no','referrer','screen_w','actions'],
     ...V.sessions.map(x => [iso(x.open || x.start), iso(x.end), x.name, x.uid, Math.round(Math.max(0, (x.end - (x.open || x.start)) / 1000)), x.act, x.idle, x.hid, x.cs, x.cf, x.sk, x.combo, x.dev, x.os || '', x.br || '', x.tz || '', x.lang || '', x.n, x.ref, x.w, (x.ev || []).join(' ')])]);
-  else download(`border-watch-cases-${d}.csv`, [['finished_at','player','account_id','operation','situation','truth','order','right_call','outcome','grade','score','condition','pressure','clearance','mode','checks','checks_used','game_hours','decided_at_h','escalation','real_seconds','chip_weeks_lost','device','difficulty','target','chosen_by','skill_after','combo_after'],
-    ...V.games.map(g => [iso(msOf(g.at)), g.name, g.uid, packName(g.pack), storyName(g.story), truthName(g.truth, g.pack), decName(g.dec, g.pack), g.right ? 'yes' : 'no', outName(g.out, g.pack), g.grade, g.score, envName(g.env, g.pack), ['Calm','Tense','Hot'][g.clim] || g.clim, g.lvl, g.mode, (g.tools || []).length, (g.tools || []).join(' '), g.hrs, g.dAt, g.esc, g.secs, g.sup, g.device || '', g.diff ?? '', g.tgt ?? '', g.why || '', g.sk ?? '', g.combo ?? ''])]);
+  else download(`border-watch-cases-${d}.csv`, [['finished_at','player','account_id','operation','situation','truth','order','right_call','outcome','rank','stars','score','condition','pressure','clearance','mode','checks','checks_used','game_hours','decided_at_h','escalation','real_seconds','chip_weeks_lost','device','difficulty','target','chosen_by','skill_after','combo_after'],
+    ...V.games.map(g => [iso(msOf(g.at)), g.name, g.uid, packName(g.pack), storyName(g.story), truthName(g.truth, g.pack), decName(g.dec, g.pack), g.right ? 'yes' : 'no', outName(g.out, g.pack), RANKN[g.grade] || '', STARN[g.grade] || '', g.score, envName(g.env, g.pack), ['Calm','Tense','Hot'][g.clim] || g.clim, g.lvl, g.mode, (g.tools || []).length, (g.tools || []).join(' '), g.hrs, g.dAt, g.esc, g.secs, g.sup, g.device || '', g.diff ?? '', g.tgt ?? '', g.why || '', g.sk ?? '', g.combo ?? ''])]);
 }
 box.addEventListener('click', e => {
   const el = e.target.closest('[data-adm]'); if (!el || mode !== 'admin' || el.disabled) return; e.preventDefault();
