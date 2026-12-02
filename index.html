@@ -42,6 +42,9 @@ svg.i{display:inline-block;vertical-align:-3px;flex:none}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:calc(100vh - var(--hdr))}
 .mapcol{position:relative;background:#10161D;border-right:1px solid var(--line2);display:flex;flex-direction:column;min-height:0}
 svg.map{width:100%;flex:1;min-height:0;display:block}
+svg.map .uhit{cursor:pointer;touch-action:none}
+.urow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line2);flex-wrap:wrap}.urow.on{background:rgba(95,211,230,.10)}
+.urow .ust{color:var(--mute);font-size:13px}.urow .ubt{margin-left:auto;display:flex;gap:6px}.urow .ubt .btn{min-height:40px;padding:4px 12px;font-size:13px}
 svg.map text{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;pointer-events:none}
 .chips{position:absolute;left:8px;top:8px;display:flex;gap:4px;flex-wrap:wrap;right:8px}
 .chip{display:inline-flex;align-items:center;gap:5px;background:rgba(17,20,24,.88);border:1px solid var(--line);border-radius:2px;padding:2px 7px;font:600 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
@@ -165,6 +168,11 @@ svg.graph text{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;pointer-ev
 .dbx .morein{display:flex;flex-direction:column;gap:8px;padding-top:4px}
 .grade.rk{float:none!important;display:block;margin:0 0 10px!important;text-align:center;font-size:30px!important;letter-spacing:4px;padding:8px 10px 6px!important}
 .grade.rk small{display:block;font-size:15px;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.ideal .iproc{list-style:none;margin:4px 0 8px;padding:0}.ideal .iproc li{display:grid;grid-template-columns:52px 1fr;gap:0 8px;padding:6px 0;border-bottom:1px solid var(--line2)}
+.ideal .iproc time{grid-row:span 2;font:600 13px var(--mono);color:var(--dim)}.ideal .iproc li span{font-size:13px;color:var(--mute)}.ideal .iproc li.ok b{color:var(--green)}.ideal .iproc li.no b{color:var(--red)}
+.ideal .ihd{margin:10px 0 4px;font-size:14px}.ideal .idr{list-style:none;margin:0;padding:0}.ideal .idr li{padding:8px 0;border-bottom:1px solid var(--line2);display:flex;flex-direction:column;gap:2px}
+.ideal .idr li b{font-size:14px}.ideal .idr li.no b{color:var(--red)}.ideal .idr li.ok b{color:var(--green)}.ideal .idr small{color:var(--dim);font:600 12px var(--mono)}.ideal .idr span{font-size:13.5px;color:var(--mute)}
+.ideal .igd summary{cursor:pointer;margin-top:8px;color:var(--acc);font-size:14px}
 .stars{color:var(--amber);letter-spacing:2px;white-space:nowrap}
 .cf{min-width:0}.cf div{min-width:0;overflow:hidden}.cf div b.stars{font:400 clamp(9px,2.6vw,15px)/1.4 system-ui,sans-serif!important;letter-spacing:0;color:var(--amber)!important;text-shadow:none}.cf div.best b.stars{color:#72CA9B!important}
 .grade{font:700 40px var(--mono);float:right;margin-left:10px;line-height:1;padding:6px 10px;border-radius:3px;background:var(--panel2)}
@@ -1002,12 +1010,13 @@ function recordCase(G){
   if (CR.combo >= 5) give('combo5');
   G.meta = {gain, before, after:lvlOf(CR.xp), unlocked: CR.lvlMax > lvlBefore ? CR.lvlMax : 0, ach:newAch.slice(), xpAfter:CR.xp,
     base, mult, comboXP, combo:CR.combo, lost, shift, comm, win, nextG, gap};
+  try { G.ideal = idealPlan(G); G.drift = driftOf(G, G.ideal); } catch(e){ console.warn('ideal', e); }
   try { BWT.cf++; BWT.log('end-' + sc.grade + Math.round(sc.s)); } catch(e){}
   saveCareer(); save();
   try { if (window.BWAuth && BWAuth.logGame) BWAuth.logGame({story:G.sc.story, truth:G.truth, dec:G.decision || 'none', out:G.res.kind, grade:sc.grade, score:Math.round(sc.s),
     lvl:G.lvl || 1, env:G.sc.E, clim:G.sc.clim || 0, mode:G.daily ? 'daily' : G.arch ? 'archive' : G.hist === 'live' ? 'live' : G.hist ? 'history' : 'case', tools:Object.keys(G.done).filter(k => G.done[k]).slice(0, 12),
     hrs:Math.round(G.t*10)/10, dAt:G.decidedAt != null ? Math.round(G.decidedAt*10)/10 : -1, esc:Math.round(G.esc || 0),
-    secs:G.wall ? Math.min(86400, Math.round((Date.now() - G.wall)/1000)) : 0, right:!!G.decision && payOf(G, G.decision, G.truth) === 100, sup:o.sup || 0,
+    secs:G.wall ? Math.min(86400, Math.round((Date.now() - G.wall)/1000)) : 0, trk:trkSummary(G), right:!!G.decision && payOf(G, G.decision, G.truth) === 100, sup:o.sup || 0,
     diff:dif, tgt:G.dda ? G.dda.t : -1, why:G.dda ? G.dda.why : 'fixed', sk:CR.sk, combo:CR.combo, pack:G.pack || 'strait'}); } catch(e){}
 }
 function usedTools(G){
@@ -1459,6 +1468,7 @@ function freshState(seed, lvl=1, daily=null){
   const sc = {E, story, clim};
   sc.C = St.build(r, num);
   if (sc.C.branches) sc.C.path = sc.C.path.concat(sc.C.branches[sc.C.real].pts);
+  if (!/^HIST-/.test(seed)) varyCase(sc, seed, truth);
   // deception: some checks return a clue planted from another situation; every clue carries a source grade (A good … E bad)
   sc.plant = {}; sc.rel = {close:'A'};
   { const dr = mulberry(hash(seed + '#DECEIVE')), hist = /^HIST-/.test(seed), f = [0, .5, 1, 1.15, 1.35, 1.35][lvl] || 1, cap = lvl >= 4 ? 3 : 2;
@@ -1475,7 +1485,7 @@ function freshState(seed, lvl=1, daily=null){
   sc.reps = [take(pool), take(other), take(pool)].map((x, i) => ({t:[3, 9, 15][i] + +(r()*2).toFixed(1), title:x[0], text:x[1], w: i === 1 ? REPW[REPS.D.includes(x) ? 'D' : REPS.S.includes(x) ? 'S' : 'L'] : REPW[truth]}));
   const pts = [sc.C.start].concat(sc.C.path); sc.len = plen(pts);
   sc.actT = truth === 'D' ? +(24 + r()*6 - (lvl >= 2 ? 3 : 0)).toFixed(1) : null;
-  sc.v = truth === 'D' ? sc.len / Math.max(6, sc.actT - 3) : (sc.C.end === 'loop' ? 9 : 7);
+  sc.v = truth === 'D' ? sc.len / Math.max(6, sc.actT - 3) : (sc.C.end === 'loop' ? 9 : 7) * (sc.vmul || 1);
   sc.crossT = null;
   if (TX.partnerSide){ const tmp = {sc, stopT:null}, q0 = cpos(tmp, 0);
     if (sideOfMedian(q0.x, q0.y) !== TX.partnerSide) for (let t = 0.25; t <= 40; t += 0.25){ const q = cpos(tmp, t); if (sideOfMedian(q.x, q.y) === TX.partnerSide){ sc.crossT = t; break; } } }
@@ -1485,9 +1495,10 @@ function freshState(seed, lvl=1, daily=null){
   const G = { v:7, pack:PACK, seed, phase:'play', t:0, speed:1, paused:true, truth, sc, units:{}, busy:null, done:{}, repSeen:{},
     findings:[], ticker:[], audit:[], decision:null, closed:false, res:null, stopT:null, trail:[],
     tab:'look', modal:{type:'alert'}, lvl, daily, spent:{}, alerted:null, esc:0, escLog:[], mayAsk:false, may:null, mayV:null };
-  for (const k in UNITS) G.units[k] = {st:'base', x:UNITS[k].home[0], y:UNITS[k].home[1]};
+  for (const k in UNITS){ const h = (sc.home && sc.home[k]) || UNITS[k].home; G.units[k] = {st:'base', x:h[0], y:h[1]}; }
   G.trail.push(sc.C.start.slice());
   G.ticker.push({t:0, m:'ALERT: '+alertText(sc, lvl, seed)});
+  if (sc.comp && sc.comp.length) G.ticker.push({t:0, m:'Radar: ' + sc.comp.length + ' smaller contact' + (sc.comp.length > 1 ? 's are' : ' is') + ' moving with it.'});
   G.audit.push({t:0, m:'Case '+CASE_NO+' opened · '+ENVS[E].name.toLowerCase()+' · climate '+CLIM[clim].n.toLowerCase()});
   return G;
 }
@@ -1505,8 +1516,85 @@ function cpos(G, t){
 }
 // background traffic (AIS on): lanes through the Strait
 let TRAFFIC = [{n:'MERCHANT',a:P(117.6,23.2),b:P(121.2,26.4),v:9,o:0.1},{n:'TANKER',a:P(121.0,26.4),b:P(117.3,22.6),v:8,o:0.55},{n:'FERRY',a:P(118.2,24.42),b:P(119.55,23.6),v:6,o:0.3}];
-function trafficPos(s, t){ const L = Math.hypot(s.b[0]-s.a[0], s.b[1]-s.a[1]), f = ((s.o*L + s.v*t) % L) / L; return {x:s.a[0]+(s.b[0]-s.a[0])*f, y:s.a[1]+(s.b[1]-s.a[1])*f, back:s.b[0] < s.a[0]}; }
+function trafficPos(s, t){ const L = Math.hypot(s.b[0]-s.a[0], s.b[1]-s.a[1]), f = ((s.o*L + s.v*t) % L) / L; return {f, x:s.a[0]+(s.b[0]-s.a[0])*f, y:s.a[1]+(s.b[1]-s.a[1])*f, back:s.b[0] < s.a[0]}; }
 
+const trafOf = G => (G && G.sc && G.sc.traffic) || TRAFFIC;
+// ---------- navigation: what is land, and a grid pathfinder so units go round islands instead of through them ----------
+let LANDK = null, LANDC = [];
+function landPolys(){ if (LANDK !== LAND){ LANDK = LAND; LANDC = Object.values(LAND).map(poly => { const q = poly.map(p => P(p[0], p[1])); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const p of q){ x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } return {q, x0, x1, y0, y1}; }); } return LANDC; }
+function inPoly(x, y, q){ let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++){ const a = q[i], b = q[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0]-a[0]) * (y-a[1]) / (b[1]-a[1]) + a[0]) c = !c; } return c; }
+const onLand = (x, y) => landPolys().some(p => x >= p.x0 && x <= p.x1 && y >= p.y0 && y <= p.y1 && inPoly(x, y, p.q));
+// sea units need water, ground units need land, helicopters go anywhere
+const ukind = k => TX.land ? (((TX.unitSpr || {})[k] === 'heli') ? 'air' : 'ground') : 'sea';
+const passable = (kind, x, y) => x >= -40 && x <= 940 && y >= -40 && y <= 510 && (kind === 'air' || (kind === 'ground') === onLand(x, y));
+function lineOK(kind, a, b){ if (kind === 'air') return true; const L = Math.hypot(b[0]-a[0], b[1]-a[1]), n = Math.ceil(L / 4);
+  for (let i = 1; i < n; i++){ const t = i / n; if (L * t < 5 || L * (1 - t) < 5) continue; if (!passable(kind, a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t)) return false; } return true; }
+let NAVK = null, NAV = {};
+function navGrid(kind){ if (NAVK !== LAND){ NAVK = LAND; NAV = {}; } if (NAV[kind]) return NAV[kind];
+  const CS = 10, W = 94, H = 51, ok = new Uint8Array(W * H);   // cells of 10 map units, covering -20..920 x -20..490
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) ok[j*W + i] = passable(kind, i*CS - 15, j*CS - 15) ? 1 : 0;
+  return NAV[kind] = {CS, W, H, ok}; }
+function gridOK(g, a, b){ const L = Math.hypot(b[0]-a[0], b[1]-a[1]), n = Math.ceil(L / 4);
+  for (let i = 1; i < n; i++){ const t = i / n; if (L * t < 6 || L * (1 - t) < 6) continue; const x = a[0] + (b[0]-a[0])*t, y = a[1] + (b[1]-a[1])*t;
+    const ci = Math.round((x + 15) / g.CS), cj = Math.round((y + 15) / g.CS); if (ci < 0 || cj < 0 || ci >= g.W || cj >= g.H || !g.ok[cj*g.W + ci]) return false; } return true; }
+function findPath(kind, a, b){
+  if (kind === 'air') return [b.slice()];
+  const g = navGrid(kind), {CS, W, H, ok} = g, cell = p => [clamp(Math.round((p[0] + 15) / CS), 0, W-1), clamp(Math.round((p[1] + 15) / CS), 0, H-1)];
+  const near = c => { if (ok[c[1]*W + c[0]]) return c[1]*W + c[0]; for (let r = 1; r < 10; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++){
+    if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const i = c[0] + di, j = c[1] + dj; if (i >= 0 && j >= 0 && i < W && j < H && ok[j*W + i]) return j*W + i; } return -1; };
+  const s0 = near(cell(a)), t0 = near(cell(b)); if (s0 < 0 || t0 < 0) return null;
+  const gs = new Float32Array(W*H).fill(1e9), from = new Int32Array(W*H).fill(-1), shut = new Uint8Array(W*H), heap = [];
+  const hx = i => Math.hypot((i % W) - (t0 % W), ((i / W) | 0) - ((t0 / W) | 0));
+  const push = (f, i) => { heap.push([f, i]); let n = heap.length - 1; while (n > 0){ const p = (n - 1) >> 1; if (heap[p][0] <= heap[n][0]) break; [heap[p], heap[n]] = [heap[n], heap[p]]; n = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length){ heap[0] = last; let n = 0; for (;;){ const l = 2*n + 1, r = l + 1; let m = n;
+    if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === n) break; [heap[m], heap[n]] = [heap[n], heap[m]]; n = m; } } return top; };
+  gs[s0] = 0; push(hx(s0), s0);
+  while (heap.length){ const [, i] = pop(); if (shut[i]) continue; shut[i] = 1; if (i === t0) break; const x = i % W, y = (i / W) | 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++){ if (!di && !dj) continue; const nx = x + di, ny = y + dj; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const n = ny*W + nx; if (!ok[n] || shut[n] || (di && dj && (!ok[y*W + nx] || !ok[ny*W + x]))) continue;
+      const ng = gs[i] + (di && dj ? 1.414 : 1); if (ng < gs[n]){ gs[n] = ng; from[n] = i; push(ng + hx(n), n); } } }
+  if (!shut[t0]) return null;
+  const cells = []; for (let i = t0; i !== -1; i = from[i]) cells.unshift([(i % W) * CS - 15, ((i / W) | 0) * CS - 15]);
+  const pts = [a.slice()].concat(cells, [b.slice()]), out = []; let i = 0;   // pull the string tight: skip corners the unit can see past
+  while (i < pts.length - 1){ let j = pts.length - 1; while (j > i + 1 && !gridOK(g, pts[i], pts[j])) j--; out.push(pts[j]); i = j; }
+  return out;
+}
+const pathLen = (a, pts) => pts.reduce((s, p, i) => s + Math.hypot(p[0] - (i ? pts[i-1][0] : a[0]), p[1] - (i ? pts[i-1][1] : a[1])), 0);
+function routeLen(kind, a, b){ if (kind === 'air' || gridOK(navGrid(kind), a, b)) return Math.hypot(b[0]-a[0], b[1]-a[1]); const p = findPath(kind, a, b); return p ? pathLen(a, p) : Math.hypot(b[0]-a[0], b[1]-a[1]); }
+// move a unit d map units toward (tx, ty), round land if needed; true when it is there
+function steer(u, kind, tx, ty, d){
+  if (Math.hypot(tx - u.x, ty - u.y) <= d + 0.5){ u.x = tx; u.y = ty; u.path = null; return true; }
+  if (kind === 'air' || gridOK(navGrid(kind), [u.x, u.y], [tx, ty])){ u.path = null; return mv(u, tx, ty, d); }
+  if (!u.path || !u.pt || Math.hypot(u.pt[0] - tx, u.pt[1] - ty) > 15){ u.path = findPath(kind, [u.x, u.y], [tx, ty]); u.pt = [tx, ty]; if (!u.path) return mv(u, tx, ty, d); }
+  let rem = d; while (rem > 0 && u.path.length){ const p = u.path[0], L = Math.hypot(p[0] - u.x, p[1] - u.y);
+    if (L <= rem){ u.x = p[0]; u.y = p[1]; rem -= L; u.path.shift(); } else { u.x += (p[0] - u.x) / L * rem; u.y += (p[1] - u.y) / L * rem; rem = 0; } }
+  if (!u.path.length){ u.path = null; return Math.hypot(tx - u.x, ty - u.y) < 1; }
+  return false;
+}
+// ---------- per-seed variety: route, speed, escorts, where your units start, background traffic. Same seed, same case. ----------
+function varyRoute(C, vr){
+  const orig = [C.start].concat(C.path), n = orig.length;
+  for (let k = 0; k < 12; k++){ const amp = k < 7 ? 1 : 0.5, sh = [(vr() - .5) * 40 * amp, (vr() - .5) * 30 * amp];
+    const pts = orig.map((p, i) => { const w = i === n - 1 ? 0.12 : i === 0 ? 1 : 0.8;   // the end point barely moves: it is where the story happens
+      return [+(p[0] + (sh[0] + (vr() - .5) * 22 * amp) * w).toFixed(1), +(p[1] + (sh[1] + (vr() - .5) * 18 * amp) * w).toFixed(1)]; });
+    const leg = vr(), at = vr(), bend = vr();
+    if (leg < 0.5 && n >= 2){ const i = Math.floor(at * (n - 1)), a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, o = (bend - .5) * 0.6 * L;
+      pts.splice(i + 1, 0, [+((a[0] + b[0]) / 2 - dy / L * o).toFixed(1), +((a[1] + b[1]) / 2 + dx / L * o).toFixed(1)]); }
+    if (pts.every(p => passable('sea', p[0], p[1])) && pts.every((p, i) => !i || lineOK('sea', pts[i - 1], p))){ C.start = pts[0]; C.path = pts.slice(1); return true; } }
+  return false;
+}
+const COMP = {strait:{D:['cutter','trawler'], S:['fishing','trawler','cutter'], L:['fishing','fishing','trawler']}, narco:{D:['gofast','fishing'], S:['fishing','gofast'], L:['fishing','cargo']}};
+function varyCase(sc, seed, truth){
+  const vr = mulberry(hash(seed + '#VARY'));
+  sc.home = {}; for (const k in UNITS){ const h0 = UNITS[k].home, kd = ukind(k); let h = h0.slice();
+    for (let i = 0; i < 8; i++){ const q = [+(h0[0] + (vr() - .5) * 36).toFixed(1), +(h0[1] + (vr() - .5) * 30).toFixed(1)]; if (passable(kd, q[0], q[1])){ h = q; break; } } sc.home[k] = h; }
+  sc.traffic = TRAFFIC.map(t => ({...t, o:+vr().toFixed(3), v:+(t.v * (0.75 + vr() * 0.5)).toFixed(2)}));
+  sc.vmul = +(0.85 + vr() * 0.3).toFixed(3);
+  const pool = !TX.land && (COMP[PACK] || COMP.strait)[truth], nC = vr() < 0.35 ? 0 : vr() < 0.6 ? 1 : 2;
+  sc.comp = pool ? [...Array(nC)].map((_, i) => ({spr:pool[Math.floor(vr() * pool.length)], b:+(12 + vr() * 10).toFixed(1), s:(i ? -1 : 1) * +(6 + vr() * 8).toFixed(1)})) : [];
+  if (!TX.land && !sc.C.branches) sc.routeVaried = varyRoute(sc.C, vr);
+}
 // ---------- evidence ----------
 function probs(G){
   const p = {...priorOf(G)};
@@ -1542,7 +1630,7 @@ let SRC = {track:'AIS + radar history', p8:'P-8 patrol aircraft', sat:'Satellite
 function taskMin(id){ return TASKS[id] + ((GS && GS.lvl >= 3) ? 2 : 0); }
 function budget(G){ return G.lvl >= 5 ? 16 : G.lvl >= 3 ? 22 : 24; }
 function timeLeft(G){ return Math.max(0, budget(G) - G.t); }
-function acting(G){ return G.closed || !!G.res || !!G.busy || Object.values(G.units).some(u => u.st === 'out'); }
+function acting(G){ return G.closed || !!G.res || !!G.busy || Object.values(G.units).some(u => u.st === 'out' || u.st === 'go'); }
 const spent = (G, k) => !!(G.spent && G.spent[k]);
 const tooDear = (G, id) => !G.closed && taskMin(id) > timeLeft(G) + 1e-6;
 const blind = G => G.lvl >= 4 && !G.closed;
@@ -1569,6 +1657,7 @@ function step(dt){
   s.reps.forEach((rp, i) => { if (!G.repSeen[i] && t >= rp.t && !G.res){ G.repSeen[i] = 1; addFinding('rep-'+i, rp.title, rp.text, rp.w, 'SITREP'); if (G.tab !== 'intel') G.badge = 'intel'; } });
   if (s.may && !G.mayAsk && !G.closed && !G.res && t >= s.may.t && !envOf(G).storm && !spent(G, 'p8') && !(G.busy && G.busy.id === 'p8') && !G.done.p8){ G.mayAsk = true; G.modal = {type:'divert'}; tick(TX.mayTick); tone(660,.12,'square',.08); tone(660,.12,'square',.08,.2); buzz(60); }
   for (const k in UNITS) moveUnit(k, dt, c);
+  nearChecks(G, c, dt);
   if (!G.res){
     if (G.truth === 'D' && s.actT != null){
       if (G.decision === 'blockade' && s.xb && t >= s.crossT){ resolve('crossed'); tick(fmt(TX.crossTick || '{v} crossed the border before your teams reached it.', {v:s.C.vessel.name})); }
@@ -1588,21 +1677,35 @@ function ambushHit(G, c){ if (G.amb !== G.sc.C.real || !['frigate','cga'].every(
 function resolve(kind){ GS.res = {kind, t:GS.t}; dirty = true; }
 function mv(u, x, y, d){ const dx = x-u.x, dy = y-u.y, L = Math.hypot(dx,dy); if (L <= d + 1){ u.x = x; u.y = y; return true; } u.x += dx/L*d; u.y += dy/L*d; return false; }
 function speedOf(G, k){ return UNITS[k].speed * (envOf(G).storm ? (TX.land && k === 'frigate' ? 0.4 : 0.75) : 1); }
+const homeOf = (G, k) => (G.sc.home && G.sc.home[k]) || UNITS[k].home;
+const UOFF = {frigate:[0,16], cga:[-14,-14], destroyer:[16,-8]};
 function moveUnit(k, dt, c){
-  const G = GS, u = G.units[k], U = UNITS[k], sp = speedOf(G, k) * dt;
+  const G = GS, u = G.units[k], sp = speedOf(G, k) * dt, kd = ukind(k);
+  if (u.st === 'go'){ if (steer(u, kd, u.dest[0], u.dest[1], sp)){ u.st = 'post'; tick(UNITS[k].name + ' in position.'); dirty = true; } return; }
   if (u.st === 'out'){
-    if (u.wp){ if (mv(u, u.wp[0], u.wp[1], sp)){ u.wp = null; if (u.hold){ u.st = 'wait'; tick(UNITS[k].name + ' in position at the roadblock.'); dirty = true; } } return; }
-    const off = {frigate:[0,16], cga:[-14,-14], destroyer:[16,-8]}[k];
-    if (mv(u, c.x + off[0], c.y + off[1], sp)){ u.st = 'on'; arrive(k); }
-  } else if (u.st === 'on'){ const off = {frigate:[0,16], cga:[-14,-14], destroyer:[16,-8]}[k]; u.x = c.x + off[0]; u.y = c.y + off[1]; }
-  else if (u.st === 'ret'){ if (mv(u, U.home[0], U.home[1], sp)){ u.st = 'base'; dirty = true; } }
+    if (u.wp){ if (steer(u, kd, u.wp[0], u.wp[1], sp)){ u.wp = null; if (u.hold){ u.st = 'wait'; tick(UNITS[k].name + ' in position at the roadblock.'); dirty = true; } } return; }
+    const off = UOFF[k];
+    if (steer(u, kd, c.x + off[0], c.y + off[1], sp)){ u.st = 'on'; u.path = null; arrive(k); }
+  } else if (u.st === 'on'){ const off = UOFF[k]; u.x = c.x + off[0]; u.y = c.y + off[1]; }
+  else if (u.st === 'ret'){ const h = homeOf(G, k); if (steer(u, kd, h[0], h[1], sp)){ u.st = 'base'; dirty = true; } }
 }
-// the US destroyer starts east of Taiwan: it has to go round the island
-function routeOut(G, k){ const u = G.units[k]; u.st = 'out';
-  if (k === 'destroyer' && TX.dwp){ const c = cpos(G, G.t), W = TX.dwp; u.wp = c.y < W[0] ? P(W[1], W[2]) : P(W[3], W[4]); } }
-function etaOf(G, k){ const u = G.units[k], c = cpos(G, G.t); if (u.st === 'on' || u.st === 'wait') return 0; if (u.hold && u.wp) return Math.hypot(u.wp[0]-u.x, u.wp[1]-u.y) / speedOf(G, k);
-  let d = Math.hypot(c.x-u.x, c.y-u.y); if (k === 'destroyer' && u.st !== 'on' && TX.dwp){ const W = TX.dwp, w = c.y < W[0] ? P(W[1], W[2]) : P(W[3], W[4]); d = Math.hypot(w[0]-u.x, w[1]-u.y) + Math.hypot(c.x-w[0], c.y-w[1]); }
-  return d / speedOf(G, k); }
+// units go round land on their own (the pathfinder), so the destroyer east of Taiwan sails round the island
+function routeOut(G, k){ const u = G.units[k]; u.st = 'out'; u.path = null; u.dest = null; }
+function etaOf(G, k){ const u = G.units[k], c = cpos(G, G.t); if (u.st === 'on' || u.st === 'wait') return 0;
+  const tg = u.hold && u.wp ? u.wp : [c.x + UOFF[k][0], c.y + UOFF[k][1]];
+  return routeLen(ukind(k), [u.x, u.y], tg) / speedOf(G, k); }
+// player orders: before the decision you can move your own units anywhere they can go
+const canCmd = (G, k) => G && G.phase === 'play' && !G.closed && !G.res && !G.modal && G.units[k] && ['base', 'go', 'post', 'ret'].includes(G.units[k].st);
+function sendUnit(G, k, x, y){ const u = G.units[k], kd = ukind(k);
+  if (!passable(kd, x, y)){ tick(kd === 'ground' ? UNITS[k].name + ' can’t drive there.' : 'That is land: pick a spot at sea for the ' + UNITS[k].name + '.'); return false; }
+  u.st = 'go'; u.dest = [+x.toFixed(1), +y.toFixed(1)]; u.path = null; u.wp = null; u.hold = false; G.sel = null; G.paused = false;
+  tick(UNITS[k].name + ' under way to a new position.'); audit('MOVE: ' + UNITS[k].name + ' sent to a new position'); return true; }
+// how close your units sit to the contact: the frigate gets its close look, and anyone nearby is seen too
+function nearChecks(G, c, dt){
+  if (G.closed || G.res) return;
+  for (const k in G.units){ const u = G.units[k]; if (u.st !== 'go' && u.st !== 'post') continue; const d = Math.hypot(u.x - c.x, u.y - c.y);
+    if (k === 'frigate' && d < 26 && !G.done.close){ u.st = 'post'; u.dest = null; u.path = null; arrive('frigate'); tick(TX.inspTick); }
+    if (d < 40){ u.near = (u.near || 0) + dt; if (u.near >= 1){ u.near -= 1; addEsc(3, UNITS[k].name + ' sitting close to the contact'); } } else u.near = 0; } }
 function arrive(k){
   const G = GS;
   if (k === 'frigate' && !G.closed && !G.done.close){ G.done.close = true; const c = clueFor(G, 'close'); addFinding('close', c[0], c[1], c[2], SRC.close); markSrc(G, 'close'); addEsc(25, TX.closeEsc); G.badge = 'look'; }
@@ -1627,6 +1730,13 @@ const H = {
     const L = packsFor(); H.start({new:1, pack: L[Math.floor(Math.random() * L.length)].id}); },
   live(){ const Hh = HIST.live; if (!Hh || !canPlayHist('live')) return; usePack(Hh.pack); GS = freshState('HIST-live', 2); GS.hist = 'live'; tone(440,.12,'triangle'); gcEvent('case-start-live'); },
   acct(){ GS.modal = {type:'acct'}; },
+  usel(d){ const G = GS; if (!canCmd(G, d.u)){ if (G && G.closed && !G.res) tick('Orders are given: your units now follow the order.'); return; }
+    G.sel = G.sel === d.u ? null : d.u; if (G.sel && !G.selHint){ G.selHint = 1; tick('Now tap the map where the ' + UNITS[d.u].name + ' should go.'); } },
+  umove(d){ const G = GS, k = d.u; if (!canCmd(G, k)) return; sendUnit(G, k, clamp(+d.x, 2, 898), clamp(+d.y, 2, 468)); },
+  ucloser(d){ const G = GS, k = d.u; if (!canCmd(G, k)) return; const u = G.units[k], c = cpos(G, G.t), kd = ukind(k), a0 = Math.atan2(u.y - c.y, u.x - c.x);
+    for (let i = 0; i < 12; i++){ const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.5, x = c.x + Math.cos(a) * 32, y = c.y + Math.sin(a) * 32; if (passable(kd, x, y)){ sendUnit(G, k, x, y); return; } }
+    tick('No room near the contact for the ' + UNITS[k].name + '.'); },
+  uhome(d){ const G = GS, k = d.u; if (!canCmd(G, k) || G.units[k].st === 'base') return; const u = G.units[k]; u.st = 'ret'; u.path = null; u.dest = null; G.sel = null; G.paused = false; tick(UNITS[k].name + ' heading back to base.'); },
   start(d){ usePack(d.pack && canPlay(d.pack) ? d.pack : chosenPack()); const typed = !d.new && (d.seed || '').trim().toUpperCase().slice(0,24), p = typed ? null : pickSeed();
     GS = freshState(typed || p.seed, CR.sel); GS.dda = p ? p.dda : null; tone(440,.12,'triangle'); gcEvent('case-start'); },
   daily(d){ usePack('strait'); const day = (d && d.day) || today(), arch = day !== today(); if (!arch && CR.daily[day]) return; const seed = 'DAILY-'+day;
@@ -1650,7 +1760,7 @@ const H = {
     G.busy = {id, start:G.t, end:+(G.t + taskMin(id)).toFixed(2), label:TASKNAME[id]};
     audit('TASKED: ' + TASKNAME[id]);
   },
-  inspect(){ const G = GS, u = G.units.frigate; if (G.closed || u.st !== 'base' || G.done.close) return; routeOut(G, 'frigate'); tick(TX.inspTick); audit(TX.inspAudit); buzz(20); },
+  inspect(){ const G = GS, u = G.units.frigate; if (G.closed || !['base','go','post','ret'].includes(u.st) || G.done.close) return; routeOut(G, 'frigate'); tick(TX.inspTick); audit(TX.inspAudit); buzz(20); },
   divert(d){ const G = GS; if (G.may || !G.modal || G.modal.type !== 'divert') return;
     if (d.v === 'verify'){ if (G.mayV || G.busy || timeLeft(G) < 2) return; G.modal = null; G.busy = {id:'verify', start:G.t, end:+(G.t+2).toFixed(2), label:TX.mayCheck}; audit('Checking request from '+G.sc.may.boat); return; }
     if (d.v === 'send' && !(G.busy && G.busy.id === 'p8')){ G.may = 'sent'; G.spent.p8 = true; tick(TX.maySent); audit('ORDER: P-8 lent to '+G.sc.may.boat); }
@@ -1665,7 +1775,7 @@ const H = {
     G.modal = null; G.decision = d; G.decidedAt = G.t; G.closed = true; G.paused = false; G.busy = null; G.tab = 'case'; G.judge = judgement(G, d);
     tone(110,.35,'sine',.2); buzz(30); gcEvent('case-decided'); audit('DECISION: '+DEC[d].name);
     const want = d === 'blockade' ? ['frigate','cga','destroyer'] : d === 'shadow' ? ['frigate'] : [];
-    for (const k in UNITS){ const u = G.units[k]; if (want.includes(k)){ if (u.st === 'base' || u.st === 'ret') routeOut(G, k); } else if (u.st === 'out' || u.st === 'on') u.st = 'ret'; }
+    G.sel = null; for (const k in UNITS){ const u = G.units[k]; if (want.includes(k)){ if (['base','ret','go','post'].includes(u.st)) routeOut(G, k); } else if (u.st === 'out' || u.st === 'on' || u.st === 'go' || (d === 'break' && u.st === 'post')){ u.st = 'ret'; u.path = null; } }
     if (d === 'blockade' && G.sc.C.branches){ G.amb = m.j; const A = ambPt(G), off = {frigate:[0,10], cga:[-12,-8], destroyer:[12,-8]};
       for (const k of want){ const u = G.units[k]; u.wp = [A[0] + off[k][0], A[1] + off[k][1]]; u.hold = true; }
       audit('ROADBLOCK: ' + G.sc.C.branches[G.amb].n); }
@@ -1682,8 +1792,16 @@ const H = {
 };
 function randomSeed(){ const w = ['STRAIT','PENGHU','KINMEN','MATSU','TYPHOON','KUROSHIO','MEDIAN','BEACON','HARBOR','CABLE']; return w[Math.floor(Math.random()*w.length)]+'-'+(Math.floor(Math.random()*900)+100); }
 const LOGA = {open:1, live:1, acct:1, tag:1, pickJ:1, hist:1, pick:1, start:1, rnd:1, daily:1, task:1, inspect:1, divert:1, decide:1, newRun:1, replay:1, lvl:1, achs:1, help:1, doReset:1, doResetAll:1, copy:1, tab:1, speed:1, sound:1};
+function trkOf(G){ return G.trk = G.trk || {t0:Date.now(), tabs:{}, nClk:0, clk:[], acts:[], vw:innerWidth < 760 ? 'p' : 'd'}; }
+function trackAct(name, d){ const G = GS; if (!G || G.phase !== 'play' || ['close', 'cancel'].includes(name)) return; const T = trkOf(G);
+  if (name === 'tab') T.tabs[d.t] = (T.tabs[d.t] || 0) + 1;
+  const det = d.id || d.d || d.t || d.u || d.v || d.k || ''; if (T.acts.length < 250) T.acts.push({a:name, d:String(det).slice(0, 16), t:+G.t.toFixed(2), rt:Math.round((Date.now() - T.t0) / 1000), tab:G.tab}); }
+addEventListener('pointerdown', e => { const G = GS; if (!G || G.phase !== 'play') return; const T = trkOf(G); T.nClk++;
+  const el = e.target.closest && e.target.closest('[data-act],[data-u],svg.map,.tabs,.ticker,.chips'), lb = !el ? 'other' : el.dataset && el.dataset.act ? el.dataset.act + (el.dataset.id || el.dataset.t || el.dataset.u ? ':' + (el.dataset.id || el.dataset.t || el.dataset.u) : '') : el.dataset && el.dataset.u ? 'unit:' + el.dataset.u : el.matches('svg.map') ? 'map' : el.className.split(' ')[0];
+  if (T.clk.length < 300) T.clk.push([Math.round(e.clientX / innerWidth * 1000), Math.round(e.clientY / innerHeight * 1000), lb.slice(0, 20), Math.round((Date.now() - T.t0) / 1000)]); }, {capture:true, passive:true});
 function act(name, data){
   if (!H[name] || !GS) return;
+  try { trackAct(name, data || {}); } catch(e){}
   if (LOGA[name]) try { const d = data || {}, a = name === 'decide' ? GS.modal && GS.modal.d : d.id || d.v || d.t || d.n || ''; BWT.log(name + (a ? '-' + a : '')); } catch(e){}
   const before = GS.phase; H[name](data || {});
   save(); dirty = true;
@@ -1792,8 +1910,8 @@ function mapSVG(){
   const places = PLACES.map(p => { const q = P(p[1], p[2]); return `<rect x="${snap(q[0])-2}" y="${snap(q[1])-2}" width="4" height="4" fill="#b3c1d0"/>` + lab(q[0] + (p[3] === 'end' ? -6 : p[3] === 'start' ? 6 : 0), q[1] + (p[3] === 'middle' ? 16 : 4), p[0], '#b3c1d0', p[3], 11); }).join('');
   const seas = SEAP.map(s => { const q = P(s[1], s[2]); return lab(q[0], q[1], s[0], '#4f7a96', 'middle', 13); }).join('') + BIGL.map(s => { const q = P(s[1], s[2]); return lab(q[0], q[1], s[0], '#7FB6CC', 'middle', 22); }).join('');
   const m0 = MEDIAN[0], m1 = MEDIAN[1], ml = P(MEDLBL[0], MEDLBL[1]);
-  const traffic = TRAFFIC.map((s,i) => `<g id="tf${i}"><g transform="${S2}${s.b[0] < s.a[0] ? ' scale(-1,1)' : ''}">${sprImg(TX.trafSpr || 'cargo', '', false)}</g></g>`).join('');
-  const units = Object.keys(UNITS).map(k => `<line id="ul-${k}" stroke="#5FD3E6" stroke-width="2" stroke-dasharray="4 4" stroke-opacity=".85" visibility="hidden"/><g id="ug-${k}"><g transform="${S2}"><g id="uw-${k}"></g>${sprImg((TX.unitSpr || UNIT_SPR)[k], '', false)}</g>${lab(0, -20, UNITS[k].lbl, '#8FE6F8', 'middle', 10)}</g>`).join('');
+  const traffic = trafOf(G).map((s,i) => `<g id="tf${i}"><g transform="${S2}${s.b[0] < s.a[0] ? ' scale(-1,1)' : ''}">${sprImg(TX.trafSpr || 'cargo', '', false)}</g></g>`).join('');
+  const units = Object.keys(UNITS).map(k => `<line id="ul-${k}" stroke="#5FD3E6" stroke-width="2" stroke-dasharray="4 4" stroke-opacity=".85" visibility="hidden"/><polyline id="up-${k}" fill="none" stroke="#8FE6F8" stroke-width="2" stroke-dasharray="2 5" stroke-opacity=".9" visibility="hidden"/><g id="ug-${k}" data-u="${k}" class="uhit"><circle r="20" fill="#000" fill-opacity="0"/><g transform="${S2}"><g id="uw-${k}"></g>${sprImg((TX.unitSpr || UNIT_SPR)[k], '', false)}</g>${lab(0, -20, UNITS[k].lbl, '#8FE6F8', 'middle', 10)}</g>`).join('');
   const homes = TX.homes.map(h => lab(h[1], h[2], h[0], '#7FB6CC', h[3], 11)).join('');
   return `<svg class="map" viewBox="0 0 900 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${TX.mapLabel}" shape-rendering="crispEdges">
   <rect x="-200" y="-200" width="1300" height="900" fill="#10161D"/>
@@ -1805,6 +1923,8 @@ function mapSVG(){
   ${traffic}
   <polyline id="trail" fill="none" stroke="#ffc46b" stroke-opacity=".75" stroke-width="2" stroke-dasharray="4 4"/>
   <line id="satl" stroke="#8ff0b4" stroke-width="2" stroke-opacity=".0" stroke-dasharray="2 4"/><g id="satg" visibility="hidden">${lab(0, -10, 'SAT', '#8ff0b4', 'middle', 10)}<rect x="-6" y="-3" width="12" height="6" fill="#8ff0b4"/></g>
+  ${((G.sc && G.sc.comp) || []).map((m, i) => `<g id="cmp${i}"><g transform="scale(.36)">${sprImg(m.spr, '', false)}</g></g>`).join('')}
+  <circle id="usel" r="22" fill="none" stroke="#8FE6F8" stroke-width="2" stroke-dasharray="5 4" visibility="hidden"/>
   <g id="cg">
    <rect x="-24" y="-24" width="48" height="36" fill="none" stroke="#ffc46b" stroke-width="2"><animate attributeName="stroke-opacity" values=".9;0;.9" dur="1.6s" calcMode="discrete" keyTimes="0;.5;1" repeatCount="indefinite"/></rect>
    <g id="cbody"><g transform="${S2}"><g id="cwake"></g><g id="cspr">${sprImg('unknown')}</g></g></g>
@@ -1825,7 +1945,7 @@ function frame(){
   $('#trail').setAttribute('points', G.trail.map(p => p.join(',')).join(' ') + ' ' + c.x.toFixed(1) + ',' + c.y.toFixed(1));
   if (lowMo()){ $('#cg').setAttribute('transform', `translate(${snap(c.x)},${snap(c.y)})`);
     for (const k in UNITS){ const u = G.units[k]; $('#ug-'+k).setAttribute('transform', `translate(${snap(u.x)},${snap(u.y)})`); }
-    TRAFFIC.forEach((s,i) => { const p = trafficPos(s, G.t); $('#tf'+i).setAttribute('transform', `translate(${snap(p.x)},${snap(p.y)})`); }); }
+    trafOf(G).forEach((s,i) => { const p = trafficPos(s, G.t); $('#tf'+i).setAttribute('transform', `translate(${snap(p.x)},${snap(p.y)})`); }); placeExtras(G, G.t, c, cpos(G, G.t + 0.5)); }
   const sn = vesselKnown(G) ? STORIES[G.sc.story].spr : 'unknown', cs = $('#cspr');
   if (cs._n !== sn){ cs._n = sn; cs.innerHTML = sprImg(sn); }
   const rd = G.lvl >= 2 ? boardRead(G) : null, pp = rd ? rd.p : probs(G), bb = best(pp), sure = (rd ? rd.n > 0 : G.findings.some(f => domOf(f.key) !== 'R')) && pp[bb] >= 0.75;
@@ -1834,7 +1954,10 @@ function frame(){
   setTxt('#clabel', vesselKnown(G) ? C.vessel.name.replace(/ \(.*/, '') : 'CONTACT');
   for (const k in UNITS){ const u = G.units[k], l = $('#ul-'+k);
     if (u.st === 'out'){ const tg = u.wp ? {x:u.wp[0], y:u.wp[1]} : c; l.setAttribute('x1', u.x); l.setAttribute('y1', u.y); l.setAttribute('x2', tg.x); l.setAttribute('y2', tg.y); l.setAttribute('visibility', 'visible'); }
-    else l.setAttribute('visibility', 'hidden'); }
+    else l.setAttribute('visibility', 'hidden');
+    const pl = $('#up-'+k); if (pl){ if (u.st === 'go' || (u.st === 'ret' && u.path) || (u.st === 'out' && u.path)){ const tg = u.st === 'go' ? u.dest : u.st === 'ret' ? homeOf(G, k) : null;
+      const pts = [[u.x, u.y]].concat(u.path || [], tg && !(u.path || []).length ? [tg] : []); pl.setAttribute('points', pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')); pl.setAttribute('visibility', 'visible'); }
+      else pl.setAttribute('visibility', 'hidden'); } }
   const km = Math.round(distTW(c.x, c.y) * KM), side = sideOfMedian(c.x, c.y);
   let chips = `<span class="chip">${I(Ev.ic,12)} ${esc(Ev.name)}</span>`;
   chips += `<span class="chip ${side > 0 ? 'hot' : ''}">${I('flag',12)} ${TX.side[side > 0 ? 0 : 1]}</span>`;
@@ -1846,22 +1969,34 @@ function frame(){
   const pg = $('#pg'); if (pg && G.busy) pg.style.width = clamp((G.t-G.busy.start)/(G.busy.end-G.busy.start)*100, 0, 100) + '%';
   if (dirty){ dirty = false; renderPanel(); }
 }
+// escorts and the selection ring follow the contact / selected unit
+function placeExtras(G, vt, c, c2){
+  const dx = c2.x - c.x, dy = c2.y - c.y, L = Math.hypot(dx, dy); if (L > 0.05) AN.dir = [dx / L, dy / L]; const dr = AN.dir || [1, 0];
+  ((G.sc && G.sc.comp) || []).forEach((m, i) => { const g = $('#cmp' + i); if (!g) return; const x = c.x - dr[0] * m.b - dr[1] * m.s, y = c.y - dr[1] * m.b + dr[0] * m.s;
+    g.setAttribute('transform', `translate(${sm(x)},${sm(y)})`); g.firstElementChild.setAttribute('transform', `scale(.36) scale(${dr[0] < 0 ? -1 : 1},1)`); });
+  const ring = $('#usel'); if (ring){ const u = G.sel && G.units[G.sel]; if (u && !G.closed){ const g = $('#ug-' + G.sel), m = g && /translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute('transform') || '');
+    ring.setAttribute('cx', m ? m[1] : u.x); ring.setAttribute('cy', m ? m[2] : u.y); ring.setAttribute('visibility', 'visible'); } else ring.setAttribute('visibility', 'hidden'); }
+}
+const sm = v => Math.round(v * 2) / 2;
 function animMap(now){
   const G = GS; if (!$('svg.map')) return;
-  const f = clamp((now - AN.last) / 100, 0, 1), vt = G.t + f * AN.rate, fr = Math.floor(now / 140);
+  // AN.t0 / AN.rate describe the last simulation tick: draw everything at the same moment inside it, never ahead of it
+  const f = clamp((now - AN.last) / 100, 0, 1), vt = (AN.t0 != null ? AN.t0 : G.t) + f * (AN.rate || 0), fr = Math.floor(now / 140);
   const c = cpos(G, vt), c2 = cpos(G, vt + 0.5), dx = c2.x - c.x, sp = Math.hypot(dx, c2.y - c.y);
   if (Math.abs(dx) > 0.02) AN.face.k7 = dx < 0;
-  $('#cg').setAttribute('transform', `translate(${snap(c.x)},${snap(c.y)})`);
+  $('#cg').setAttribute('transform', `translate(${sm(c.x)},${sm(c.y)})`);
+  const tr = $('#trail'); if (tr) tr.setAttribute('points', G.trail.map(p => p.join(',')).join(' ') + ' ' + c.x.toFixed(1) + ',' + c.y.toFixed(1));
+  placeExtras(G, vt, c, c2);
   const bob = Math.floor(now / (envOf(G).storm ? 330 : 600)) % 4 < 2 ? 0 : 2;
   $('#cbody').setAttribute('transform', `translate(0,${bob}) scale(${AN.face.k7 ? -1 : 1},1)`);
   const cs = $('#cspr'), S = sprite(cs && cs._n || 'unknown'); setHTML('#cwake', sp > 0.4 ? wakeHTML(Math.round(S.w/2)*PXU, 5, fr) : '');
   for (const k in G.units){ const u = G.units[k], pv = AN.prev[k] || u, g = $('#ug-'+k); if (!g) continue;
     const jump = Math.hypot(u.x - pv.x, u.y - pv.y) > 60, x = jump ? u.x : pv.x + (u.x - pv.x) * f, y = jump ? u.y : pv.y + (u.y - pv.y) * f;
     if (Math.abs(u.x - pv.x) > 0.05) AN.face[k] = u.x < pv.x;
-    g.setAttribute('transform', `translate(${snap(x)},${snap(y)})`);
-    g.firstElementChild.setAttribute('transform', `${S2} scale(${AN.face[k] ? -1 : 1},1)`);
+    g.setAttribute('transform', `translate(${sm(x)},${sm(y)})`);
+    g.querySelector('g').setAttribute('transform', `${S2} scale(${AN.face[k] ? -1 : 1},1)`);
     const ln = $('#ul-'+k); if (ln && u.st === 'out'){ ln.setAttribute('x1', x); ln.setAttribute('y1', y); } }
-  TRAFFIC.forEach((s,i) => { const p = trafficPos(s, vt), g = $('#tf'+i); if (g) g.setAttribute('transform', `translate(${snap(p.x)},${snap(p.y)})`); });
+  trafOf(G).forEach((s,i) => { const p = trafficPos(s, vt), g = $('#tf'+i); if (g){ g.setAttribute('transform', `translate(${sm(p.x)},${sm(p.y)})`); g.setAttribute('opacity', Math.min(1, p.f / 0.05, (1 - p.f) / 0.05).toFixed(2)); } });
   // P-8 flies out and back while its check runs; the satellite sweeps across while it is retasked
   const pl = $('#plane'), b = G.busy;
   if (b && b.id === 'p8'){ const q = clamp((vt - b.start) / (b.end - b.start), 0, 1), home = TX.air, o = q < .5 ? q*2 : 2 - q*2;
@@ -1877,7 +2012,7 @@ function animMap(now){
 function animLoop(now){
   requestAnimationFrame(animLoop);
   if (!GS || GS.phase !== 'play' || lowMo()) return;
-  if (now - AN.fr < 33) return; AN.fr = now;
+  if (now - AN.fr < 15) return; AN.fr = now;
   try { animMap(now); } catch(e){}
 }
 if (typeof requestAnimationFrame === 'function') requestAnimationFrame(animLoop);
@@ -1885,6 +2020,15 @@ function setTxt(sel, v){ const el = $(sel); if (el && el.textContent !== v) el.t
 function setHTML(sel, v){ const el = $(sel); if (el && el._h !== v){ el.innerHTML = v; el._h = v; } }
 function flowState(G){ return {detect:true, track:!!(G.done.track || G.done.p8), ident:!!(G.done.registry || G.done.sigint || G.done.sat), intel:!!(G.done.humint || G.tabSeenIntel), decide:!!G.decision}; }
 const TABS = [['look','radar','Look'],['vessel','ship','Vessel'],['intel','doc','Intel'],['case','folder','Case'],['decide','scales','Decide']];
+function unitsCard(G){
+  if (G.closed) return '';
+  const ST = {base:'at base', go:'moving', post:'on station', out:'under way', on:'with the contact', ret:'returning', wait:'in position'};
+  const rows = Object.keys(UNITS).map(k => { const u = G.units[k], ok = canCmd(G, k), d = Math.round(Math.hypot(u.x - cpos(G, G.t).x, u.y - cpos(G, G.t).y) * KM);
+    return `<div class="urow${G.sel === k ? ' on' : ''}"><button class="alink2" data-act="usel" data-u="${k}"${ok ? '' : ' disabled'}><b>${esc(UNITS[k].lbl)}</b> ${esc(UNITS[k].name)}</button>
+      <span class="ust">${ST[u.st] || u.st} · ${d} km</span><span class="ubt"><button class="btn" data-act="ucloser" data-u="${k}"${ok ? '' : ' disabled'}>Close in</button><button class="btn" data-act="uhome" data-u="${k}"${ok && u.st !== 'base' ? '' : ' disabled'}>Base</button></span></div>`; }).join('');
+  return `<div class="card units"><div class="lbl"><span>Your units</span><span>${G.sel ? 'tap the map' : 'tap a unit'}</span></div>${rows}
+    <p class="mute xs" style="margin-top:6px">Tap a unit on the map (or drag it), then tap where it should go. They find their own way round ${TX.land ? 'rivers and the coast' : 'land'}. Moving takes time. Units already near the contact respond faster to your order${UNITS.frigate ? ', and the ' + esc(UNITS.frigate.name) + ' gets its close look when it reaches it' : ''}. But a unit sitting close is seen too: escalation rises.</p></div>`;
+}
 function climCard(G){
   const cl = CLIM[G.sc.clim];
   return `<div class="card"><div class="lbl"><span>${TX.climQ}</span><span class="flag ${cl.c}">${cl.n}</span></div>
@@ -1913,9 +2057,9 @@ function renderPanel(){
       ${task('p8','drone',TX.tP8[0],TX.tP8[1], {esc: E.drills ? 25 : 15, why: E.storm ? TX.grounded : spent(G,'p8') ? TX.lent : ''})}
       ${task('sat','sat','Move a satellite', E.cloud || E.dark ? 'Retask: radar only in these conditions' : 'Retask a satellite over it')}
       ${task('port','image',TX.tPort[0],TX.tPort[1])}
-      <button class="act wide ${G.done.close?'done':''} ${fs==='out'?'go':''}" data-act="inspect" ${G.closed || fs!=='base' || G.done.close ? 'disabled' : ''}><span class="ic">${I('ship',18)}</span><span class="nm">${TX.inspBtn}</span><span class="ds">${G.done.close ? 'Close look done' : fs==='out' ? 'Sailing… ' + Math.ceil(etaOf(G,'frigate')) + ' h' : 'Close look, about ' + Math.ceil(etaOf(G,'frigate')) + ' h away · +25 escalation on arrival'}</span></button>
+      <button class="act wide ${G.done.close?'done':''} ${fs==='out'?'go':''}" data-act="inspect" ${G.closed || !['base','go','post','ret'].includes(fs) || G.done.close ? 'disabled' : ''}><span class="ic">${I('ship',18)}</span><span class="nm">${TX.inspBtn}</span><span class="ds">${G.done.close ? 'Close look done' : fs==='out' ? 'Sailing… ' + Math.ceil(etaOf(G,'frigate')) + ' h' : 'Close look, about ' + Math.ceil(etaOf(G,'frigate')) + ' h away · +25 escalation on arrival'}</span></button>
     </div>`;
-    h += readCard(G);
+    h += unitsCard(G) + readCard(G);
   }
   if (G.tab === 'vessel'){
     if (!vesselKnown(G)) h += `<div class="card"><div class="lbl"><span>${TX.vTab || 'Vessel'}</span></div><p class="mute">${TX.vNone || 'Only a radar track so far. Replay its AIS track or get eyes on it (Look tab) to tie it to a ship in the records.'}</p></div>`;
@@ -2019,6 +2163,81 @@ let OUT = {
 };
 const supTxt = w => TX.sup(w);
 function judgement(G, d){ const p = probs(G); return HK.reduce((a,T) => a + p[T]*payOf(G, d, T), 0); }
+// ---------- the ideal operation procedure for this exact seed ----------
+// Replays the same case with full knowledge of the truth: which checks, in what order, the right order and the latest safe time to give it.
+const byTxt = I => I.bud != null && I.decBy >= I.bud - 0.1 ? 'before the clock runs out' : hhmm(I.decBy);
+const toolNm = k => k === 'close' ? (TX.closeTool || 'Close look') : (TASKNAME[k] || k);
+function idealPlan(G){
+  const G0 = freshState(G.seed, G.lvl || 1, null), sc = G0.sc, T = G0.truth, ti = HK.indexOf(T), E = envOf(G0), B = budget(G0);
+  G0.findings = []; let t = 0; const steps = [], avoid = Object.keys(sc.plant || {});
+  const addReps = upto => sc.reps.forEach((rp, i) => { if (rp.t <= upto && !G0.findings.some(f => f.key === 'rep-' + i)) G0.findings.push({key:'rep-' + i, w:rp.w, dm:0.5}); });
+  const cost = k => k === 'close' ? Math.max(1, etaOf(G0, 'frigate')) : TASKS[k] + ((G.lvl || 1) >= 3 ? 2 : 0);
+  const keys = Object.keys(TASKS).concat(['close']).filter(k => !(k === 'p8' && E.storm));
+  for (let n = 0; n < 7; n++){
+    addReps(t); const p0 = probs(G0)[T]; if (p0 >= 0.85 && steps.length >= 3) break;   // 3 clues minimum: fewer caps the rank at Lieutenant
+    let best = null;
+    for (const k of keys){ if (G0.findings.some(f => f.key === k)) continue;
+      if (k === 'registry' && !G0.findings.some(f => ['track','p8','close'].includes(f.key))) continue;
+      const h = cost(k); if (t + h > B - 1) continue; const c = clueFor(G0, k); if (!c) continue;
+      const dm = DIM[Math.min(2, domCount(G0)[domOf(k)])], rel = (sc.rel || {})[k] || 'B';
+      G0.findings.push({key:k, w:c[2], dm, rel}); const p1 = probs(G0)[T]; G0.findings.pop();
+      const esc = k === 'p8' ? (E.drills ? 25 : 15) : k === 'close' ? 25 : 0, val = (Math.log(p1) - Math.log(p0)) / h - (T !== 'L' ? esc * 0.002 : 0);
+      if ((p1 > p0 + 0.01 || steps.length < 3) && (!best || val > best.val)) best = {k, h, val, p1, c, dm, rel}; }
+    if (!best) break;
+    G0.findings.push({key:best.k, w:best.c[2], dm:best.dm, rel:best.rel});
+    const r = best.c[2][ti] / Math.max(...best.c[2].filter((_, i) => i !== ti));
+    steps.push({k:best.k, t:+t.toFixed(1), h:best.h, p:Math.round(best.p1 * 100), clue:best.c[0], r:+r.toFixed(1)});
+    t += best.h; }
+  addReps(t);
+  const dec = Object.keys(DEC).reduce((a, d) => payOf(G0, d, T) > payOf(G0, a, T) ? d : a, 'break');
+  let decBy = B;
+  if (T === 'D' && sc.actT != null){ const eta = dec === 'blockade' ? Math.max(etaOf(G0, 'frigate'), etaOf(G0, 'cga')) : 0; decBy = Math.min(B, +(sc.actT - eta - 0.5).toFixed(1));
+    if (sc.xb && sc.crossT != null) decBy = Math.min(decBy, +(sc.crossT - 0.5).toFixed(1)); }
+  return {v:1, truth:T, steps, dec, decAt:+Math.min(t, decBy).toFixed(1), decBy:+Math.max(0, decBy).toFixed(1), p:Math.round(probs(G0)[T] * 100), avoid, hrs:+t.toFixed(1), bud:B};
+}
+// every place this run left the ideal procedure, with the time, the tab and the reason
+function driftOf(G, I){
+  const out = [], ti = HK.indexOf(G.truth), acts = (G.trk && G.trk.acts) || [], when = k => acts.find(a => (a.a === 'task' && a.d === k) || (k === 'close' && (a.a === 'inspect' || a.a === 'ucloser')));
+  const at = a => a ? `${hhmm(a.t)} · ${TABN[a.tab] || a.tab || 'map'} tab` : '';
+  const ran = Object.keys(G.done).filter(k => G.done[k] && k !== 'verify');
+  for (const st of I.steps){ const a = when(st.k);
+    if (G.done[st.k]) out.push({c:'ok:' + st.k, good:1, t:a ? a.t : null, where:at(a), what:`${toolNm(st.k)}: on the ideal list`, why:`${st.clue}. It pointed to ${HN[G.truth]} (×${st.r}).`});
+    else out.push({c:'miss:' + st.k, t:st.t, where:`ideal at ${hhmm(st.t)} · Look/Intel`, what:`Skipped ${toolNm(st.k)}`, why:`${st.clue}. This was one of the strongest clues for ${HN[G.truth]} (×${st.r}).`}); }
+  for (const k of ran){ if (I.steps.some(s => s.k === k)) continue; const a = when(k), f = G.findings.find(x => x.key === k);
+    if (G.sc.plant && G.sc.plant[k]){ const w = G.sc.plant[k][2], to = HK[w.indexOf(Math.max(...w))];
+      out.push({c:'plant:' + k, t:a ? a.t : null, where:at(a), what:`Trusted a planted source: ${toolNm(k)}`, why:`This report was planted (source grade ${f ? f.rel : '?'}). It pushed you toward ${HN[to]}. A low grade is your cue to check it against another domain.`}); }
+    else { const c = clueFor(G, k), r = c ? c[2][ti] / Math.max(...c[2].filter((_, i) => i !== ti)) : 1;
+      if (r < 1.3) out.push({c:'waste:' + k, t:a ? a.t : null, where:at(a), what:`${toolNm(k)} told you little here`, why:`It cost ${k === 'close' ? 'the frigate’s trip' : taskMin(k) + ' h'} and barely separated the answers (×${r.toFixed(1)}).${k === 'p8' || k === 'close' ? ' It also raised escalation.' : ''}`}); } }
+  const dA = G.decidedAt;
+  if (!G.decision) out.push({c:'nodec', t:G.res ? G.res.t : G.t, where:'Decide tab', what:'No order given', why:`The ship acted first. Ideal: ${DEC[I.dec].name}, ${byTxt(I)}.`});
+  else if (G.decision !== I.dec) out.push({c:'wrong:' + G.decision + '>' + I.dec, t:dA, where:`${hhmm(dA)} · Decide tab`, what:`Ordered ${DEC[G.decision].name}; ideal was ${DEC[I.dec].name}`,
+    why:`The truth was ${HN[G.truth]}. ${I.steps[0] ? 'The clearest sign: ' + I.steps[0].clue + '.' : ''} ${DEC[I.dec].name} scores ${payOf(G, I.dec, G.truth)} against it, ${DEC[G.decision].name} ${payOf(G, G.decision, G.truth)}.`});
+  else out.push({c:'ok:dec', good:1, t:dA, where:`${hhmm(dA)} · Decide tab`, what:`Right order: ${DEC[G.decision].name}`, why:`It fits a ${HN[G.truth].toLowerCase()}.`});
+  if (G.decision && dA > I.decBy + 0.2) out.push({c:'late', t:dA, where:`${hhmm(dA)} · Decide tab`, what:'Decided too late', why:`The latest safe time was ${byTxt(I)}${G.truth === 'D' && I.dec === 'blockade' ? ': your ships needed that long to get in front of it' : ''}.`});
+  const nEv = G.findings.filter(f => f.w && domOf(f.key) !== 'R').length;
+  if (G.decision && nEv < 2 && I.steps.length >= 2) out.push({c:'early', t:dA, where:`${hhmm(dA)} · Decide tab`, what:'Decided on thin evidence', why:`Only ${nEv} check${nEv === 1 ? '' : 's'} before the order. The ideal run used ${I.steps.length} and still had time.`});
+  if ((G.esc || 0) >= 40){ const top = (G.escLog || []).slice().sort((a, b) => b[1] - a[1])[0]; out.push({c:'esc', t:null, where:'Map / Look tab', what:`Escalation reached ${Math.round(G.esc)}`, why:`Mostly from ${top ? top[0] : 'being seen'}. They noticed you, and a hostile side may act sooner.`}); }
+  out.sort((a, b) => (a.t ?? 99) - (b.t ?? 99));
+  const hit = I.steps.filter(s => G.done[s.k]).length, adh = Math.round((I.steps.length ? hit / I.steps.length : 1) * 45 + (G.decision === I.dec ? 40 : 0) + (G.decision && dA <= I.decBy + 0.2 ? 15 : 0));
+  return {items:out, adh};
+}
+const TABN = {look:'Look', vessel:'Vessel', intel:'Intel', case:'Case', decide:'Decide'};
+function trkSummary(G){ const T = G.trk || {}, I = G.ideal, D = G.drift;
+  return {v:1, vw:T.vw || '', clk:T.nClk || 0, tabs:T.tabs || {}, rt:T.t0 ? Math.min(86400, Math.round((Date.now() - T.t0) / 1000)) : 0,
+    heat:(T.clk || []).slice(0, 200).map(c => c[0] + ',' + c[1] + ',' + c[2]), acts:(T.acts || []).slice(0, 150).map(a => `${a.t}|${a.rt}|${a.a}|${a.d}|${a.tab}`),
+    moves:(T.acts || []).filter(a => a.a === 'umove' || a.a === 'ucloser').length, seed:G.seed,
+    adh:D ? D.adh : null, drift:D ? D.items.filter(x => !x.good).map(x => x.c).slice(0, 16) : [], ideal:I ? {dec:I.dec, steps:I.steps.map(s => s.k), decBy:I.decBy, hrs:I.hrs} : null}; }
+function idealCard(G){
+  const I = G.ideal, D = G.drift; if (!I || !D) return '';
+  const bad = D.items.filter(x => !x.good), good = D.items.filter(x => x.good);
+  const row = x => `<li class="${x.good ? 'ok' : 'no'}"><b>${x.good ? '✓' : '✗'} ${esc(x.what)}</b>${x.where ? `<small>${esc(x.where)}</small>` : ''}<span>${esc(x.why)}</span></li>`;
+  return `<div class="card ideal"><div class="lbl"><span>Your run vs the ideal procedure</span><span>${D.adh}% match</span></div>
+    <ol class="iproc">${I.steps.map(st => `<li class="${G.done[st.k] ? 'ok' : 'no'}"><time>${hhmm(st.t)}</time><b>${esc(toolNm(st.k))}</b><span>${G.done[st.k] ? 'you did this' : 'you skipped this'} · confidence ${st.p}%</span></li>`).join('')}
+      <li class="${G.decision === I.dec ? 'ok' : 'no'}"><time>${hhmm(I.decAt)}</time><b>Order: ${esc(DEC[I.dec].name)}</b><span>latest safe time: ${byTxt(I)}</span></li></ol>
+    ${bad.length ? `<h4 class="ihd">Where you drifted (${bad.length})</h4><ul class="idr">${bad.map(row).join('')}</ul>` : '<p class="ok sm">You followed the ideal procedure.</p>'}
+    ${good.length ? `<details class="igd"><summary>What you did right (${good.length})</summary><ul class="idr">${good.map(row).join('')}</ul></details>` : ''}
+    ${I.avoid.length ? `<p class="mute xs" style="margin-top:6px">Planted in this case: ${I.avoid.map(toolNm).join(', ')}. The ideal run never relies on them.</p>` : ''}</div>`;
+}
 function missedClue(G){
   const ti = HK.indexOf(G.truth), have = new Set(G.findings.map(f => f.key)), cand = [], E = envOf(G);
   for (const k of Object.keys(TASKS).concat(['close'])){ if (have.has(k) || (k === 'p8' && E.storm) || (G.sc.plant && G.sc.plant[k])) continue; const c = clueFor(G, k); if (!c) continue;
@@ -2097,6 +2316,7 @@ function endHTML(){
   return `${CLASSBAR}<div class="end">
    <div class="hero ${o.g?'good':'bad'}"><div class="grade rk ${o.g?'ok':'no'}"><span class="stars" aria-label="${STARN[sc.grade]} of 5 stars">${stars(sc.grade)}</span><small>${RANKN[sc.grade]}</small></div><h1>${esc(head)}</h1><p class="sm" style="margin-top:6px">${supTxt(o.sup)}</p></div>
    ${G.hist ? realCard(G) : ''}${rewardCard(G)}
+   ${idealCard(G)}
    ${callsCard(G)}
    <div class="card"><div class="lbl"><span>Score</span><span>${sc.s}/100</span></div><div class="sc">${sc.L.map(l => `<div><span>${esc(l[0])}</span><b class="${l[1]>0?'ok':l[1]<0?'no':'mute'}">${l[1]>0?'+':''}${l[1]}</b></div>`).join('')}</div></div>
    <div class="card"><div class="lbl"><span>Your decision</span><span>${hhmm(G.decidedAt ?? G.res.t)}</span></div>
@@ -2153,6 +2373,16 @@ document.addEventListener('click', e => {
   if (d.act === 'start'){ const inp = $('#seed'); d.seed = inp ? inp.value : ''; }
   act(d.act, d);
 });
+let MD = null;
+function toMap(svg, cx, cy){ const p = svg.createSVGPoint(); p.x = cx; p.y = cy; const m = svg.getScreenCTM(); return m ? p.matrixTransform(m.inverse()) : null; }
+document.addEventListener('pointerdown', e => { const svg = e.target.closest && e.target.closest('svg.map'); if (!svg || !GS || GS.phase !== 'play') return;
+  const ug = e.target.closest('[data-u]'); MD = {x:e.clientX, y:e.clientY, u:ug ? ug.dataset.u : null, svg}; });
+document.addEventListener('pointerup', e => { const m = MD; MD = null; if (!m || !GS || GS.phase !== 'play') return;
+  const moved = Math.hypot(e.clientX - m.x, e.clientY - m.y) > 14;
+  if (m.u && !moved){ act('usel', {u:m.u}); return; }
+  const k = m.u && moved ? m.u : GS.sel; if (!k) return;
+  const p = toMap(m.svg, e.clientX, e.clientY); if (p) act('umove', {u:k, x:p.x, y:p.y}); });
+document.addEventListener('pointercancel', () => { MD = null; });
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.hasAttribute && d.hasAttribute('data-audit') && GS) GS.auditOpen = d.open; }, true);
 document.addEventListener('keydown', e => {
   if (!GS) return;
@@ -2168,12 +2398,13 @@ addEventListener('pagehide', () => { if (GS) save(); });
 setInterval(() => {
   if (!GS || GS.phase !== 'play') return;
   if (!GS.paused && !GS.modal && acting(GS)){
-    const n = GS.closed ? 15 : GS.speed * 2;
-    AN.prev = {}; for (const k in GS.units) AN.prev[k] = {x:GS.units[k].x, y:GS.units[k].y}; AN.last = performance.now(); AN.rate = n*0.1;
+    const n = GS.closed ? 15 : GS.speed * 2, t0 = GS.t;
+    AN.prev = {}; for (const k in GS.units) AN.prev[k] = {x:GS.units[k].x, y:GS.units[k].y}; AN.last = performance.now();
     for (let i=0; i<n && GS.phase === 'play' && !GS.modal; i++) step(0.1);
+    AN.t0 = t0; AN.rate = +(GS.t - t0).toFixed(3);
     if (GS.modal) renderModal();
     if (GS.phase === 'end'){ save(); render(); return; }
-  } else { AN.rate = 0; AN.prev = {}; for (const k in GS.units) AN.prev[k] = {x:GS.units[k].x, y:GS.units[k].y};
+  } else { AN.rate = 0; AN.t0 = GS.t; AN.prev = {}; for (const k in GS.units) AN.prev[k] = {x:GS.units[k].x, y:GS.units[k].y};
     if (!GS.paused && !GS.modal && !GS.closed && !GS.res && timeLeft(GS) < 0.05){ GS.modal = {type:'decide', d:null, b:null, forced:true}; tick('Watch time is up. Decide now.'); renderModal(); } }
   frame();
   if (++ticks % 20 === 0) save();
@@ -3150,6 +3381,18 @@ const countBy = (arr, f) => { const m = {}; for (const x of arr){ const k = f(x)
 const sortE = m => Object.entries(m).sort((a, b) => b[1] - a[1]);
 const avgOf = arr => arr.length ? Math.round(arr.reduce((s, g) => s + (g.score || 0), 0) / arr.length) : '—';
 
+function heatSVG(G, vw){ const pts = []; for (const g of G) if (g.trk && g.trk.vw === vw) for (const c of g.trk.heat || []){ const [x, y] = c.split(','); pts.push([+x, +y]); }
+  if (!pts.length) return '<p class="mute xs">No taps recorded yet.</p>';
+  const W = vw === 'p' ? 100 : 160, H = vw === 'p' ? 200 : 100;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:${vw === 'p' ? 45 : 100}%;max-width:320px;background:var(--panel2);border:1px solid var(--line2)" role="img" aria-label="Where players tap">${pts.slice(0, 3000).map(p => `<circle cx="${(p[0] / 1000 * W).toFixed(1)}" cy="${(p[1] / 1000 * H).toFixed(1)}" r="1.6" fill="#ff6a5a" fill-opacity=".35"/>`).join('')}</svg><p class="mute xs">${pts.length} taps</p>`; }
+function procCards(G){ const T = G.filter(g => g.trk); if (!T.length) return `<section class="adm-card"><h3>Procedure and behaviour</h3><p class="mute">Recorded from now on: every finished case stores taps, tabs, actions and its drift from the ideal procedure.</p></section>`;
+  const dr = {}, tabs = {}, labs = {}; let clk = 0, adh = 0, nA = 0, rt = 0;
+  for (const g of T){ const t = g.trk; clk += t.clk || 0; rt += t.rt || 0; if (t.adh != null){ adh += t.adh; nA++; } for (const c of t.drift || []) dr[c] = (dr[c] || 0) + 1;
+    for (const k in t.tabs || {}) tabs[k] = (tabs[k] || 0) + t.tabs[k]; for (const c of t.heat || []){ const l = c.split(',')[2]; labs[l] = (labs[l] || 0) + 1; } }
+  return `${hlist('Where players drift from the ideal procedure', sortE(dr).slice(0, 12).map(([k, n]) => ({label:DRN(k), n, color:'var(--red)', note:pct(n, T.length) + ' of cases'})), 0, {empty:'No drift yet.', foot:`Average match with the ideal procedure: ${nA ? Math.round(adh / nA) : '—'}% · ${(clk / T.length).toFixed(1)} taps and ${dur(rt / T.length)} per case.`})}
+    ${hlist('Tab switches', sortE(tabs).map(([k, n]) => ({label:k, n, note:(n / T.length).toFixed(1) + ' per case'})), 0, {empty:'No tab switches yet.'})}
+    ${hlist('Most tapped', sortE(labs).slice(0, 12).map(([k, n]) => ({label:k, n})), 0, {empty:'No taps yet.'})}
+    <section class="adm-card"><h3>Where players tap</h3><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><p class="xs mute">Phone</p>${heatSVG(T, 'p')}</div><div style="flex:1;min-width:160px"><p class="xs mute">Desktop</p>${heatSVG(T, 'd')}</div></div></section>`; }
 function overview(V){
   const now = Date.now(), t0 = new Date(); t0.setHours(0,0,0,0); const today = t0.getTime();
   const G = V.games, L = V.logins, U = V.rows;
@@ -3199,6 +3442,7 @@ function overview(V){
       ${hlist('Conditions', sortE(byEnv).map(([k, n]) => ({label:envName(k), n, note:'avg score ' + avgOf(G.filter(g => g.env === k))})), G.length)}
       ${hlist('Case type', sortE(byMode).map(([k, n]) => ({label:{case:'Free case', daily:'Daily brief', archive:'Past daily brief'}[k] || k, n})), G.length)}
       ${hlist('Clearance level', sortE(byLvl).map(([k, n]) => ({label:k, n})), G.length)}
+      ${procCards(G)}
       ${hlist('Devices (players)', sortE(byDev).map(([k, n]) => ({label:k === 'phone' ? 'Phone / touch' : 'Desktop', n})), Object.values(byDev).reduce((a, b) => a + b, 0))}
     </div>`;
 }
@@ -3323,12 +3567,21 @@ function player(u){
     <h3 class="adm-sub">Logins, last 30 days (${u.lg.length})</h3>
     <ol class="alog">${u.lg.map(l => `<li><span>${when(msOf(l.at))}${l.os || l.tz ? ` <small class="mute">${h(connOf(l))}</small>` : ''}</span><time>${ago(msOf(l.at))}</time></li>`).join('') || '<li class="mute">None in the last 30 days.</li>'}</ol>`;
 }
+const DRN = c => { const [k, x] = c.split(':'); return k === 'miss' ? 'skipped ' + toolName(x) : k === 'waste' ? 'low-value ' + toolName(x) : k === 'plant' ? 'trusted planted ' + toolName(x)
+  : k === 'wrong' ? 'ordered ' + decName(x.split('>')[0]) + ' instead of ' + decName(x.split('>')[1]) : ({late:'decided too late', early:'decided on thin evidence', esc:'high escalation', nodec:'no order given'})[k] || c; };
+function runDetails(g){ const T = g.trk;
+  return `<details class="trail"><summary>Run details</summary>
+    <p class="xs mute">Seed ${h(T.seed || '')} · ${T.vw === 'p' ? 'phone' : 'desktop'} · ${T.rt ? dur(T.rt) : '—'} real time · ${T.clk} taps · tabs ${Object.entries(T.tabs || {}).map(([k, n]) => k + ' ' + n).join(', ') || '—'}</p>
+    ${T.ideal ? `<p class="xs">Ideal: ${T.ideal.steps.map(toolName).join(' → ') || 'no checks'} → ${h(decName(T.ideal.dec))} by ${T.ideal.decBy} h</p>` : ''}
+    ${(T.drift || []).length ? `<p class="xs no">Drift: ${T.drift.map(DRN).map(h).join(' · ')}</p>` : '<p class="xs ok">No drift from the ideal procedure.</p>'}
+    <ol>${(T.acts || []).map(a => { const [t, rt, n, d, tab] = a.split('|'); return `<li><time>${t} h · ${rt}s</time>${h(n)}${d ? ' ' + h(d) : ''} <span class="mute">(${h(tab)})</span></li>`; }).join('')}</ol></details>`; }
 function caseList(G, names){
   return `<ul class="adm-cases">${G.slice(0, 150).map(g => `<li>
     <div class="c-1"><span class="g stars" title="${h(RANKN[g.grade] || '')}">${STARN[g.grade] ? STARN[g.grade] + '★' : '—'}</span><b>${h(g.score)}</b>${names ? `<button class="alink2" data-adm="sel" data-uid="${h(g.uid)}">${h(g.name)}</button>` : '<span></span>'}<time>${when(msOf(g.at))}</time></div>
     <div class="c-2">${h(storyName(g.story))} <em>· really ${h(truthName(g.truth, g.pack))}</em></div>
     <div class="c-3"><span class="${g.right ? 'ok' : 'no'}">${g.right ? '✓' : '✗'} ${h(decName(g.dec, g.pack))}</span><span style="color:${outGood(g.out) ? 'var(--green)' : 'var(--red)'}">${h(outName(g.out, g.pack))}</span></div>
-    <div class="c-4"><span>${h(packName(g.pack))}</span><span>${h(envName(g.env, g.pack))}</span><span>${(g.tools || []).length} checks</span><span>decided ${g.dAt >= 0 ? 'at ' + g.dAt + ' h' : 'never'}</span><span>escalation ${h(g.esc)}</span><span>${mins(g.secs)}</span><span>${h({case:'free case', daily:'daily brief', archive:'past brief'}[g.mode] || g.mode)}</span>${g.device ? `<span>${h(g.device)}</span>` : ''}${g.diff != null ? `<span>difficulty ${Math.round(g.diff*100)}</span>` : ''}${g.combo ? `<span>combo ${g.combo}</span>` : ''}</div>
+    <div class="c-4"><span>${h(packName(g.pack))}</span><span>${h(envName(g.env, g.pack))}</span><span>${(g.tools || []).length} checks</span><span>decided ${g.dAt >= 0 ? 'at ' + g.dAt + ' h' : 'never'}</span><span>escalation ${h(g.esc)}</span><span>${mins(g.secs)}</span><span>${h({case:'free case', daily:'daily brief', archive:'past brief'}[g.mode] || g.mode)}</span>${g.device ? `<span>${h(g.device)}</span>` : ''}${g.diff != null ? `<span>difficulty ${Math.round(g.diff*100)}</span>` : ''}${g.combo ? `<span>combo ${g.combo}</span>` : ''}${g.trk ? `<span>procedure ${g.trk.adh ?? '—'}%</span><span>${g.trk.clk} taps</span>${g.trk.moves ? `<span>${g.trk.moves} unit moves</span>` : ''}` : ''}</div>
+    ${g.trk ? runDetails(g) : ''}
   </li>`).join('') || '<li class="mute">No finished cases yet.</li>'}</ul>${G.length > 150 ? `<p class="mute xs">Showing the latest 150 of ${G.length}. Export CSV for all of them.</p>` : ''}`;
 }
 function cases(V){
@@ -3459,8 +3712,8 @@ function exportCSV(kind){
     ...V.rows.map(r => [r.name, r.uid, iso(r.joined), iso(r.seen), r.nLog, r.nSess, r.actT, r.idleT, r.nCase, r.starts, r.avg ?? '', RANKN[r.best] || '', r.right, r.sk ?? '', r.bestCombo, r.device || '', r.on ? 'yes' : 'no'])]);
   else if (kind === 'sessions') download(`border-watch-sessions-${d}.csv`, [['opened_at','last_active','player','account_id','length_s','active_s','idle_s','away_s','cases_started','cases_finished','skill','combo','device','system','browser','time_zone','language','visit_no','referrer','screen_w','actions'],
     ...V.sessions.map(x => [iso(x.open || x.start), iso(x.end), x.name, x.uid, Math.round(Math.max(0, (x.end - (x.open || x.start)) / 1000)), x.act, x.idle, x.hid, x.cs, x.cf, x.sk, x.combo, x.dev, x.os || '', x.br || '', x.tz || '', x.lang || '', x.n, x.ref, x.w, (x.ev || []).join(' ')])]);
-  else download(`border-watch-cases-${d}.csv`, [['finished_at','player','account_id','operation','situation','truth','order','right_call','outcome','rank','stars','score','condition','pressure','clearance','mode','checks','checks_used','game_hours','decided_at_h','escalation','real_seconds','chip_weeks_lost','device','difficulty','target','chosen_by','skill_after','combo_after'],
-    ...V.games.map(g => [iso(msOf(g.at)), g.name, g.uid, packName(g.pack), storyName(g.story), truthName(g.truth, g.pack), decName(g.dec, g.pack), g.right ? 'yes' : 'no', outName(g.out, g.pack), RANKN[g.grade] || '', STARN[g.grade] || '', g.score, envName(g.env, g.pack), ['Calm','Tense','Hot'][g.clim] || g.clim, g.lvl, g.mode, (g.tools || []).length, (g.tools || []).join(' '), g.hrs, g.dAt, g.esc, g.secs, g.sup, g.device || '', g.diff ?? '', g.tgt ?? '', g.why || '', g.sk ?? '', g.combo ?? ''])]);
+  else download(`border-watch-cases-${d}.csv`, [['finished_at','player','account_id','operation','situation','truth','order','right_call','outcome','rank','stars','score','condition','pressure','clearance','mode','checks','checks_used','game_hours','decided_at_h','escalation','real_seconds','chip_weeks_lost','device','difficulty','target','chosen_by','skill_after','combo_after','procedure_match','ideal_order','ideal_checks','drift','taps','tabs','unit_moves','seed'],
+    ...V.games.map(g => [iso(msOf(g.at)), g.name, g.uid, packName(g.pack), storyName(g.story), truthName(g.truth, g.pack), decName(g.dec, g.pack), g.right ? 'yes' : 'no', outName(g.out, g.pack), RANKN[g.grade] || '', STARN[g.grade] || '', g.score, envName(g.env, g.pack), ['Calm','Tense','Hot'][g.clim] || g.clim, g.lvl, g.mode, (g.tools || []).length, (g.tools || []).join(' '), g.hrs, g.dAt, g.esc, g.secs, g.sup, g.device || '', g.diff ?? '', g.tgt ?? '', g.why || '', g.sk ?? '', g.combo ?? '', g.trk ? g.trk.adh ?? '' : '', g.trk && g.trk.ideal ? g.trk.ideal.dec : '', g.trk && g.trk.ideal ? g.trk.ideal.steps.join(' ') : '', g.trk ? (g.trk.drift || []).join(' ') : '', g.trk ? g.trk.clk : '', g.trk ? JSON.stringify(g.trk.tabs || {}) : '', g.trk ? g.trk.moves || 0 : '', g.trk ? g.trk.seed || '' : ''])]);
 }
 box.addEventListener('click', e => {
   const el = e.target.closest('[data-adm]'); if (!el || mode !== 'admin' || el.disabled) return; e.preventDefault();
