@@ -176,7 +176,7 @@ svg.graph text{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;pointer-ev
 .ideal .iproc time{grid-row:span 2;font:600 13px var(--mono);color:var(--dim)}.ideal .iproc li span{font-size:13px;color:var(--mute)}.ideal .iproc li.ok b{color:var(--green)}.ideal .iproc li.no b{color:var(--red)}
 .ideal .ihd{margin:10px 0 4px;font-size:14px}.ideal .idr{list-style:none;margin:0;padding:0}.ideal .idr li{padding:8px 0;border-bottom:1px solid var(--line2);display:flex;flex-direction:column;gap:2px}
 .ideal .idr li b{font-size:14px}.ideal .idr li.no b{color:var(--red)}.ideal .idr li.ok b{color:var(--green)}.ideal .idr small{color:var(--dim);font:600 12px var(--mono)}.ideal .idr span{font-size:13.5px;color:var(--mute)}
-.ideal .igd summary{cursor:pointer;margin-top:8px;color:var(--acc);font-size:14px}
+.ideal .iproc li.na b,.ideal .idr li.na b{color:var(--dim)}.ideal .idr li.alt b{color:var(--acc)}.ideal .igd summary{cursor:pointer;margin-top:8px;color:var(--acc);font-size:14px}
 .stars{color:var(--amber);letter-spacing:2px;white-space:nowrap}
 .cf{min-width:0}.cf div{min-width:0;overflow:hidden}.cf div b.stars{font:400 clamp(9px,2.6vw,15px)/1.4 system-ui,sans-serif!important;letter-spacing:0;color:var(--amber)!important;text-shadow:none}.cf div.best b.stars{color:#72CA9B!important}
 .grade{font:700 40px var(--mono);float:right;margin-left:10px;line-height:1;padding:6px 10px;border-radius:3px;background:var(--panel2)}
@@ -826,6 +826,11 @@ track:`............|.........##.|........#..#|........#..#|.........##.|....##..
 radio:`.........#..|........#...|.......#....|.##########.|#..........#|#.###..##..#|#.#.#.#..#.#|#.###.#..#.#|#......##..#|#..........#|.##########.|............`,
 drone:`............|.###....###.|#...#..#...#|#.#.#..#.#.#|#...#..#...#|.###.##.###.|....####....|.###.##.###.|#...#..#...#|#.#.#..#.#.#|#...#..#...#|.###....###.`,
 id:`............|############|#..........#|#.##..####.#|#.##.......#|#.##..###..#|#####......#|#.....####.#|#..........#|############|............|............`,
+truck:`............|............|.#######....|.#.....#....|.#.....####.|.#.....#..#.|.#.....#..##|.#.....#...#|############|..##....##..|..##....##..|............`,
+balloon:`....####....|..##....##..|..#......#..|.#........#.|.#........#.|..#......#..|..##....##..|....####....|....#..#....|....####....|....#..#....|....####....`,
+heli:`.##########.|......#.....|....#####...|#...#...###.|##.##......#|.###.......#|...#########|.....#..#...|...########.|............|............|............`,
+plane:`.....##.....|.....##.....|.....##.....|....####....|..########..|############|##...##...##|.....##.....|.....##.....|....####....|...##..##...|............`,
+elephant:`............|...######...|..#......###|.##.......##|.#......#..#|.#.........#|.#.......#.#|.#..##..#.##|.#.#..#.#..#|.###..###.##|............|............`,
 ship:`............|......#.....|......#.....|....####....|...#....#...|..########..|############|.#........#.|..#......#..|...######...|............|............`,
 graph:`.##......##.|#..#....#..#|#..######..#|.##......##.|..#......#..|...#....#...|....#..#....|.....##.....|....#..#....|....#..#....|.....##.....|............`,
 people:`............|..##....##..|.#..#..#..#.|.#..#..#..#.|..##....##..|............|.####..####.|#....##....#|#....##....#|#....##....#|............|............`,
@@ -925,7 +930,7 @@ const XPG = {A:100, B:60, C:35, D:15, F:5};
 const DIRS = {
   silence: {n:'Radio silence', d:'No signals intercepts.', x:.15, at:6},
   mole:    {n:'Mole in the network', d:'One more planted clue every case.', x:.2, at:8},
-  grounded:{n:'Grounded', d:'No patrol aircraft.', x:.1, at:10},
+  grounded:{n:'Grounded', d:'Your aircraft or drone stays on the ground.', x:.1, at:10},
   scrutiny:{n:'Under scrutiny', d:'Escalation counts double.', x:.15, at:12},
   blind:   {n:'No intel picture', d:'You never see which checks are dark.', x:.1, at:15},
   slow:    {n:'Overstretched', d:'Every check takes 1 h longer.', x:.2, at:18},
@@ -940,9 +945,9 @@ const rankOf = L => RANKS.filter(r => L >= r[0]).pop()[1];
 const ACH = {
   first:  ['First watch', 'Finish a case.'],
   all3:   ['Seen it all', 'Solve a hostile op, a pressure probe and a routine case.'],
-  stopped:['Line held', 'Stop a hostile operation with a blockade.'],
-  documented:['Camera, not cannon', 'Expose a pressure probe by shadowing it.'],
-  light:  ['Just a ship', 'Break contact with a routine ship.'],
+  stopped:['Line held', 'Stop a hostile operation in time.'],
+  documented:['Camera, not cannon', 'Expose a probe, scout or decoy by following it.'],
+  light:  ['Nothing to see', 'Let harmless traffic go on its way.'],
   calm:   ['Cool head', 'Reach General (5 stars) with escalation under 20.'],
   daily:  ['Daily watch', 'Finish a daily brief.'],
   lvl5:   ['Clearance 5', 'Unlock the top clearance.'],
@@ -1051,7 +1056,7 @@ function recordCase(G){
     diff:dif, tgt:G.dda ? G.dda.t : -1, why:G.dda ? G.dda.why : 'fixed', sk:CR.sk, combo:CR.combo, pack:G.pack || 'strait'}); } catch(e){}
 }
 function usedTools(G){
-  const m = {track:'🛰️', p8:'✈️', sat:'📷', sigint:'📻', registry:'🔍', humint:'🤝', port:'🏗️', close:'🚢', spec:'🎯'};
+  const m = {track:'🛰️', p8:'✈️', sat:'📷', sigint:'📻', registry:'🔍', humint:'🤝', port:'🏗️', close:'🚢', spec:'🎯'}; if (TX.land) Object.assign(m, {p8:TX.p8Ic === 'heli' ? '🚁' : TX.p8Ic === 'drone' ? '🛸' : '✈️', sat:'🛰️', track:TX.flies ? '📡' : '👣', port:'📹', close:'🚁'});
   return Object.keys(m).filter(k => G.done[k]).map(k => m[k]).join('');
 }
 // ---- Daily challenge: one shared case a day, built from the news when there is a fitting story ----
@@ -1525,7 +1530,7 @@ function freshState(seed, lvl=1, daily=null, dir=[]){
     sc.intel.dark = pool.slice(0, ir() < 0.25 ? 1 : 2); sc.intel.hot = pool[3]; }
   sc.plant = {}; sc.rel = TX.spec ? {close:'A', spec:'A'} : {close:'A'};
   { const dr = mulberry(hash(seed + '#DECEIVE')), hist = /^HIST-/.test(seed), f = ([0, .5, 1, 1.15, 1.35, 1.35][lvl] || 1) * (dir.includes('mole') ? 1.8 : 1), cap = (lvl >= 4 ? 3 : 2) + (dir.includes('mole') ? 1 : 0);
-    const PR = {track: ENVS[E].jam ? .35 : .1, p8:.05, sat:.1, sigint:.2, registry:.2, humint:.3, port:.2}, others = STORY_KEYS.filter(k => STORIES[k].cat !== truth); let n = 0;
+    const PR = {track: ENVS[E].jam ? .35 : .1, p8:.05, sat:.1, sigint:.2, registry:.2, humint:.3, port:.2}, foot = k => /^(mules|walkers|party|cattle)$/.test(STORIES[k].spr), oth0 = STORY_KEYS.filter(k => STORIES[k].cat !== truth), oth1 = TX.land && !hist ? oth0.filter(k => foot(k) === foot(story)) : oth0, others = oth1.length ? oth1 : oth0; let n = 0;
     if (TX.spec && !TX.specTrust) PR.spec = .2;
     for (const k of Object.keys(PR)){ const roll = dr(), pick = dr(), rr = dr();
       if (!hist && n < cap && others.length && roll < PR[k] * f){ const rb = mulberry(hash(seed + '#PL' + k)), oc = STORIES[others[Math.floor(pick * others.length)]].build(rb, q => String(Math.floor(rb()*10**q)).padStart(q,'0'));
@@ -1736,8 +1741,9 @@ function varyView(sc, seed){
     else for (let k = 0; k < 12; k++){ const z = [+(at[0] + (xr() - .5) * 220).toFixed(1), +(at[1] + (xr() - .5) * 160).toFixed(1), pick(50, 90), pick(30, 60)];
       if (!onLand(z[0], z[1]) && !onLand(z[0] + z[2], z[1] + z[3])){ wx.zone = z; break; } } }
 }
+const windTxt = kn => TX.land ? Math.round(kn * 1.852) + ' km/h' : kn + ' kn';
 function wxLine(G){ const w = G.sc.wx, E = envOf(G); if (!w) return '';
-  return `Starts ${hhmm(0)} · wind ${compass(w.wd)} ${w.kn} kn · ${TX.land ? (w.kn > 30 ? 'trees down on the roads' : 'roads ' + (E.storm ? 'muddy' : 'dry')) : 'sea state ' + w.sea} · visibility ${w.vis} km`; }
+  return `Starts ${hhmm(0)} · wind ${compass(w.wd)} ${windTxt(w.kn)} · ${TX.flies ? 'air ' + (w.kn > 30 || E.storm ? 'very rough' : 'steady') : TX.land ? (w.kn > 30 ? 'trees down on the roads' : 'roads ' + (E.storm ? 'muddy' : 'dry')) : 'sea state ' + w.sea} · visibility ${w.vis} km`; }
 const WXC = {};
 function wxLayers(G){
   const w = G.sc && G.sc.wx; if (!w) return {low:'', high:''};
@@ -1781,9 +1787,25 @@ const DIM = [1, 0.6, 0.35];
 function domCount(G){ const n = {K:0, C:0, I:0, S:0}; G.findings.forEach(f => { const d = domOf(f.key); if (f.w && d !== 'R') n[d]++; }); return n; }
 const REL = {A:'reliable', B:'usually reliable', C:'fairly reliable', D:'not usually reliable', E:'unreliable'}, RELW = {A:1, B:.85, C:.6, D:.35, E:.2};
 function markSrc(G, key){ const f = G.findings.find(x => x.key === key); if (f){ f.rel = (G.sc.rel || {})[key] || 'B'; f.pl = !!(G.sc.plant && G.sc.plant[key]); } }
+// The aircraft/drone and the close look see the same thing with their own eyes: the second one counts 60% at most.
+const EYES = ['p8', 'close'], otherEye = k => k === 'p8' ? 'close' : k === 'close' ? 'p8' : null;
+const seenBy = (G, k) => { const o = otherEye(k); return !!o && G.findings.some(f => f.key === o && f.w) && intelOf(G, o) >= 0; };
+function dmFor(G, key, w){ const d = domOf(key), dm = !w ? 1 : d === 'R' ? 0.5 : DIM[Math.min(2, domCount(G)[d])]; return w && seenBy(G, key) ? Math.min(dm, 0.6) : dm; }
+// Enough evidence = 3 checks, or 2 from different domains that leave little doubt (90% sure of one answer) when the order is given.
+const nChecks = G => G.findings.filter(f => domOf(f.key) !== 'R').length;
+const atOrder = G => G.decidedAt == null ? G.findings : G.findings.filter(f => f.t <= G.decidedAt + 1e-6);
+function conclusive(G, F = atOrder(G)){ const ks = F.filter(f => f.w && domOf(f.key) !== 'R').map(f => f.key), dom = new Set(ks.filter(k => !(k === 'close' && ks.includes('p8'))).map(domOf));
+  return dom.size >= 2 && Math.max(...Object.values(probs({...G, findings:F}))) >= 0.9; }
+const enough = G => nChecks(G) >= 3 || conclusive(G);
+// what one check did, or would have done, to your confidence in the right answer
+function evLine(G){ const o = {}; let F = []; G.findings.slice().reverse().forEach(f => { const a = probs({...G, findings:F})[G.truth]; F = F.concat(f); o[f.key] = {a, b:probs({...G, findings:F})[G.truth], t:f.t}; }); return o; }
+function whatIf(G, k, F = atOrder(G)){ const c = clueFor(G, k); if (!c) return null; const G1 = {...G, findings:F}, f = {key:k, w:c[2], dm:dmFor(G1, k, c[2]), rel:((G.sc.rel || {})[k]) || 'B'};
+  return {a:probs(G1)[G.truth], b:probs({...G, findings:F.concat(f)})[G.truth], f}; }
+const pct = x => clamp(Math.round(x * 100), 1, 99) + '%';
+const costOf = (G, k) => k === 'close' ? `the ${TX.frigShort}’s trip and +${escOf('close')} escalation` : taskMin(k) + ' h' + (k === 'p8' ? ` and +${escOf('p8', envOf(G))} escalation` : '');
 function addFinding(key, title, text, w, src){
   if (GS.findings.some(f => f.key === key)) return;
-  const d = domOf(key), dm = !w ? 1 : d === 'R' ? 0.5 : DIM[Math.min(2, domCount(GS)[d])];
+  const dm = dmFor(GS, key, w);
   GS.findings.unshift({key, t:GS.t, title, text, w, src, dm}); tick(title);
 }
 // escalation (HoI4 world tension): the other side reacts to how loudly you watch
@@ -2172,9 +2194,9 @@ function frame(){
       const pts = [[u.x, u.y]].concat(u.path || [], tg && !(u.path || []).length ? [tg] : []); pl.setAttribute('points', pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')); pl.setAttribute('visibility', 'visible'); }
       else pl.setAttribute('visibility', 'hidden'); } }
   const km = Math.round(distTW(c.x, c.y) * KM), side = sideOfMedian(c.x, c.y);
-  let chips = `<span class="chip">${I(Ev.ic,12)} ${esc(Ev.name)}${G.sc.wx && !G.hist ? ' · ' + compass(G.sc.wx.wd) + ' ' + G.sc.wx.kn + ' kn' : ''}</span>`;
+  let chips = `<span class="chip">${I(Ev.ic,12)} ${esc(Ev.name)}${G.sc.wx && !G.hist ? ' · ' + compass(G.sc.wx.wd) + ' ' + windTxt(G.sc.wx.kn) : ''}</span>`;
   if (TX.side[0] !== TX.side[1]) chips += `<span class="chip ${side > 0 ? 'hot' : ''}">${I('flag',12)} ${TX.side[side > 0 ? 0 : 1]}</span>`;
-  chips += `<span class="chip ${km < 45 ? 'hot' : ''}">${I('ship',12)} ${TX.near} ${km} km</span>`;
+  chips += `<span class="chip ${km < 45 ? 'hot' : ''}">${I(TX.nearIc || 'ship',12)} ${TX.near} ${km} km</span>`;
   if (TX.geoSrc) chips += '<span class="chip">Map © OpenStreetMap contributors</span>';
   if (G.esc) chips += `<span class="chip ${G.esc >= 40 ? 'hot' : ''}">escalation ${G.esc}</span>`;
   if (G.units.frigate.st === 'out' && !G.closed) chips += `<span class="chip">${TX.frigShort} ${Math.ceil(etaOf(G, 'frigate'))} h</span>`;
@@ -2260,6 +2282,8 @@ if (typeof requestAnimationFrame === 'function') requestAnimationFrame(animLoop)
 function setTxt(sel, v){ const el = $(sel); if (el && el.textContent !== v) el.textContent = v; }
 function setHTML(sel, v){ const el = $(sel); if (el && el._h !== v){ el.innerHTML = v; el._h = v; } }
 function flowState(G){ return {detect:true, track:!!(G.done.track || G.done.p8), ident:!!(G.done.registry || G.done.sigint || G.done.sat), intel:!!(G.done.humint || G.tabSeenIntel), decide:!!G.decision}; }
+const footSpr = G => { const x = (STORIES[G.sc.story] || {}).spr; return /^(mules|walkers|party)$/.test(x) ? 'Group' : x === 'cattle' ? 'Herd' : null; };
+const vTab = G => (TX.land && !TX.flies && vesselKnown(G) && footSpr(G)) || TX.vTab || 'Vessel', vIc = () => TX.vIc || 'ship';
 const TABS = [['look','radar','Look'],['vessel','ship','Vessel'],['intel','doc','Intel'],['case','folder','Case'],['decide','scales','Decide']];
 function unitsCard(G){
   if (G.closed) return '';
@@ -2268,7 +2292,7 @@ function unitsCard(G){
     return `<div class="urow${G.sel === k ? ' on' : ''}"><button class="alink2" data-act="usel" data-u="${k}"${ok ? '' : ' disabled'}><b>${esc(UNITS[k].lbl)}</b> ${esc(UNITS[k].name)}</button>
       <span class="ust">${ST[u.st] || u.st} · ${d} km</span><span class="ubt"><button class="btn" data-act="ucloser" data-u="${k}"${ok ? '' : ' disabled'}>Close in</button><button class="btn" data-act="uhome" data-u="${k}"${ok && u.st !== 'base' ? '' : ' disabled'}>Base</button></span></div>`; }).join('');
   return `<div class="card units"><div class="lbl"><span>Your units</span><span>${G.sel ? 'tap the map' : 'tap a unit'}</span></div>${rows}
-    <p class="mute xs" style="margin-top:6px">Tap a unit on the map (or drag it), then tap where it should go. They find their own way round ${TX.land ? 'rivers and the coast' : 'land'}. Moving takes time. Units already near the contact respond faster to your order${UNITS.frigate ? ', and the ' + esc(UNITS.frigate.name) + ' gets its close look when it reaches it' : ''}. But a unit sitting close is seen too: escalation rises.</p></div>`;
+    <p class="mute xs" style="margin-top:6px">Tap a unit on the map (or drag it), then tap where it should go. They find their own way round ${TX.land ? 'rivers and water' : 'land'}. Moving takes time. Units already near the contact respond faster to your order${UNITS.frigate ? ', and the ' + esc(UNITS.frigate.name) + ' gets its close look when it reaches it' : ''}. But a unit sitting close is seen too: escalation rises.</p></div>`;
 }
 function climCard(G){
   const cl = CLIM[G.sc.clim];
@@ -2283,11 +2307,12 @@ function renderPanel(){
   $('#ticker').innerHTML = last ? `<span class="tm">${hhmm(last.t)}</span>${esc(last.m)}` : '';
   const FL = FLOW, cur = FL.find(f => !fl[f[0]]);
   $('#flow').innerHTML = FL.map((f,j) => `<span class="${fl[f[0]] ? 'd' : cur && cur[0]===f[0] ? 'c' : ''}"><b>${fl[f[0]] ? '✓' : j+1}</b>${f[1]}</span>`).join('<em>›</em>');
-  $('#tabs').innerHTML = TABS.map(t => `<button class="tab ${G.tab===t[0]?'on':''} ${t[0]==='decide'?'dec':''}" data-act="${t[0]==='decide'?'ask':'tab'}" data-t="${t[0]}" ${t[0]==='decide'&&G.closed?'disabled':''}><span class="ti">${I(t[1],18)}</span>${t[0]==='vessel' && TX.vTab ? TX.vTab : t[2]}${G.badge===t[0]&&G.tab!==t[0]?'<span class="bd"></span>':''}</button>`).join('');
+  $('#tabs').innerHTML = TABS.map(t => `<button class="tab ${G.tab===t[0]?'on':''} ${t[0]==='decide'?'dec':''}" data-act="${t[0]==='decide'?'ask':'tab'}" data-t="${t[0]}" ${t[0]==='decide'&&G.closed?'disabled':''}><span class="ti">${I(t[0]==='vessel' ? vIc() : t[1],18)}</span>${t[0]==='vessel' ? esc(vTab(G)) : t[2]}${G.badge===t[0]&&G.tab!==t[0]?'<span class="bd"></span>':''}</button>`).join('');
   let h = '';
   const pbar = id => G.busy && G.busy.id === id ? '<i class="pg" id="pg"></i>' : '';
   const lock = G.closed || !!G.busy;
   const task = (id, ic, nm, ds, extra = {}) => { const done = !!G.done[id]; let dis = lock || done || extra.dis, d = ds + ' · ' + taskMin(id) + ' h' + (extra.esc ? ' · +' + extra.esc + ' escalation' : '');
+    if (!done && seenBy(G, id)) d += ' · second look, counts 60%';
     if (extra.why){ dis = true; d = extra.why; } else if (!done && tooDear(G, id)){ dis = true; d = 'Not enough time left · ' + taskMin(id) + ' h'; }
     const iq = intelKnown(G) ? intelOf(G, id) : 0; if (iq < 0) d = '✗ dark this case · ' + d; else if (iq > 0) d = '★ hot lead · ' + d;
     return `<button class="act ${done?'done':''} ${G.busy&&G.busy.id===id?'go':''} ${extra.cls||''}" data-act="task" data-id="${id}" ${dis?'disabled':''}><span class="ic">${I(ic,18)}</span><span class="nm">${nm}</span><span class="ds">${d}</span>${pbar(id)}</button>`; };
@@ -2296,22 +2321,22 @@ function renderPanel(){
     const E = envOf(G), fs = G.units.frigate.st;
     h += `<div class="acts">
       ${task('track','track',TX.tTrack[0],TX.tTrack[1])}
-      ${task('p8','drone',TX.tP8[0],TX.tP8[1], {esc: escOf('p8', E), why: E.storm ? TX.grounded : dirOn(G, 'grounded') ? 'Directive: grounded' : spent(G,'p8') ? TX.lent : ''})}
-      ${task('sat','sat','Move a satellite', E.cloud || E.dark ? 'Retask: radar only in these conditions' : 'Retask a satellite over it')}
+      ${task('p8',TX.p8Ic || 'plane',TX.tP8[0],TX.tP8[1], {esc: escOf('p8', E), why: E.storm ? TX.grounded : dirOn(G, 'grounded') ? 'Directive: grounded' : spent(G,'p8') ? TX.lent : ''})}
+      ${task('sat','sat',TX.tSat ? TX.tSat[0] : 'Move a satellite', E.cloud || E.dark ? 'Radar only in these conditions' : TX.tSat ? TX.tSat[1] : 'Retask a satellite over it')}
       ${task('port','image',TX.tPort[0],TX.tPort[1])}
       ${TX.spec ? task('spec',TX.spec.ic,TX.spec.nm,TX.spec.ds,{cls:'wide'}) : ''}
-      <button class="act wide ${G.done.close?'done':''} ${fs==='out'?'go':''}" data-act="inspect" ${G.closed || !['base','go','post','ret'].includes(fs) || G.done.close ? 'disabled' : ''}><span class="ic">${I((TX.unitSpr || {}).frigate === 'heli' ? 'drone' : 'ship',18)}</span><span class="nm">${TX.inspBtn}</span><span class="ds">${G.done.close ? 'Close look done' : fs==='out' ? 'On the way… ' + Math.ceil(etaOf(G,'frigate')) + ' h' : 'Close look, about ' + Math.ceil(etaOf(G,'frigate')) + ' h away · +' + escOf('close') + ' escalation on arrival'}</span></button>
+      <button class="act wide ${G.done.close?'done':''} ${fs==='out'?'go':''}" data-act="inspect" ${G.closed || !['base','go','post','ret'].includes(fs) || G.done.close ? 'disabled' : ''}><span class="ic">${I((TX.unitSpr || {}).frigate === 'heli' ? 'heli' : 'ship',18)}</span><span class="nm">${TX.inspBtn}</span><span class="ds">${G.done.close ? 'Close look done' : fs==='out' ? 'On the way… ' + Math.ceil(etaOf(G,'frigate')) + ' h' : 'Close look, about ' + Math.ceil(etaOf(G,'frigate')) + ' h away · +' + escOf('close') + ' escalation on arrival' + (seenBy(G, 'close') ? ' · second look, counts 60%' : '')}</span></button>
     </div>`;
     h += unitsCard(G) + readCard(G);
   }
   if (G.tab === 'vessel'){
-    if (!vesselKnown(G)) h += `<div class="card"><div class="lbl"><span>${TX.vTab || 'Vessel'}</span></div><p class="mute">${TX.vNone || 'Only a radar track so far. Replay its AIS track or get eyes on it (Look tab) to tie it to a ship in the records.'}</p></div>`;
+    if (!vesselKnown(G)) h += `<div class="card"><div class="lbl"><span>${esc(vTab(G))}</span></div><p class="mute">${TX.vNone || 'Only a radar track so far. Replay its AIS track or get eyes on it (Look tab) to tie it to a ship in the records.'}</p></div>`;
     else { const v = C.vessel;
-      h += `<div class="card"><div class="lbl"><span>${TX.vTab || 'Vessel'}</span><span>${G.done.registry?'registry checked':'not verified'}</span></div>
+      h += `<div class="card"><div class="lbl"><span>${esc(vTab(G))}</span><span>${G.done.registry?'registry checked':'not verified'}</span></div>
        <div class="kv2"><span><small>Name</small><b>${esc(v.name)}</b></span><span><small>Type</small>${esc(v.type)}</span>${G.lvl >= 2 ? '<span><small>Records</small>See the records check</span>' : `<span><small>${TX.vk ? TX.vk.flag : 'Flag'}</small>${esc(v.flag)}</span>
        <span><small>${TX.vk ? TX.vk.mmsi : 'MMSI'}</small>${esc(v.mmsi)}</span><span><small>Owner</small>${esc(v.owner)}</span><span><small>${TX.vk ? TX.vk.port : 'Departed'}</small>${esc(v.port)}</span>`}</div>
        <span class="src" style="margin-top:6px">Claimed data until checked.</span></div>`; }
-    h += `<div class="acts">${task('registry','search',TX.tReg[0],TX.tReg[1], {why: vesselKnown(G) ? '' : 'Needs a track or eyes on it first'})}${task('sigint','radio',TX.spec ? TASKNAME.sigint : 'Signals intercept','Listen to its radio and phones', {why: dirOn(G, 'silence') ? 'Directive: radio silence' : ''})}</div>`;
+    h += `<div class="acts">${task('registry','search',TX.tReg[0],TX.tReg[1], {why: vesselKnown(G) ? '' : 'Needs a track or eyes on it first'})}${task('sigint','radio',TX.spec ? TASKNAME.sigint : 'Signals intercept',TX.tSig || 'Listen to its radio and phones', {why: dirOn(G, 'silence') ? 'Directive: radio silence' : ''})}</div>`;
   }
   if (G.tab === 'intel'){
     h += climCard(G);
@@ -2360,7 +2385,8 @@ function renderModal(){
     <p class="sm" style="margin:6px 0">This could be <b style="color:${HC.D}">${HN2.D}</b>, <b style="color:${HC.S}">${HN2.S}</b> or <b style="color:${HC.L}">${HN2.L}</b>. You have <b>${budget(G)} hours</b> to decide. ${TX.wait}</p>
     <div class="lbl" style="margin-top:8px"><span>Your options</span></div>
     <div class="opts">${Object.keys(DEC).map(k => `<div>${I(DEC[k].icon,14)}<b>${DEC[k].name}</b><span class="mute">${DEC[k].sub}</span></div>`).join('')}</div>` : `<ol class="steps">
-     <li><span><b>You can’t check everything.</b> Your window is ${budget(G)} hours and the checks cost more than that. Spread them across Movement, Signals, Imagery and Sources: a second check in the same domain counts 60%, a third 35%.</span></li>
+     <li><span><b>You can’t check everything.</b> Your window is ${budget(G)} hours and the checks cost more than that. Spread them across Movement, Signals, Imagery and Sources: a second check in the same domain counts 60%, a third 35%. ${esc(EYEN())}</span></li>
+     <li><span><b>Stop when you know.</b> Three checks are enough. So are two from different domains, when together they leave little doubt. More checks only cost hours.</span></li>
      <li><span><b>Start long jobs first.</b> ${TX.help[0]}</span></li>
      <li><span><b>Being seen raises escalation.</b> ${TX.help[1]}</span></li>
      <li><span><b>Read the climate.</b> ${TX.help[2]}</span></li>
@@ -2380,7 +2406,7 @@ function renderModal(){
     h = `<div class="alert"><b>${I('alert',14)} ALLIED REQUEST · ${hhmm(G.t)}</b><div>${esc(fmt(TX.mayAsk, {b:M.boat}))}</div></div>
     <p class="sm" style="margin:10px 0">${M.looksReal ? TX.mayReal : TX.mayFake}</p>
     <p class="mute sm">If you lend it, the ${TX.p8Nm || 'patrol aircraft'} is gone for the rest of this watch.</p>
-    <button class="btn choice" data-act="divert" data-v="send" ${free ? '' : 'disabled'}><b>${I('drone')} Lend the ${TX.p8Nm || 'patrol aircraft'}</b><small>${free ? 'Gone until the end of the watch' : 'It is busy on your case'}</small></button>
+    <button class="btn choice" data-act="divert" data-v="send" ${free ? '' : 'disabled'}><b>${I(TX.p8Ic || 'plane')} Lend the ${TX.p8Nm || 'patrol aircraft'}</b><small>${free ? 'Gone until the end of the watch' : 'It is busy on your case'}</small></button>
     ${G.mayV ? `<p class="sm ${G.mayV==='fake'?'no':G.mayV==='real'?'ok':'wn'}" style="margin:8px 0"><b>Check:</b> ${G.mayV==='fake' ? TX.mayVFake : G.mayV==='real' ? TX.mayVReal : 'Inconclusive. You need a Movement check and a Signals intercept to cross-check it.'}</p>`
       : `<button class="btn choice" data-act="divert" data-v="verify" ${timeLeft(G) >= 2 ? '' : 'disabled'}><b>${I('search')} Check the request</b><small>2 h · only conclusive if you have a Movement check and a Signals intercept</small></button>`}
     <button class="btn choice" data-act="divert" data-v="stay"><b>${I('eye')} Decline, keep it on this case</b><small>${TX.mayDecline}</small></button>`; }
@@ -2425,9 +2451,10 @@ function simPlay(seed, lvl, keys, dec, waitTo, dir){
     for (const k of keys){ if (G.res || G.closed) break;
       if (k === 'close'){ if (canCmd(G, 'frigate')){ H.ucloser({u:'frigate'}); log.push({k, t:G.t}); } continue; }
       run(() => !!G.busy, cap); const t0 = G.t; H.task({id:k}); if (!G.busy) continue; run(() => !!G.busy, cap);
-      if (G.done[k]) log.push({k, t:t0, p:probs(G)[G.truth]}); }
+      if (G.done[k]) log.push({k, t:t0}); }
     if (keys.includes('close')) run(() => !G.done.close && G.t < budget(G) - 1, cap);
-    const c = log.find(x => x.k === 'close'); if (c){ if (G.done.close) c.p = probs(G)[G.truth]; else log.splice(log.indexOf(c), 1); }
+    const c = log.find(x => x.k === 'close'); if (c && !G.done.close) log.splice(log.indexOf(c), 1);
+    const ev = evLine(G); log.forEach(x => { const e = ev[x.k]; if (e){ x.a = e.a; x.p = e.b; x.e = e.t; } });
     if (waitTo != null) run(() => G.t < waitTo, cap);
     if (!G.res && !G.closed){ H.ask(); H.pickD({d:dec}); if (G.modal && dec === 'blockade' && G.sc.C.branches) G.modal.j = G.sc.C.real; H.decide(); }
     const dAt = G.decidedAt; let n = 0; while (!G.res && n++ < 4000) step(0.1);
@@ -2448,6 +2475,7 @@ function idealPlan(G){
   const cands = [];
   for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) for (let k = j + 1; k < top.length; k++) cands.push(order([top[i], top[j], top[k]]));
   if (top.length >= 4) cands.push(order(top.slice(0, 4)));
+  for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) cands.push(order([top[i], top[j]]));
   let best = null;
   for (const ks of cands){ const r = simPlay(G.seed, lvl, ks, dec, null, G.dir); r.ks = ks; if (!best || r.s > best.s || (r.s === best.s && (r.dAt ?? 99) < (best.dAt ?? 99))) best = r; }
   if (!best) best = Object.assign(simPlay(G.seed, lvl, [], dec, null, G.dir), {ks:[]});
@@ -2462,35 +2490,55 @@ function idealPlan(G){
   if (best.dAt != null){ decBy = best.dAt;
     for (let w = Math.ceil(best.dAt) + 1; w <= B; w += 1){ const r = simPlay(G.seed, lvl, best.ks, decF, w, G.dir); if (r.kind === best.kind && r.s >= best.s - 12) decBy = w; else break; } }
   const steps = best.log.map(x => { const c = clueFor(G0, x.k) || ['', '', [1, 1, 1]], w = c[2];
-    return {k:x.k, t:+x.t.toFixed(1), p:Math.round((x.p || 0) * 100), clue:c[0], r:+(w[ti] / Math.max(...w.filter((_, i) => i !== ti))).toFixed(1)}; });
-  return {v:2, truth:T, steps, dec:decF, decAt:+(best.dAt ?? B).toFixed(1), decBy:+decBy.toFixed(1), s:best.s, g:best.g, kind:best.kind,
-    p:steps.length ? steps[steps.length - 1].p : 0, avoid:Object.keys(sc.plant || {}), dark:(sc.intel && sc.intel.dark) || [], hrs:+(best.dAt ?? 0).toFixed(1), bud:B};
+    return {k:x.k, t:+x.t.toFixed(1), e:+(x.e ?? x.t).toFixed(1), a:Math.round((x.a || 0) * 100), p:Math.round((x.p || 0) * 100), clue:c[0], r:+(w[ti] / Math.max(...w.filter((_, i) => i !== ti))).toFixed(1)}; });
+  return {v:3, truth:T, steps, dec:decF, decAt:+(best.dAt ?? B).toFixed(1), decBy:+decBy.toFixed(1), s:best.s, g:best.g, kind:best.kind,
+    p:steps.length ? steps.slice().sort((a, b) => b.e - a.e)[0].p : 0, avoid:Object.keys(sc.plant || {}), dark:(sc.intel && sc.intel.dark) || [], hrs:+(best.dAt ?? 0).toFixed(1), bud:B};
 }
 // every place this run left the ideal procedure, with the time, the tab and the reason
 function driftOf(G, I){
   const out = [], ti = HK.indexOf(G.truth), acts = (G.trk && G.trk.acts) || [], when = k => acts.find(a => (a.a === 'task' && a.d === k) || (k === 'close' && (a.a === 'inspect' || a.a === 'ucloser')));
   const at = a => a ? `${hhmm(a.t)} · ${TABN[a.tab] || a.tab || 'map'} tab` : '';
   const ran = Object.keys(G.done).filter(k => G.done[k] && k !== 'verify');
-  for (const st of I.steps){ const a = when(st.k);
-    if (G.done[st.k]) out.push({c:'ok:' + st.k, good:1, t:a ? a.t : null, where:at(a), what:`${toolNm(st.k)}: on the ideal list`, why:`${st.clue}. It pointed to ${HN[G.truth]} (×${st.r}).`});
-    else out.push({c:'miss:' + st.k, t:st.t, where:`ideal at ${hhmm(st.t)} · Look/Intel`, what:`Skipped ${toolNm(st.k)}`, why:`${st.clue}. This was one of the strongest clues for ${HN[G.truth]} (×${st.r}).`}); }
-  for (const k of ran){ if (I.steps.some(s => s.k === k)) continue; const a = when(k), f = G.findings.find(x => x.key === k);
+  const ev = evLine(G), fine = {}, rest = [], ok = enough(G), cl = conclusive(G), nm = k => toolNm(k).replace(/^./, c => c.toLowerCase()), grow = x => `${pct(x.a)} → ${pct(x.b)}`;
+  for (const st of I.steps){ const a = when(st.k), e = ev[st.k];
+    if (G.done[st.k]){ out.push({c:'ok:' + st.k, good:1, t:a ? a.t : null, where:at(a), what:`${toolNm(st.k)}: worth doing`, why:`${st.clue}. ${e ? `Sure of the right answer: ${grow(e)}.${e.a >= .9 ? ' You were nearly sure already, so it only confirmed it.' : ''}` : ''}`}); continue; }
+  }
+  // skipped ideal checks, most useful first. Each is judged on your evidence plus the skipped ones above it, so only what was really missing counts against you.
+  let F = atOrder(G); const add = []; const todo = I.steps.filter(st => !G.done[st.k]);
+  while (todo.length){ const G1 = {...G, findings:F}, r = todo.map(st => ({st, w:whatIf(G, st.k, F)})).sort((x, y) => (y.w ? y.w.b : 0) - (x.w ? x.w.b : 0))[0], st = r.st, w = r.w; todo.splice(todo.indexOf(st), 1);
+    const g = w ? w.b - w.a : 0, same = seenBy(G1, st.k), sure = !!w && w.a >= .9, done = conclusive(G, F);
+    if (w && (g < .05 || (same && g < .1) || (sure && done))){ fine[st.k] = 1;
+      out.push({c:'ok:skip-' + st.k, good:1, t:st.t, where:'', what:`Skipping ${nm(st.k)} was fine`, why:`${same ? `The ${nm(otherEye(st.k))} had already seen it. ` : ''}${add.length ? `With ${add.map(nm).join(' and ')} you would already be ${pct(w.a)} sure. ` : sure ? `You were already ${pct(w.a)} sure. ` : ''}${add.length || sure ? (pct(w.a) === pct(w.b) ? 'It would have added nothing' : `It would only have made that ${pct(w.b)}`) : `It would have changed almost nothing (${grow(w)})`}, for ${costOf(G, st.k)}.`}); }
+    else { out.push({c:'miss:' + st.k, t:st.t, where:`ideal at ${hhmm(st.t)} · Look/Intel`, what:`Skipped ${toolNm(st.k)}`, why:`${st.clue}. ${w ? `${add.length ? `After ${add.map(nm).join(' and ')} it` : 'It'} would have taken you from ${pct(w.a)} to ${pct(w.b)} sure of the right answer, for ${costOf(G, st.k)}.` : ''}`});
+      if (w){ F = [w.f].concat(F); add.push(st.k); } } }
+  for (const k of ran){ if (I.steps.some(s => s.k === k)) continue; const a = when(k), f = G.findings.find(x => x.key === k), e = ev[k];
     if (G.sc.plant && G.sc.plant[k]){ const w = G.sc.plant[k][2], to = HK[w.indexOf(Math.max(...w))];
-      out.push({c:'plant:' + k, t:a ? a.t : null, where:at(a), what:`Trusted a planted source: ${toolNm(k)}`, why:`This report was planted (source grade ${f ? f.rel : '?'}). It pushed you toward ${HN[to]}. A low grade is your cue to check it against another domain.`}); }
-    else { const c = clueFor(G, k), r = c ? c[2][ti] / Math.max(...c[2].filter((_, i) => i !== ti)) : 1;
-      if (r < 1.3) out.push({c:'waste:' + k, t:a ? a.t : null, where:at(a), what:`${toolNm(k)} told you little here`, why:`It cost ${k === 'close' ? 'the ' + TX.frigShort + '’s trip' : taskMin(k) + ' h'} and barely separated the answers (×${r.toFixed(1)}).${k === 'p8' || k === 'close' ? ' It also raised escalation.' : ''}`}); } }
+      out.push({c:'plant:' + k, t:a ? a.t : null, where:at(a), what:`Planted source: ${toolNm(k)}`, why:`This report was planted (source grade ${f ? f.rel : '?'}) and pushed you toward ${HN[to]}.${e ? ` Sure of the right answer: ${grow(e)}.` : ''} A low grade is your cue to check it against another domain.`}); }
+    else if (e){ const c = clueFor(G, k), r = c ? c[2][ti] / Math.max(...c[2].filter((_, i) => i !== ti)) : 1, g = e.b - e.a, before = G.findings.filter(x => x.t < e.t);
+      const extra = e.a >= .9 && conclusive(G, before);
+      if (extra) out.push({c:'waste:' + k, t:a ? a.t : null, where:at(a), what:`${toolNm(k)} was not needed`, why:`You were already ${pct(e.a)} sure from different domains. It cost ${costOf(G, k)} and gave ${grow(e)}.`});
+      else if (r < 1.3) out.push({c:'waste:' + k, t:a ? a.t : null, where:at(a), what:`${toolNm(k)} told you little here`, why:`${intelOf(G, k) < 0 ? 'This check was dark in this case. ' : ''}It cost ${costOf(G, k)} and hardly separated the answers (${grow(e)}).`});
+      else out.push({c:'ok:' + k, good:1, t:a ? a.t : null, where:at(a), what:`${toolNm(k)}: a good check too`, why:`${c[0]}. Sure of the right answer: ${grow(e)}.`}); } }
+  // the checks nobody needed, and why
+  for (const k of Object.keys(TASKS).concat(['close'])){ if (G.done[k] || I.steps.some(s => s.k === k)) continue;
+    if (G.sc.plant && G.sc.plant[k]){ rest.push({k, v:'no', t:'Planted. It would have pointed you the wrong way.'}); continue; }
+    if (k === 'p8' && (envOf(G).storm || dirOn(G, 'grounded') || spent(G, 'p8'))){ rest.push({k, v:'no', t:'Not available in this case.'}); continue; }
+    if (k === 'sigint' && dirOn(G, 'silence')){ rest.push({k, v:'no', t:'Forbidden by your directive.'}); continue; }
+    const w = whatIf(G, k); if (!w) continue; const g = w.b - w.a;
+    rest.push(g < .05 || (cl && w.a >= .9) ? {k, v:'no', t:`${intelOf(G, k) < 0 ? 'Dark in this case. ' : seenBy(G, k) ? `Same view as the ${nm(otherEye(k))}. ` : ''}${g < -.02 ? 'It would have made you less sure' : 'It would have changed little'} (${grow(w)}) for ${costOf(G, k)}.`} : {k, v:'yes', g, t:`It would also have helped: ${grow(w)} for ${costOf(G, k)}.`}); }
   const dA = G.decidedAt;
   if (!G.decision) out.push({c:'nodec', t:G.res ? G.res.t : G.t, where:'Decide tab', what:'No order given', why:`The contact acted first. Ideal: ${DEC[I.dec].name}, ${byTxt(I)}.`});
   else if (G.decision !== I.dec) out.push({c:'wrong:' + G.decision + '>' + I.dec, t:dA, where:`${hhmm(dA)} · Decide tab`, what:`Ordered ${DEC[G.decision].name}; ideal was ${DEC[I.dec].name}`,
-    why:`The truth was ${HN[G.truth]}. ${I.steps[0] ? 'The clearest sign: ' + I.steps[0].clue + '.' : ''} ${DEC[I.dec].name} scores ${payOf(G, I.dec, G.truth)} against it, ${DEC[G.decision].name} ${payOf(G, G.decision, G.truth)}.`});
+    why:`The truth was ${HN[G.truth]}. ${I.steps[0] ? 'The clearest sign: ' + I.steps[0].clue + '.' : ''} ${payOf(G, G.decision, G.truth) > payOf(G, I.dec, G.truth) ? `${DEC[G.decision].name} is the best order on paper, but here your teams could not get there in time, even in the ideal run. ${DEC[I.dec].name} saves more.` : `${DEC[I.dec].name} scores ${payOf(G, I.dec, G.truth)} against it, ${DEC[G.decision].name} ${payOf(G, G.decision, G.truth)}.`}`});
   else out.push({c:'ok:dec', good:1, t:dA, where:`${hhmm(dA)} · Decide tab`, what:`Right order: ${DEC[G.decision].name}`, why:`It fits a ${HN[G.truth].toLowerCase()}.`});
   if (G.decision && dA > I.decBy + 0.2) out.push({c:'late', t:dA, where:`${hhmm(dA)} · Decide tab`, what:'Decided too late', why:`The latest safe time was ${byTxt(I)}${G.truth === 'D' && I.dec === 'blockade' ? ': your units needed that long to get in front of it' : ''}.`});
   const nEv = G.findings.filter(f => f.w && domOf(f.key) !== 'R').length;
-  if (G.decision && nEv < 2 && I.steps.length >= 2) out.push({c:'early', t:dA, where:`${hhmm(dA)} · Decide tab`, what:'Decided on thin evidence', why:`Only ${nEv} check${nEv === 1 ? '' : 's'} before the order. The ideal run used ${I.steps.length} and still had time.`});
+  if (G.decision && !ok){ const left = Object.keys(TASKS).concat(['close']).filter(k => !G.done[k] && !(G.sc.plant && G.sc.plant[k]) && !seenBy(G, k) && !rest.some(x => x.k === k && /^(Not available|Forbidden)/.test(x.t))).map(k => ({k, w:whatIf(G, k)})).filter(x => x.w).sort((a, b) => b.w.b - a.w.b)[0];
+    out.push({c:'early', t:dA, where:`${hhmm(dA)} · Decide tab`, what:`Only ${nEv} check${nEv === 1 ? '' : 's'} before the order`, why:`This is what costs points, not any single skipped check. ${G.done.p8 && G.done.close ? `The ${TX.p8Nm || 'patrol aircraft'} and the ${TX.frigShort} see the same thing, so together they count as one kind of source. ` : ''}Full points need 3 checks, or 2 from different domains that make one answer at least 90% likely. One source can be wrong or planted.${left ? ` Best next check here: ${nm(left.k)} (${grow(left.w)}, ${costOf(G, left.k)}).` : ''}`}); }
   if ((G.esc || 0) >= 40){ const top = (G.escLog || []).slice().sort((a, b) => b[1] - a[1])[0]; out.push({c:'esc', t:null, where:'Map / Look tab', what:`Escalation reached ${Math.round(G.esc)}`, why:`Mostly from ${top ? top[0] : 'being seen'}. They noticed you, and a hostile side may act sooner.`}); }
   out.sort((a, b) => (a.t ?? 99) - (b.t ?? 99));
-  const hit = I.steps.filter(s => G.done[s.k]).length, adh = Math.round((I.steps.length ? hit / I.steps.length : 1) * 45 + (G.decision === I.dec ? 40 : 0) + (G.decision && dA <= I.decBy + 0.2 ? 15 : 0));
-  return {items:out, adh};
+  const hit = I.steps.filter(s => G.done[s.k] || (ok && fine[s.k])).length, adh = Math.round((I.steps.length ? hit / I.steps.length : 1) * 45 + (G.decision === I.dec ? 40 : 0) + (G.decision && dA <= I.decBy + 0.2 ? 15 : 0));
+  return {items:out, adh, fine, rest:rest.sort((a, b) => (b.g || 0) - (a.g || 0)), ok};
 }
 const TABN = {look:'Look', vessel:'Vessel', intel:'Intel', case:'Case', decide:'Decide'};
 function trkSummary(G){ const T = G.trk || {}, I = G.ideal, D = G.drift;
@@ -2503,27 +2551,30 @@ function idealCard(G){
   const bad = D.items.filter(x => !x.good), good = D.items.filter(x => x.good);
   const row = x => `<li class="${x.good ? 'ok' : 'no'}"><b>${x.good ? '✓' : '✗'} ${esc(x.what)}</b>${x.where ? `<small>${esc(x.where)}</small>` : ''}<span>${esc(x.why)}</span></li>`;
   return `<div class="card ideal"><div class="lbl"><span>Your run vs the ideal procedure</span><span>${D.adh}% match</span></div>
-    <ol class="iproc">${I.steps.map(st => `<li class="${G.done[st.k] ? 'ok' : 'no'}"><time>${hhmm(st.t)}</time><b>${esc(toolNm(st.k))}</b><span>${G.done[st.k] ? 'you did this' : 'you skipped this'} · confidence ${st.p}%</span></li>`).join('')}
+    <ol class="iproc">${I.steps.map(st => `<li class="${G.done[st.k] ? 'ok' : D.fine && D.fine[st.k] ? 'na' : 'no'}"><time>${hhmm(st.t)}</time><b>${esc(toolNm(st.k))}</b><span>${G.done[st.k] ? 'you did this' : D.fine && D.fine[st.k] ? 'you skipped this, and did not need it' : 'you skipped this'} · ${st.a != null ? `in the ideal run: ${st.a}% → ${st.p}% sure, done by ${hhmm(st.e)}` : `confidence ${st.p}%`}</span></li>`).join('')}
       <li class="${G.decision === I.dec ? 'ok' : 'no'}"><time>${hhmm(I.decAt)}</time><b>Order: ${esc(DEC[I.dec].name)}</b><span>latest safe time: ${byTxt(I)}</span></li></ol>
-    ${bad.length ? `<h4 class="ihd">Where you drifted (${bad.length})</h4><ul class="idr">${bad.map(row).join('')}</ul>` : '<p class="ok sm">You followed the ideal procedure.</p>'}
+    ${bad.length ? `<h4 class="ihd">Where you drifted (${bad.length})</h4><ul class="idr">${bad.map(row).join('')}</ul>` : `<p class="ok sm">${D.adh >= 100 ? 'You did everything that mattered.' : 'Nothing to correct.'}</p>`}
     ${good.length ? `<details class="igd"><summary>What you did right (${good.length})</summary><ul class="idr">${good.map(row).join('')}</ul></details>` : ''}
+    ${D.rest && D.rest.length ? `<details class="igd"><summary>The other checks, and why not (${D.rest.length})</summary><ul class="idr">${D.rest.map(x => `<li class="${x.v === 'yes' ? 'alt' : 'na'}"><b>${x.v === 'yes' ? '+' : '–'} ${esc(toolNm(x.k))}</b><span>${esc(x.t)}</span></li>`).join('')}</ul></details>` : ''}
+    <p class="mute xs" style="margin-top:6px">The match is only a guide and gives no points. The percentages say how sure the evidence makes you of the right answer.</p>
     ${I.avoid.length ? `<p class="mute xs" style="margin-top:6px">Planted in this case: ${I.avoid.map(toolNm).join(', ')}. The ideal run never relies on them.</p>` : ''}</div>`;
 }
-function missedClue(G){
-  const ti = HK.indexOf(G.truth), have = new Set(G.findings.map(f => f.key)), cand = [], E = envOf(G);
-  for (const k of Object.keys(TASKS).concat(['close'])){ if (have.has(k) || (k === 'p8' && E.storm) || (G.sc.plant && G.sc.plant[k])) continue; const c = clueFor(G, k); if (!c) continue;
-    cand.push({tool: k === 'close' ? TX.closeTool : TASKNAME[k], title:c[0], r: c[2][ti] / Math.max(...c[2].filter((_,i) => i !== ti))}); }
-  return cand.filter(c => c.r > 1.5).sort((a,b) => b.r - a.r)[0] || null;
+function missedClue(G){ const E = envOf(G);
+  if (enough(G) && probs({...G, findings:atOrder(G)})[G.truth] >= .9) return null;
+  const have = new Set(G.findings.map(f => f.key)), cand = [];
+  for (const k of Object.keys(TASKS).concat(['close'])){ if (have.has(k) || (k === 'p8' && (E.storm || dirOn(G, 'grounded') || spent(G, 'p8'))) || (k === 'sigint' && dirOn(G, 'silence')) || (G.sc.plant && G.sc.plant[k])) continue; const w = whatIf(G, k); if (!w) continue;
+    cand.push({tool:toolNm(k), title:clueFor(G, k)[0], a:w.a, b:w.b, g:w.b - w.a}); }
+  return cand.filter(c => c.g >= .05).sort((a,b) => b.g - a.g)[0] || null;
 }
 function score(G){
-  const L = []; let s = OUT[G.res.kind].b; L.push(['Outcome', s]);
+  const L = []; let s = OUT[G.res.kind].b; L.push(['Outcome', s, 45]);
   const J = G.decision ? (G.judge ?? judgement(G, G.decision)) : 0, callPts = Math.round(J * 0.2);
-  s += callPts; L.push([!G.decision ? 'No decision before the contact acted' : J >= 70 ? 'Sound call for the evidence you had' : J >= 45 ? 'Shaky call for the evidence you had' : 'The evidence didn’t support this call', callPts]);
-  const ti = HK.indexOf(G.truth), tell = G.findings.filter(f => f.w && domOf(f.key) !== 'R' && !f.pl && f.w[ti] / Math.max(...f.w.filter((_, i) => i !== ti)) >= 1.5).length, dp = Math.min(15, tell * 5);
-  s += dp; L.push([tell ? `Found ${tell} telling clue${tell === 1 ? '' : 's'}` : 'None of your checks told you much', dp]);
-  const ev = G.findings.filter(f => domOf(f.key) !== 'R').length >= 3 ? 8 : 0; s += ev; L.push([ev ? 'Gathered evidence before acting' : 'Acted on little evidence', ev]);
+  s += callPts; L.push([!G.decision ? 'No decision before the contact acted' : J >= 70 ? 'Sound call for the evidence you had' : J >= 45 ? 'Shaky call for the evidence you had' : 'The evidence didn’t support this call', callPts, 20]);
+  const ti = HK.indexOf(G.truth), tell = G.findings.filter(f => f.w && domOf(f.key) !== 'R' && !f.pl && f.w[ti] / Math.max(...f.w.filter((_, i) => i !== ti)) >= 1.5).length, sure = conclusive(G), dp = sure && tell >= 2 ? 15 : Math.min(15, tell * 5);
+  s += dp; L.push([sure && tell === 2 ? 'Found 2 telling clues, and needed no more' : tell ? `Found ${tell} telling clue${tell === 1 ? '' : 's'}` : 'None of your checks told you much', dp, 15]);
+  const ev = enough(G) ? 8 : 0; s += ev; L.push([ev ? (nChecks(G) >= 3 ? 'Gathered evidence before acting' : 'Two different sources left no doubt') : 'Acted on little evidence', ev, 8]);
   const left = G.decidedAt != null ? Math.max(0, budget(G) - G.decidedAt) : 0, tb = Math.round(left / budget(G) * 10);
-  if (tb > 0){ s += tb; L.push(['Decided with '+Math.floor(left)+' h of the window left', tb]); }
+  if (tb > 0){ s += tb; L.push(['Decided with '+Math.floor(left)+' h of the window left', tb, 10]); }
   if (G.mayAsk && G.may){ const M = G.sc.may, v = G.may === 'sent' ? (M.real ? 8 : -4) : (M.real ? -8 : 5); s += v;
     L.push([TX.mayScore[G.may === 'sent' ? (M.real ? 0 : 1) : (M.real ? 2 : 3)], v]); }
   if (G.alerted && G.truth !== 'L'){ s -= 5; L.push([G.alerted.charAt(0).toUpperCase() + G.alerted.slice(1)+' pushed escalation to '+G.esc+' and tipped them off', -5]); }
@@ -2532,9 +2583,13 @@ function score(G){
   if (needle){ s += 8; L.push(['Against the odds: the less likely answer, called right', 8]); }
   const tg = tagScore(G); if (tg.n){ s += tg.pts; L.push(['Read the evidence: ' + tg.ok + ' of ' + tg.n + ' tags right', tg.pts]); }
   s = clamp(s, 0, 100);
-  if (G.findings.filter(f => domOf(f.key) !== 'R').length < 3 && s > 69 && !['stopped', 'handed'].includes(G.res.kind)){ L.push(['Fewer than 3 clues: capped at Lieutenant (3 stars)', 69 - s]); s = 69; }
+  if (!enough(G) && s > 69 && !['stopped', 'handed'].includes(G.res.kind)){ L.push(['Too few checks to be sure: capped at Lieutenant (3 stars)', 69 - s]); s = 69; }
   return {s, L, needle, grade: letter(s)};
 }
+// plain words: which part of the score cost the most
+function lostTxt(sc){ const W = ['the outcome of your order', 'how well your evidence supported the order', 'the number of telling clues', 'the amount of evidence'], x = sc.L.slice(0, 4).map((l, i) => [W[i], (l[2] || 0) - l[1]]).filter(l => l[1] >= 3).sort((a, b) => b[1] - a[1]), cap = sc.L.find(l => /capped at/.test(l[0]));
+  if (cap) return `<p class="sm" style="margin-top:8px"><b>What cost you the next star:</b> too few checks. Full points need 3 checks, or 2 from different domains that make one answer at least 90% likely.</p>`;
+  return x.length ? `<p class="sm" style="margin-top:8px"><b>Where the points went:</b> ${x.slice(0, 2).map(l => `${l[0]} (−${l[1]})`).join(', ')}.</p>` : ''; }
 function debriefExtra(G, sc, p, lb){
   const J = G.decision ? (G.judge ?? judgement(G, G.decision)) : 0, good = OUT[G.res.kind].g;
   let luck = '';
@@ -2545,7 +2600,7 @@ function debriefExtra(G, sc, p, lb){
     <p>${n ? `Your evidence pointed to <b style="color:${HC[lb]}">${HN[lb]} at ${Math.round(p[lb]*100)}%</b>.` : `You decided with no evidence, on the climate alone.`} The truth was <b style="color:${HC[G.truth]}">${HN[G.truth]}</b>.</p>${luck}
     ${gap ? `<p class="mute sm" style="margin-top:6px">${gap} point${gap>1?'s':''} short of ${RANKN[nextG]} (${STARN[nextG]} stars).</p>` : ''}
     ${G.findings.some(f => f.pl) ? `<p class="sm" style="margin-top:8px"><b>Planted:</b> ${G.findings.filter(f => f.pl).map(f => `${esc(f.title)} <span class="mute">(source ${f.rel})</span>`).join(' · ')}</p>` : G.sc.plant && Object.keys(G.sc.plant).length ? `<p class="mute sm" style="margin-top:8px">${Object.keys(G.sc.plant).length} planted clue${Object.keys(G.sc.plant).length > 1 ? 's were' : ' was'} waiting in checks you didn’t run.</p>` : ''}
-    ${miss ? `<div class="ev" style="margin-top:10px;border-color:var(--amber)"><b>Missed: ${esc(miss.tool)}</b><span>${esc(miss.title)}</span></div>` : '<p class="mute sm" style="margin-top:6px">You found every telling clue.</p>'}</div>`;
+    ${miss ? `<div class="ev" style="margin-top:10px;border-color:var(--amber)"><b>Most useful check you left out: ${esc(miss.tool)}</b><span>${esc(miss.title)}. Sure of the right answer: ${pct(miss.a)} → ${pct(miss.b)}.</span></div>` : '<p class="mute sm" style="margin-top:6px">No other check would have changed your read much.</p>'}</div>`;
 }
 function callsCard(G){
   const cf = Object.keys(DEC).map(k => `<div class="${G.decision===k?'you':''} ${payOf(G, k, G.truth)===100?'best':''}"><b class="stars" title="${RANKN[letter(payOf(G, k, G.truth))]}">${stars(letter(payOf(G, k, G.truth)))}</b>${DEC[k].name}${G.decision===k?' · you':''}</div>`).join('');
@@ -2556,7 +2611,7 @@ function realCard(G){ const Hh = HIST[G.hist]; if (!Hh) return ''; const R = Hh.
     <h3>${esc(Hh.title)}</h3><p class="mute sm" style="margin:0 0 8px">${esc(Hh.place)}</p>
     <dl class="rl"><dt>${lv ? 'What the news says' : 'What they knew'}</dt><dd>${esc(R.known)}</dd><dt>${lv ? 'How it is being handled' : 'What they did'}</dt><dd>${esc(R.did)}</dd><dt>${lv ? 'Still open' : 'What happened'}</dt><dd>${esc(R.result)}</dd></dl>
     <p class="sm" style="margin:8px 0 0"><b>${lv ? 'Your call vs the real response so far' : 'Your call vs theirs'}:</b> ${esc(R.compare(G.decision))}</p>
-    <p class="xs mute" style="margin:8px 0 0">${lv ? 'Built from news reports; how this ends is not known yet. Ship names and some details are invented.' : 'In the game, ship names and some details were changed.'} Sources: ${R.sources.map(x => `<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}${TX.geoSrc ? ' · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>; lines marked approx. are drawn by hand' : ''}</p></div>`; }
+    <p class="xs mute" style="margin:8px 0 0">${lv ? 'Built from news reports; how this ends is not known yet. Names and some details are invented.' : 'In the game, names and some details were changed.'} Sources: ${R.sources.map(x => `<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}${TX.geoSrc ? ' · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>; lines marked approx. are drawn by hand' : ''}</p></div>`; }
 function rewardCard(G){
   const M = G.meta; if (!M) return '';
   const L = M.after, lo = xpFor(L), hi = xpFor(L+1), pc = Math.round((M.xpAfter - lo) / (hi - lo) * 100);
@@ -2590,7 +2645,7 @@ function endHTML(){
    ${G.hist ? realCard(G) : ''}${rewardCard(G)}
    ${idealCard(G)}
    ${callsCard(G)}
-   <div class="card"><div class="lbl"><span>Score</span><span>${sc.s}/100</span></div><div class="sc">${sc.L.map(l => `<div><span>${esc(l[0])}</span><b class="${l[1]>0?'ok':l[1]<0?'no':'mute'}">${l[1]>0?'+':''}${l[1]}</b></div>`).join('')}</div></div>
+   <div class="card"><div class="lbl"><span>Score</span><span>${sc.s}/100</span></div><div class="sc">${sc.L.map(l => `<div><span>${esc(l[0])}</span><b class="${l[1]>0?'ok':l[1]<0?'no':'mute'}">${l[1]>0?'+':''}${l[1]}${l[2] ? `<small class="mute"> / ${l[2]}</small>` : ''}</b></div>`).join('')}</div>${lostTxt(sc)}</div>
    <div class="card"><div class="lbl"><span>Your decision</span><span>${hhmm(G.decidedAt ?? G.res.t)}</span></div>
     <div class="verdict">${G.decision ? I(DEC[G.decision].icon,18)+' '+DEC[G.decision].name : 'None: the contact acted first'}</div>
     <p class="mute sm" style="margin-top:4px">Lattice said <span style="color:${HC[lb]}">${HN[lb]} (${Math.round(p[lb]*100)}%)</span>. The truth: <span style="color:${HC[G.truth]}">${HN[G.truth]}</span>.</p></div>
@@ -2609,11 +2664,12 @@ function endHTML(){
    ${sessionCases >= 3 && sessionCases % 3 === 0 ? '<p class="mute sm" style="text-align:center">Good place to stop: your career and archive are saved.</p>' : ''}
   </div>`;
 }
+const EYEN = () => `The ${TX.p8Nm || 'patrol aircraft'} and the ${TX.frigShort} see the same thing: the second look counts 60%.`;
 function intelHTML(G){
   const dc = domCount(G), e = G.esc || 0;
   return `<div class="intel">${Object.keys(DOMS).map(k => `<span class="${dc[k]?'on':''}"><b>${DOMS[k]}</b>${[0,1,2].map(i => `<i class="${dc[k]>i?'f':''}"></i>`).join('')}</span>`).join('')}</div>
    <div class="escm ${e>=40?'hot':''}"><span>Escalation <b>${e}</b>/100</span><span class="bar"><i style="width:${e}%"></i><em style="left:40%"></em><em style="left:70%"></em></span><small>${(G.escLog||[]).length ? G.escLog.map(x => esc(x[0])+' +'+x[1]).join(' · ') : 'Quiet so far. At 40 ' + (TX.land ? 'the convoy' : 'a hostile ship') + ' may notice you.'}</small></div>
-   <p class="mute xs">Domains: a 2nd source in the same domain counts 60%, a 3rd 35%. Spread your checks.</p>`;
+   <p class="mute xs">Domains: a 2nd source in the same domain counts 60%, a 3rd 35%. ${esc(EYEN())} Enough to decide: 3 checks, or 2 from different domains that leave little doubt.</p>`;
 }
 function assessCard(G, p, n, keys, names, cols, base){
   const b = keys.reduce((a,k) => p[k] > p[a] ? k : a, keys[0]);
@@ -2998,9 +3054,9 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
     frigate:  {home:P(-78.74,1.81), speed:60, lbl:'HELO', name:'Army helicopter with a recon team'},
     cga:      {home:P(-77.55,1.17), speed:50, lbl:'POLICE', name:'Police anti-narcotics team'},
     destroyer:{home:P(-77.2,1.32), speed:40, lbl:'ARMY', name:'Army platoon'}},
-  TASKS:S.TASKS,
-  TASKNAME:{track:'Drone track', p8:'Helicopter overflight', sat:'Satellite retask', sigint:'Phone intercepts', registry:'Records check', humint:'Informants', port:'Checkpoint cameras'},
-  SRC:Object.assign({}, S.SRC, {track:'Army drone', p8:'Army helicopter', registry:'Vehicle & land records', sigint:'Phone & radio intercepts', humint:'Police / DEA sources', port:'Road checkpoint cameras', close:'Recon team, close look'}),
+  TASKS:Object.assign({}, S.TASKS, {spec:3}),
+  TASKNAME:{spec:'Road & trail sensors', track:'Drone track', p8:'Helicopter overflight', sat:'Satellite over the hills', sigint:'Phone intercepts', registry:'Records check', humint:'Informants', port:'Checkpoint cameras'},
+  SRC:Object.assign({}, S.SRC, {track:'Army drone', p8:'Army helicopter', registry:'Vehicle & land records', sigint:'Phone & radio intercepts', humint:'Police / DEA sources', port:'Road checkpoint cameras', sat:'Satellite over the hills', spec:'Buried road sensors', close:'Recon team, close look'}),
   LAND:{
     colombia:[[-78.0,2.6],[-78.2,2.4],[-78.35,2.25],[-78.5,2.08],[-78.62,1.95],[-78.7,1.87],[-78.86,1.84],[-78.8,1.75],[-78.92,1.62],[-78.95,1.5],[-78.88,1.45],[-78.92,1.35],[-79.0,1.2],[-79.3,1.05],[-80.0,0.95],[-80.0,-0.5],[-75.5,-0.5],[-75.5,2.6]],
     ecuador:[[-78.88,1.45],[-78.5,1.25],[-78.1,1.04],[-77.66,0.81],[-77.3,0.62],[-76.9,0.41],[-75.8,0.0],[-75.8,-0.5],[-80.0,-0.5],[-80.0,0.95],[-79.3,1.05],[-79.0,1.2],[-78.92,1.35]]},
@@ -3018,7 +3074,7 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
     typhoon:env('typhoon', 'Heavy rain', 'Tropical downpours. The helicopter is grounded and every vehicle moves slower on muddy roads.'),
     jamming:env('jamming', 'Drone jamming', 'Someone is jamming drone links in the area. Drone tracks are unreliable.'),
     drills: env('drills', 'Lookouts on the roads', 'Halcones (paid lookouts on motorbikes) watch the roads and the base. Flying close tips them off sooner.')},
-  CLIM:N.CLIM,
+  CLIM:[{n:'Quiet', c:'ok', t:'Few loads are moving on these roads right now.'}, {n:'Active', c:'warn', t:'Loads are moving, but there are brakes too.'}, {n:'Surge', c:'bad', t:'Several signs say a big load is about to move by road.'}],
   DRIVERS_UP:[
     ['Production', 'A record coca harvest was reported in Nariño this season.'],
     ['Labs', 'Informants say two new cocaine labs started up near Barbacoas.'],
@@ -3059,7 +3115,12 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
     seized:{g:false, h:'You raided innocent people', sup:0, b:0}, tailed:{g:true, h:'Legit traffic followed without trouble', sup:0, b:32},
     falsealarm:{g:false, h:'False alarm: partners chased nothing', sup:0, b:12}, clear:{g:true, h:'Legit traffic went on its way', sup:0, b:45}},
   TX:Object.assign({}, N.TX, {
-    land:true, unitSpr:{frigate:'heli', cga:'pickup', destroyer:'truck'}, trafSpr:'truck', planeSpr:'heli',
+    land:true, unitSpr:{frigate:'heli', cga:'pickup', destroyer:'truck'}, trafSpr:'truck', planeSpr:'heli', p8Nm:'helicopter', p8Ic:'heli', vIc:'truck', nearIc:'flag',
+    tSat:['Satellite over the hills', 'Labs, clearings, fresh trails'], tSig:'Listen to the driver’s and lookouts’ phones',
+    spec:{ic:'target', nm:'Road & trail sensors', ds:'Buried sensors feel weight, wheels and steps. Cannot be planted', dom:'C'}, specTrust:true,
+    intelw:{track:['The drone keeps losing it under the trees: the track will be vague', 'A drone has been above it since it set off'], sigint:['Phones are off: intercepts will say little', 'An intercept team is already on this phone'],
+      registry:['Copied plates or no plates: the records are thin', 'A partner flagged this owner'], humint:['Informants know nothing about this one', 'An informant is close to this one'], port:['The checkpoint cameras missed it', 'A checkpoint camera filmed it close up'],
+      sat:['No satellite pass over these hills today', 'Satellite pass right over its last stop'], p8:['Trees and hills: the helicopter only gets a distant look', 'The helicopter is already in the air nearby']},
     vTab:'Vehicle', vNone:'Only a drone dot so far. Track it with the drone or fly over it (Look tab) to tie it to a vehicle in the records.',
     vk:{flag:'Plates', mmsi:'Tracked phone', port:'Came from'},
     roads:[
@@ -3096,6 +3157,7 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
       return fromN('W', { vessel:{name:nm, type:'Box truck · 8 t', flag:'Fake plates (copied from a bakery van)', owner:'Unknown', port:'Jungle road north of Barbacoas', mmsi:'none'}, end:'go',
         alert:'A drone picks up a box truck coming out of a jungle road near Barbacoas at night, lights off.',
         clues:{
+          spec:['Sensors: far too heavy for an 8-tonne truck, two bikes ahead', 'A full load with an escort in front.', [3.5,1.1,0.4]],
           track:['Drove with lights off, stopped twice at the same farm', 'The farm is where police found lab waste last year.', [3.5,1,0.5]],
           p8:['Helicopter: armed men on motorbikes riding ahead of the truck', 'Escorts ride ahead to warn of checkpoints.', [4,0.8,0.3]],
           sat:['Satellite: fresh tyre tracks to a clearing with blue plastic roofs', 'Blue plastic sheets over a clearing is how jungle labs look from above.', [3,1.1,0.5]],
@@ -3111,6 +3173,7 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
       return fromN('S', { vessel:{name:nm, type:'Six people on foot with backpacks', flag:'None', owner:'Unknown', port:'Coca fields north of Barbacoas', mmsi:'two phones, switched off'}, end:'go',
         alert:'A drone sees a line of people with heavy backpacks walking south from the coca fields at dusk.',
         clues:{
+          spec:['Trail sensors: six people, deep heavy steps, going south', 'People carrying 25 kilos each walk like this.', [3.5,1,0.4]],
           track:['Walking pace, single file, avoiding the road', 'Farmers use the road. People who avoid it have a reason.', [3,1.2,0.5]],
           p8:['Helicopter: heavy square backpacks, two men with rifles', 'Armed guards walk with loads, not with farm workers.', [4,0.8,0.3]],
           sat:['Satellite: a freshly cut path through the jungle toward the border', 'Someone cleared a new trail in the last few days.', [3,1,0.6]],
@@ -3126,6 +3189,7 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
       return fromE('N', { vessel:{name:nm, type:'Fruit truck · 5 t', flag:'NAR-'+num(3), owner:'Cash buyer, registered last month', port:'Coca farms near Tuquerres', mmsi:'301 '+num(7)}, end:'go',
         alert:'A fruit truck from the hills near Tuquerres is driving west toward the Llorente junction, late at night.',
         clues:{
+          spec:['Sensors: it got heavier at every farm it visited', 'Plantains are light. Drums are not.', [3.4,1,0.5]],
           track:['Picked up at five farms in one night, all known coca farms', 'A fruit truck does not need to visit coca farms.', [3.5,1,0.5]],
           p8:['Helicopter: plantains on top, the truck sits very low', 'Plantains are light. Something heavier is under them.', [3,1,0.6]],
           sat:['Satellite: a new clearing with drying sheds north of Barbacoas', 'A lab needs paste to make cocaine. This one looks new.', [3,1.1,0.5]],
@@ -3141,6 +3205,7 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
       return fromN('W', { vessel:{name:nm, type:'Box truck · 6 t', flag:'NAR-'+num(3), owner:'Rented the day before', port:'Barbacoas', mmsi:'301 '+num(7)}, end:'loop',
         alert:'A truck leaves Barbacoas in daylight and drives straight toward the police base road.',
         clues:{
+          spec:['Sensors: an empty truck, passing the same spot four times', 'No weight and no destination.', [0.6,3.8,0.5]],
           track:['Drives slowly back and forth on the same stretch', 'A real load goes somewhere. This one wants to be seen.', [1,3,0.6]],
           p8:['Helicopter: the back is open and empty', 'Nothing to hide.', [0.7,3.5,0.6]],
           sat:['Satellite: mules on a trail far to the south, going the other way', 'While every eye is here, something else is moving.', [1,3,0.5]],
@@ -3156,6 +3221,7 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
       return fromE('W', { vessel:{name:nm, type:'Two motorbikes, two riders each', flag:'No plates', owner:'Unknown', port:'Ricaurte', mmsi:'301 '+num(7)}, end:'mill',
         alert:'Two motorbikes keep riding past the police base near Tuquerres and stopping at the junctions.',
         clues:{
+          spec:['Sensors: two light bikes, in and out all day', 'No load. They come back to the same corners.', [0.8,3.4,0.6]],
           track:['They stop at every junction and wait', 'Watching, not travelling.', [1,3,0.6]],
           p8:['Helicopter: one rider films the police base with a phone', 'Counting the teams.', [0.8,3.5,0.5]],
           sat:['Satellite: no load, no stops at farms', 'They are not carrying anything.', [1,2.5,0.7]],
@@ -3171,6 +3237,7 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
       return fromN('S', { vessel:{name:nm, type:'Three people, light packs', flag:'None', owner:'Unknown', port:'Barbacoas area', mmsi:'one phone'}, end:'loop',
         alert:'A small group walks the new border trail, then turns back halfway.',
         clues:{
+          spec:['Trail sensors: three people with light steps, there and back', 'They walked it, timed it and turned around.', [0.7,3.6,0.6]],
           track:['Out and back on the trail, timing each stretch', 'Testing the route, not using it.', [1,3,0.6]],
           p8:['Helicopter: light packs, one man with a GPS', 'Mapping, not carrying.', [1,3.5,0.4]],
           sat:['Satellite: they stop where the trail meets the river', 'Checking the river crossing.', [1,3,0.5]],
@@ -3186,6 +3253,7 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
       return fromE('W', { vessel:{name:nm, type:'Tanker truck · 20 t', flag:'NAR-'+num(3), owner:'Palm-oil co-operative (Tumaco)', port:'Túquerres depot', mmsi:'301 '+num(7)}, end:'go',
         alert:'A tanker truck is heading west from Tuquerres toward the Llorente junction at night.',
         clues:{
+          spec:['Sensors: the normal weight of a full tanker, same as last week', 'Nothing hidden: the numbers match its papers.', [0.5,0.7,3]],
           track:['Steady speed on the main road, stops at the fuel station', 'A normal working trip.', [0.5,0.8,2.8]],
           p8:['Helicopter: co-op logo on the tank, driver waves', 'Nothing hidden.', [0.4,0.7,3]],
           sat:['Satellite: same route as the other tankers this week', 'One of many.', [0.5,0.8,2.5]],
@@ -3201,6 +3269,7 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
       return fromN('E', { vessel:{name:nm, type:'Painted country bus · 40 seats', flag:'NAR-'+num(3), owner:'Local bus co-operative', port:'Barbacoas', mmsi:'301 '+num(7)}, end:'go',
         alert:'A crowded country bus leaves Barbacoas before dawn, roof piled high with sacks.',
         clues:{
+          spec:['Sensors: weight goes up and down at every village', 'People get on and people get off.', [0.4,0.7,3]],
           track:['Stops at every village, as always', 'A bus route.', [0.5,0.9,2.6]],
           p8:['Helicopter: farmers on the roof with sacks and chickens', 'Market day.', [0.6,0.8,2.6]],
           sat:['Satellite: same route every week', 'A timetable.', [0.5,0.8,2.5]],
@@ -3216,6 +3285,7 @@ addPack({id:'land', title:'Nariño Land Watch', region:'Narino, Colombia', theat
       return fromE('N', { vessel:{name:nm, type:'Pickup truck · 2 t', flag:'NAR-'+num(3), owner:'Cocoa co-operative (crop-substitution programme)', port:'Ricaurte', mmsi:'301 '+num(7)}, end:'go',
         alert:'A pickup that used to be seen at coca farms is driving the Barbacoas road with a full load.',
         clues:{
+          spec:['Sensors: two tonnes, exactly what the co-op receipt says', 'No extra weight under the sacks.', [0.5,0.7,2.8]],
           track:['Visits farms that used to grow coca', 'That looks bad at first.', [1.5,0.9,1.4]],
           p8:['Helicopter: sacks of cocoa beans drying in the back', 'Cocoa, not coca.', [0.4,0.7,3]],
           sat:['Satellite: the farms it visits now show young cocoa trees', 'The coca fields were replaced.', [0.4,0.8,2.8]],
@@ -3264,9 +3334,7 @@ function theatre(meta, g, fn){
       GRID:{lon:[Math.ceil(w / step) * step, e], lat:[Math.ceil(s / step) * step, n], step}}, d,
       {STORIES:Object.fromEntries(Object.entries(d.STORIES).map(([k, a]) => [k, st(a)])),
        TX:Object.assign({homes:[], air:[880, 20], dwp:null, roads:g.roads || [], junction:null, geoSrc:'OpenStreetMap contributors', mapLabel:'Map of ' + g.name, lineLbl:lp ? g.line.lbl : '', lineDraw:lp ? lp.map(p => P(p[0], p[1])) : null, noLine:!lp}, d.TX)}); })); }
-const DRY = {track:['Its track is patchy: the movement check will be vague', 'Clean track on this contact'], sigint:['Radio and phones are quiet: intercepts will say little', 'An intercept team is already tuned in'],
-  registry:['The paperwork is thin on this one', 'A partner flagged this owner'], humint:['Your sources are blind on this one', 'A well-placed source is close to it'], port:['The cameras missed this one', 'Fresh pictures just came in'],
-  sat:['No satellite pass in this window', 'Satellite pass right on top of it'], p8:['Only a distant look is possible from the air', 'An aircraft is already nearby']};
+
 
 // ---------- pack 4: BALTIC CABLE WATCH ----------
 theatre({id:'baltic', title:'Baltic Cable Watch', region:'Gulf of Finland', theater:'sea', home:'Finland',
@@ -3294,6 +3362,8 @@ theatre({id:'baltic', title:'Baltic Cable Watch', region:'Gulf of Finland', thea
     incident:{g:false,h:'You boarded a ship with lawful papers: a diplomatic row',sup:0,b:10},documented:{g:true,h:'Escorted out, but it kept its seabed map',sup:0,b:30},noisy:{g:true,h:'Called out in public: it packed up and left',sup:0,b:45},ceded:{g:false,h:'Nobody challenged it: your seabed is mapped',sup:0,b:10},
     seized:{g:false,h:'You seized an innocent ship',sup:0,b:0},tailed:{g:true,h:'An ordinary ship, escorted without trouble',sup:0,b:32},falsealarm:{g:false,h:'You accused an innocent ship in public',sup:0,b:16},clear:{g:true,h:'Ordinary shipping went on its way',sup:0,b:45}},
   TX:Object.assign({}, S.TX, {side:['Gulf of Finland','Gulf of Finland'], near:'Finland', homes:[], dwp:null, flash:'GULF OF FINLAND', wait:'A dragging anchor will not wait for you.', roads:GEO_BALTIC.roads, geoSrc:'OpenStreetMap contributors', mapLabel:'Map of the Gulf of Finland', lineLbl:'', lineDraw:null, noLine:true, air:P(25.0,60.35),
+    p8Ic:'drone', intelw:{track:['Transponder off: the AIS history has holes', 'Clean AIS history of this ship'], sigint:['Radio silence: intercepts will say little', 'A listening station is tuned to this ship'], registry:['Shell companies: the insurance trail is thin', 'An insurer flagged this owner'],
+      humint:['The Baltic partners know nothing yet', 'A partner service is close to this one'], port:['The last port inspection file is missing', 'A fresh port inspection file just came in'], sat:['No satellite pass in this window', 'Satellite pass right on top of it'], p8:['The drone only gets a distant look', 'The drone is already in the air nearby']},
     unitSpr:{frigate:'cutter',cga:'heli',destroyer:'cutter'}, planeSpr:'drone', p8Nm:'drone', frigShort:'patrol ship', closeEsc:'the patrol ship alongside', closePre:'Patrol ship: ', closeTool:'Patrol ship close look',
     spec:{ic:'radio',nm:'Cable fibre sensor',ds:'The cable itself hears the seabed. Cannot be planted',dom:'C'}, specTrust:true, escP8:8, escClose:20,
     inspTick:'Patrol ship sailing to take a close look.', inspAudit:'ORDER: patrol ship to close on the contact', inspBtn:'Send the patrol ship to look', stopTick:'Boarding team aboard. {v} stopped, anchor raised.', lateTick:'Too late: {v} reached the cable first.', actTick:'{v} crossed the cable.',
@@ -3351,6 +3421,8 @@ theatre({id:'aden', title:'Gulf of Aden Piracy Watch', region:'Gulf of Aden', th
     incident:{g:false,h:'Scouts arrested without proof: released a day later',sup:0,b:12},documented:{g:true,h:'Followed home: mother ship and camp found',sup:0,b:45},noisy:{g:false,h:'Ships turned away, the gang simply waits',sup:0,b:25},ceded:{g:false,h:'Nobody followed: they know which ships are unarmed',sup:0,b:10},
     seized:{g:false,h:'You fired on honest fishermen',sup:0,b:0},tailed:{g:true,h:'Followed a working boat home',sup:0,b:32},falsealarm:{g:false,h:'False alarm: a whole convoy turned around',sup:0,b:16},clear:{g:true,h:'Honest seafarers went on working',sup:0,b:45}},
   TX:Object.assign({}, S.TX, {side:['Gulf of Aden','Gulf of Aden'], near:'Yemen', homes:[], dwp:null, flash:'PIRACY WATCH', wait:'A skiff at 25 knots will not wait for you.', roads:GEO_ADEN.roads, geoSrc:'OpenStreetMap contributors', mapLabel:'Map of the Gulf of Aden', lineLbl:'', lineDraw:null, noLine:true, air:[10,300],
+    intelw:{track:['Small wooden boats hardly show on radar: the picture will be vague', 'Clean radar picture of this boat'], sigint:['Their phones are off: intercepts will say little', 'A listening station is on their satellite phone'], registry:['No papers, no number: the boat records are thin', 'An old case names this boat'],
+      humint:['The elders know nothing about this one', 'A source on the beach is close to this one'], port:['No recent pictures of its beach', 'Fresh pictures of its beach just came in'], sat:['No satellite pass in this window', 'Satellite pass right on top of it'], p8:['Haze: the aircraft only gets a distant look', 'The patrol aircraft is already nearby']},
     unitSpr:{frigate:'cutter',cga:'heli',destroyer:'cutter'}, p8Nm:'patrol aircraft', frigShort:'warship', closeEsc:'the warship alongside', closePre:'Warship: ', closeTool:'Warship close look', alertTail:'Find out who they are before a ship gets close.',
     spec:{ic:'ship',nm:'Ask ships nearby',ds:'Quick radio round of merchant crews',dom:'S'}, escP8:10, escClose:35,
     inspTick:'Warship sailing to take a close look.', inspAudit:'ORDER: warship to close on the contact', inspBtn:'Send the warship to look', stopTick:'Warning shots fired. {v} stopped.', lateTick:'Too late: {v} reached its target first.', actTick:'{v} closed in on a ship.',
@@ -3388,7 +3460,7 @@ theatre({id:'sky', title:'Lithuania Sky Watch', region:'Lithuania', theater:'air
   HN:{D:'Danger to aircraft', S:'Smuggling drop', L:'Harmless balloon'}, HN2:{D:'a danger to aircraft', S:'a smuggling drop', L:'a harmless balloon'},
   UNITS:{frigate:{home:P(25.15,54.72), speed:110, lbl:'HELO', name:'police helicopter'}, cga:{home:P(25.35,54.4), speed:75, lbl:'GUARD', name:'border guard team'}, destroyer:{home:P(24.6,54.8), speed:60, lbl:'RADAR', name:'mobile radar team'}},
   TASKS:{track:3, p8:2, sat:7, sigint:4, registry:2, humint:5, port:3, spec:4},
-  TASKNAME:{track:'Radar track', p8:'Police drone', sat:'Satellite retask', sigint:'Tracker signals', registry:'Flight permits', humint:'Border villages', port:'Forest cameras', spec:'Wind model'},
+  TASKNAME:{track:'Radar track', p8:'Police drone', sat:'Satellite: launch site', sigint:'Tracker signals', registry:'Flight permits', humint:'Border villages', port:'Forest cameras', spec:'Wind model'},
   SRC:{track:'Military radar', p8:'Police drone', sat:'Satellite retask', sigint:'Tracker & SIM signals', registry:'Flight permits & launches', humint:'Border village sources', port:'Forest & border cameras', close:'Helicopter, close look', spec:'Wind model'},
   PAY:{blockade:{D:45,S:100,L:15}, shadow:{D:20,S:60,L:75}, warn:{D:100,S:40,L:40}, break:{D:0,S:30,L:100}},
   ENVS:env([['High pressure','Clear sky and light wind. Every sensor works.'],['Low cloud','Thick cloud: optical satellites see nothing. Radar satellites still work, but show less.'],['Dark autumn night','Dark: optical satellites and close looks show less. Smugglers like it.'],['Autumn storm','Strong gusts. The police drone is grounded and your teams move slower.'],['GPS jamming','Navigation signals are jammed along the border. Radar tracks are unreliable.'],['Air policing alert','Fighter jets are on alert. Flying close raises escalation more.']]),
@@ -3407,7 +3479,9 @@ theatre({id:'sky', title:'Lithuania Sky Watch', region:'Lithuania', theater:'air
   OUT:{stopped:{g:false,h:'Object brought down, with planes still in the air',sup:1,b:20},cut:{g:false,h:'Near miss: a plane passed metres away',sup:30,b:0},caught:{g:false,h:'You filmed a near miss',sup:20,b:8},braced:{g:true,h:'Airspace closed in time: every plane is safe',sup:4,b:45},
     incident:{g:true,h:'Ground crew caught with the load',sup:0,b:45},documented:{g:true,h:'Drop filmed, the crew got away',sup:0,b:30},noisy:{g:false,h:'Airport closed for a box of cigarettes',sup:12,b:18},ceded:{g:false,h:'The load was collected and sold',sup:0,b:14},
     seized:{g:false,h:'You sent armed teams after a harmless balloon',sup:0,b:5},tailed:{g:true,h:'A harmless balloon, followed home',sup:0,b:33},falsealarm:{g:false,h:'Airport closed for a harmless balloon',sup:12,b:14},clear:{g:true,h:'The balloon floated on and planes kept flying',sup:0,b:45}},
-  TX:Object.assign({}, PACKS.land.data.TX, {land:true, flies:true, side:['Belarusian side','Lithuanian side'], near:'Airport', homes:[], flash:'SKY WATCH', wait:'The wind will not wait for you.', roads:GEO_SKY.roads, junction:null, partnerSide:undefined, geoSrc:'OpenStreetMap contributors', mapLabel:'Map of Lithuania and the Belarus border', lineLbl:GEO_SKY.line.lbl, lineDraw:GEO_SKY.line.pts.map(p => P(p[0], p[1])), noLine:false, air:P(25.28,54.63), alertTail:'Find out what it is before it reaches the airport.', intelw:DRY,
+  TX:Object.assign({}, PACKS.land.data.TX, {land:true, flies:true, side:['Belarusian side','Lithuanian side'], near:'Airport', homes:[], flash:'SKY WATCH', wait:'The wind will not wait for you.', roads:GEO_SKY.roads, junction:null, partnerSide:undefined, geoSrc:'OpenStreetMap contributors', mapLabel:'Map of Lithuania and the Belarus border', lineLbl:GEO_SKY.line.lbl, lineDraw:GEO_SKY.line.pts.map(p => P(p[0], p[1])), noLine:false, air:P(25.28,54.63), alertTail:'Find out what it is before it reaches the airport.', vIc:'balloon', nearIc:'target', p8Ic:'drone', tSat:['Satellite: launch site', 'Who let it go, and from where'], tSig:'Trackers and SIM cards on the load',
+    intelw:{track:['Small and slow: radar keeps losing it', 'Radar has a clean picture of it'], sigint:['No tracker signal: there is little to listen to', 'An intercept team already hears its tracker'], registry:['The permit list is late today', 'The flight desk already has a name for you'],
+      humint:['The border villages saw nothing', 'A forester is watching this one'], port:['No forest camera under its path', 'A forest camera sits right under its path'], sat:['No satellite pass over the launch area', 'Satellite pass right over the launch area'], p8:['It flies too high for the drone: only a distant look', 'The police drone is already up nearby']},
     unitSpr:{frigate:'heli',cga:'pickup',destroyer:'truck'}, planeSpr:'drone', p8Nm:'police drone', vTab:'Object', vNone:'Only a radar dot so far. Track it on radar or fly the drone up to it (Look tab) to see what it is.', vk:{flag:'Markings',mmsi:'Transponder',port:'Came from'},
     frigShort:'helicopter', closeEsc:'the helicopter beside it', closePre:'Helicopter: ', closeTool:'Helicopter close look', spec:{ic:'wind',nm:'Wind model',ds:'Does it move with the wind, or against it? Cannot be planted',dom:'K'}, specTrust:true, escP8:5, escClose:20,
     inspTick:'Helicopter flying out for a close look.', inspAudit:'ORDER: helicopter to close on the contact', inspBtn:'Send the helicopter to look', stopTick:'{v} brought down.', lateTick:'Too late: {v} reached the approach path first.', actTick:'{v} reached the approach path.', missTick:null,
@@ -3448,12 +3522,12 @@ theatre({id:'tsavo', title:'Tsavo Ranger Watch', region:'Tsavo, Kenya', theater:
   HN:{D:'Poaching gang', S:'Poachers’ scouts', L:'Locals or visitors'}, HN2:{D:'a poaching gang', S:'poachers’ scouts', L:'locals or visitors'},
   UNITS:{frigate:{home:P(38.65,-3.55), speed:100, lbl:'HELO', name:'ranger helicopter'}, cga:{home:P(38.75,-3.3), speed:65, lbl:'K9', name:'tracker dog team'}, destroyer:{home:P(38.2,-3.15), speed:55, lbl:'RANGERS', name:'ranger truck'}},
   TASKS:{track:4, p8:3, sat:7, sigint:5, registry:2, humint:3, port:2, spec:3},
-  TASKNAME:{track:'Tracks on the ground', p8:'Spotter plane', sat:'Satellite retask', sigint:'Phone intercepts', registry:'Number plates & lodges', humint:'Community scouts', port:'Camera traps', spec:'Elephant collars'},
+  TASKNAME:{track:'Tracks on the ground', p8:'Spotter plane', sat:'Satellite over the bush', sigint:'Phone intercepts', registry:'Number plates & lodges', humint:'Community scouts', port:'Camera traps', spec:'Elephant collars'},
   SRC:{track:'Ranger trackers', p8:'Spotter plane', sat:'Satellite retask', sigint:'Phone intercepts', registry:'Plates & lodge bookings', humint:'Community scouts', port:'Camera traps', close:'Ranger helicopter, close look', spec:'Elephant collars'},
   PAY:{blockade:{D:100,S:35,L:5}, shadow:{D:40,S:100,L:65}, warn:{D:70,S:45,L:55}, break:{D:0,S:25,L:100}},
   ENVS:env([['Dry season','Dust and clear skies. Every sensor works.'],['Morning cloud','Cloud sits on the hills: optical satellites see nothing. Radar satellites still work, but show less.'],['New moon','Dark: optical satellites and close looks show less. Poachers like it.'],['Long rains','Heavy rain. The spotter plane is grounded and the helicopter is slowed.'],['Radio dead zone','Masts are down, so reports from the field are patchy and tracks are unreliable.'],['Nervous herds','Elephants and lookouts are both jumpy. Flying close raises escalation more.']]),
   CLIM:[{n:'Quiet',c:'ok',t:'No shots heard in the park for weeks.'},{n:'Restless',c:'warn',t:'Snares and footprints were found, but no gang.'},{n:'Hunted',c:'bad',t:'Several signs say a gang is working in the park.'}],
-  DRIVERS_UP:[['Drought','Elephants crowd around the last waterholes, easy to find.'],['Prices','A buyer on the coast is offering more for ivory.'],['Moon','It is new moon this week.'],['Rangers','Half the ranger trucks are waiting for spare parts.'],['Port','Customs found hidden ivory in a container of tea.']],
+  DRIVERS_UP:[['Drought','Elephants crowd around the last waterholes, easy to find.'],['Prices','A buyer on the coast is offering more for ivory.'],['Moon','It is new moon this week.'],['Rangers','Half the ranger trucks are waiting for spare parts.'],['Customs','Customs found hidden ivory in a container of tea.']],
   DRIVERS_DOWN:[['Rain','The rains came and the herds have spread out.'],['Courts','A trader got a long sentence last week.'],['People','A village earns well from tourists and reports strangers.'],['Dogs','A new tracker dog team has arrived.']],
   STAKES:'Tsavo holds Kenya’s largest elephant population. A gang can kill a whole family in one night, and the park feeds thousands of people who work with visitors.',
   REPS:{D:[['Two shots were heard near a waterhole','Then nothing.'],['A saw and salt were bought in Voi','Salt keeps more than meat.'],['An elephant family is running, not walking','Something scared them.']],
@@ -3467,9 +3541,11 @@ theatre({id:'tsavo', title:'Tsavo Ranger Watch', region:'Tsavo, Kenya', theater:
   OUT:{stopped:{g:true,h:'Gang stopped at the roadblock',sup:0,b:45},cut:{g:false,h:'The gang got what it came for',sup:5,b:0},caught:{g:false,h:'You followed, and heard the shots',sup:3,b:18},braced:{g:true,h:'The herd was moved, but the gang is still free',sup:0,b:32},
     incident:{g:false,h:'Scouts arrested: their boss changed his plan',sup:0,b:12},documented:{g:true,h:'Trailed to the camp and the buyer',sup:0,b:45},noisy:{g:false,h:'Herd moved, but the scouts saw how you do it',sup:0,b:22},ceded:{g:false,h:'Nobody followed: they know your shifts now',sup:1,b:12},
     seized:{g:false,h:'You held innocent people at gunpoint',sup:0,b:0},tailed:{g:true,h:'Followed people going about their day',sup:0,b:30},falsealarm:{g:false,h:'The herd was moved for nothing',sup:0,b:22},clear:{g:true,h:'They went on their way, and so did the elephants',sup:0,b:45}},
-  TX:Object.assign({}, PACKS.land.data.TX, {land:true, side:['Kenyan side','Tanzanian side'], near:'Herd', homes:[], flash:'TSAVO WATCH', wait:'A gang on the move will not wait for you.', roads:GEO_TSAVO.roads, junction:[38.57,-3.4], jnLbl:'Where does the ambush go? (past Voi)', partnerSide:undefined, geoSrc:'OpenStreetMap contributors', mapLabel:'Map of Tsavo, Kenya', lineLbl:GEO_TSAVO.line.lbl, lineDraw:GEO_TSAVO.line.pts.map(p => P(p[0], p[1])), noLine:false, air:P(38.6,-3.38), alertTail:'Find out who is in it before it reaches the herd.', intelw:DRY, trafSpr:'truck',
+  TX:Object.assign({}, PACKS.land.data.TX, {land:true, side:['Kenyan side','Tanzanian side'], near:'Herd', homes:[], flash:'TSAVO WATCH', wait:'A gang on the move will not wait for you.', roads:GEO_TSAVO.roads, junction:[38.57,-3.4], jnLbl:'Where does the ambush go? (past Voi)', partnerSide:undefined, geoSrc:'OpenStreetMap contributors', mapLabel:'Map of Tsavo, Kenya', lineLbl:GEO_TSAVO.line.lbl, lineDraw:GEO_TSAVO.line.pts.map(p => P(p[0], p[1])), noLine:false, air:P(38.6,-3.38), alertTail:'Find out who is in it before it reaches the herd.', vIc:'truck', nearIc:'elephant', p8Ic:'plane', tSat:['Satellite over the bush', 'Camps and fresh tracks'], tSig:'Who is calling whom in the park',
+    intelw:{track:['Wind has wiped the tracks: they will say little', 'Fresh, clear tracks on soft ground'], sigint:['No phone signal out there: intercepts will say little', 'An intercept team is already on this phone'], registry:['Unreadable plates, no booking: the records are thin', 'A lodge owner remembers this one'],
+      humint:['No village near its route', 'A community scout is close to this one'], port:['No camera trap on its route', 'A camera trap just sent fresh pictures'], sat:['No satellite pass over the park today', 'Satellite pass right over its last stop'], p8:['Thick bush: the plane only gets a distant look', 'The spotter plane is already in the air nearby']}, trafSpr:'truck',
     unitSpr:{frigate:'heli',cga:'pickup',destroyer:'truck'}, planeSpr:'plane', p8Nm:'spotter plane', vTab:'Vehicle', vNone:'Only a dust trail so far. Read its tracks or fly over it (Look tab) to tie it to a vehicle.', vk:{flag:'Plates',mmsi:'Tracked phone',port:'Came from'},
-    frigShort:'helicopter', closeEsc:'the ranger helicopter close by', closePre:'Helicopter: ', closeTool:'Ranger helicopter close look', spec:{ic:'drift',nm:'Elephant collars',ds:'How the herd reacts to them. Cannot be planted',dom:'K'}, specTrust:true, escP8:20, escClose:30,
+    frigShort:'helicopter', closeEsc:'the ranger helicopter close by', closePre:'Helicopter: ', closeTool:'Ranger helicopter close look', spec:{ic:'elephant',nm:'Elephant collars',ds:'How the herd reacts to them. Cannot be planted',dom:'K'}, specTrust:true, escP8:20, escClose:30,
     inspTick:'Ranger helicopter flying out for a close look.', inspAudit:'ORDER: helicopter to close on the contact', inspBtn:'Send the helicopter to look', stopTick:'Ambush sprung. {v} stopped.', lateTick:'Too late: {v} passed before the ambush was set.', actTick:'{v} reached its goal.', missTick:'{v} took another road. The ambush waited for nothing.',
     blockTick:'Ambush ordered: helicopter, dog team and rangers moving.', shadowTick:'Helicopter ordered to trail quietly.', warnTick:'Herd being moved, every ranger post awake.',
     climQ:'Is a gang working in the park right now?', climNote:'The climate sets the starting odds, not the answer. Most people here are no threat.', climNow:'Poaching risk right now:', climWas:'Poaching risk was',
