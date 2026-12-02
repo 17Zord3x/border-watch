@@ -168,6 +168,10 @@ svg.graph text{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;pointer-ev
 .dbx .morein{display:flex;flex-direction:column;gap:8px;padding-top:4px}
 .grade.rk{float:none!important;display:block;margin:0 0 10px!important;text-align:center;font-size:30px!important;letter-spacing:4px;padding:8px 10px 6px!important}
 .grade.rk small{display:block;font-size:15px;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.dirs{margin-top:6px;padding-top:6px;border-top:1px solid var(--line2)}.dirs summary{cursor:pointer;list-style:none;min-height:32px;display:flex;align-items:center}.dirs summary::-webkit-details-marker{display:none}.dirs summary label::before{content:'▸ ';}.dirs[open] summary label::before{content:'▾ ';}.dirs label{cursor:pointer;display:block;font:600 12px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:0}.dirs[open] label{margin-bottom:6px}
+.dchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.dchip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:44px;padding:8px 10px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);cursor:pointer;font:inherit}
+.dchip small{color:var(--mute);font-size:12.5px}.dchip.on{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}.dchip.on b{color:var(--amber)}
+.intb{display:flex;flex-direction:column;gap:3px;margin:8px 0;padding:8px 10px;border:1px solid var(--line2);background:var(--panel2);font-size:14px}.intb b{font:600 12px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
 .ideal .iproc{list-style:none;margin:4px 0 8px;padding:0}.ideal .iproc li{display:grid;grid-template-columns:52px 1fr;gap:0 8px;padding:6px 0;border-bottom:1px solid var(--line2)}
 .ideal .iproc time{grid-row:span 2;font:600 13px var(--mono);color:var(--dim)}.ideal .iproc li span{font-size:13px;color:var(--mute)}.ideal .iproc li.ok b{color:var(--green)}.ideal .iproc li.no b{color:var(--red)}
 .ideal .ihd{margin:10px 0 4px;font-size:14px}.ideal .idr{list-style:none;margin:0;padding:0}.ideal .idr li{padding:8px 0;border-bottom:1px solid var(--line2);display:flex;flex-direction:column;gap:2px}
@@ -905,9 +909,9 @@ function saveCareer(){ try { localStorage.setItem(CAREER, JSON.stringify(CR)); }
 const LEVELS = [null,
   {rule:'Training watch. Lattice helps you weigh the evidence, and few clues are planted.'},
   {rule:'+ You build the evidence board yourself. More planted clues. Hostile contacts act 3 hours sooner.'},
-  {rule:'+ Every check takes 2 hours longer. 22-hour window.'},
+  {rule:'+ Every check takes 1 hour longer. 22-hour window.'},
   {rule:'+ Up to 3 planted clues, and even good sources can be turned.'},
-  {rule:'+ Only a 16-hour window.'}];
+  {rule:'+ Only an 18-hour window.'}];
 // payoff of each decision against each truth, 0–100 (from the design report's matrix)
 let PAY = { blockade:{D:100,S:30,L:10}, shadow:{D:55,S:100,L:70}, warn:{D:45,S:50,L:30}, break:{D:0,S:35,L:100} };
 const letter = s => s >= 85 ? 'A' : s >= 70 ? 'B' : s >= 50 ? 'C' : s >= 30 ? 'D' : 'F';
@@ -921,9 +925,22 @@ window.rankTxt = rankTxt;
 // the best order depends on the situation: a load that crosses into a partner's territory before you can reach it is the partners' to stop
 function payOf(G, d, T){ if (T === 'D' && G.sc && G.sc.xb) return {blockade:45, shadow:40, warn:100, break:0}[d]; return PAY[d][T]; }
 const XPG = {A:100, B:60, C:35, D:15, F:5};
+// Directives: optional rules you switch on before a random case. Each one changes how you have to play and adds XP.
+// One unlocks every few career levels, so there is always a new way to play long after clearance 5.
+const DIRS = {
+  silence: {n:'Radio silence', d:'No signals intercepts.', x:.15, at:6},
+  mole:    {n:'Mole in the network', d:'One more planted clue every case.', x:.2, at:8},
+  grounded:{n:'Grounded', d:'No patrol aircraft.', x:.1, at:10},
+  scrutiny:{n:'Under scrutiny', d:'Escalation counts double.', x:.15, at:12},
+  blind:   {n:'No intel picture', d:'You never see which checks are dark.', x:.1, at:15},
+  slow:    {n:'Overstretched', d:'Every check takes 1 h longer.', x:.2, at:18},
+  short:   {n:'Short watch', d:'Your window is 4 h shorter.', x:.2, at:22}};
+const dirOn = (G, k) => !!(G && G.dir && G.dir.includes(k));
+const dirMult = G => 1 + (G.dir || []).reduce((a, k) => a + (DIRS[k] ? DIRS[k].x : 0), 0);
+const dirsOpen = () => Object.keys(DIRS).filter(k => lvlOf(CR.xp) >= DIRS[k].at);
 const lvlOf = xp => Math.floor(Math.pow(xp/200, 1/1.4)) + 1;           // cum(L) = 200 × (L-1)^1.4
 const xpFor = L => Math.round(200 * Math.pow(L-1, 1.4));
-const RANKS = [[1,'Cadet'],[2,'Watch Officer'],[4,'Analyst'],[6,'Senior Analyst'],[9,'Inspector'],[13,'Commodore']];
+const RANKS = [[1,'Cadet'],[2,'Watch Officer'],[4,'Analyst'],[6,'Senior Analyst'],[9,'Inspector'],[13,'Commodore'],[18,'Rear Admiral'],[24,'Vice Admiral'],[32,'Admiral'],[42,'Fleet Admiral'],[55,'Director of Intelligence']];
 const rankOf = L => RANKS.filter(r => L >= r[0]).pop()[1];
 const ACH = {
   first:  ['First watch', 'Finish a case.'],
@@ -939,7 +956,14 @@ const ACH = {
   files:  ['Full case file', 'See all nine situations.'],
   needle: ['Needle in a haystack', 'Call the unlikely answer right and reach General (5 stars).'],
   streak3:['Three in a row', 'Finish daily briefs three days running.'],
-  combo5: ['On fire', 'Win five cases in a row (B or better).']
+  combo5: ['On fire', 'Win five cases in a row (Major or better).'],
+  master: ['Master analyst', 'Reach General in every situation of one theatre.'],
+  dir3:   ['Hard mode', 'Reach Major or better with three directives on.'],
+  ideal:  ['By the book', 'Match the ideal procedure 100%.'],
+  c100:   ['Veteran', 'Finish 100 cases.'],
+  c500:   ['Old hand', 'Finish 500 cases.'],
+  c1000:  ['Thousand watches', 'Finish 1,000 cases.'],
+  admiral:['Flag officer', 'Reach the rank of Rear Admiral.']
 };
 const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const dailyNo = day => Math.round((Date.parse(day) - Date.parse('2026-01-01')) / 864e5) + 1;
@@ -970,8 +994,9 @@ function pickSeed(){
 const comboMult = n => [1, 1, 1.5, 2, 2.5, 3][Math.min(n, 5)];
 function recordCase(G){
   if (G.recorded) return; G.recorded = true;
+  try { if (!G.ideal){ G.ideal = idealPlan(G); G.drift = driftOf(G, G.ideal); } } catch(e){ console.warn('ideal', e); }
   const sc = score(G), o = OUT[G.res.kind], before = lvlOf(CR.xp), lvlBefore = CR.lvlMax;
-  const base = Math.round(XPG[sc.grade] * (1 + 0.1*(G.lvl-1))) + (CR.bests[G.truth] ? 0 : 50);
+  const base = Math.round(XPG[sc.grade] * (1 + 0.1*(G.lvl-1)) * dirMult(G)) + (CR.bests[G.truth] ? 0 : 50);
   CR.cases++; sessionCases++;
   if (G.hist){ CR.hist = CR.hist || {}; const was = CR.hist[G.hist]; if (!was || 'ABCDF'.indexOf(sc.grade) < 'ABCDF'.indexOf(was)) CR.hist[G.hist] = sc.grade; }
   // skill rating (Elo-like): beat what was expected for this case's difficulty and it rises
@@ -1008,9 +1033,14 @@ function recordCase(G){
   if (CR.lvlMax >= 5) give('lvl5');
   if (Object.keys(OUT).every(k => CR.outs[k])) give('outs');
   if (CR.combo >= 5) give('combo5');
+  if (!G.hist && !G.daily){ CR.mast = CR.mast || {}; const mk = (G.pack || PACK) + ':' + G.sc.story; CR.mast[mk] = Math.max(CR.mast[mk] || 0, STARN[sc.grade] || 0);
+    if (Object.keys(PACKS).some(pk => { const ks = Object.keys(PACKS[pk].data.STORIES).filter(k => !PACKS[pk].data.STORIES[k].hist); return ks.length && ks.every(k => CR.mast[pk + ':' + k] >= 5); })) give('master'); }
+  if ((G.dir || []).length >= 3 && 'AB'.includes(sc.grade)) give('dir3');
+  if (G.drift && G.drift.adh >= 100) give('ideal');
+  if (CR.cases >= 100) give('c100'); if (CR.cases >= 500) give('c500'); if (CR.cases >= 1000) give('c1000');
+  if (lvlOf(CR.xp) >= 18) give('admiral');
   G.meta = {gain, before, after:lvlOf(CR.xp), unlocked: CR.lvlMax > lvlBefore ? CR.lvlMax : 0, ach:newAch.slice(), xpAfter:CR.xp,
     base, mult, comboXP, combo:CR.combo, lost, shift, comm, win, nextG, gap};
-  try { G.ideal = idealPlan(G); G.drift = driftOf(G, G.ideal); } catch(e){ console.warn('ideal', e); }
   try { BWT.cf++; BWT.log('end-' + sc.grade + Math.round(sc.s)); } catch(e){}
   saveCareer(); save();
   try { if (window.BWAuth && BWAuth.logGame) BWAuth.logGame({story:G.sc.story, truth:G.truth, dec:G.decision || 'none', out:G.res.kind, grade:sc.grade, score:Math.round(sc.s),
@@ -1075,8 +1105,9 @@ function dailyCard(G, sc){
 setInterval(() => document.querySelectorAll('.cd').forEach(e => e.textContent = untilTomorrow()), 1000);
 // sound: tiny WebAudio tones, created on the first tap (browsers block audio before that)
 let AC = null;
+let SIMQ = false;
 function tone(f, d=0.1, type='sine', gain=0.12, delay=0){
-  if (!CR.sound) return;
+  if (!CR.sound || SIMQ) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
@@ -1085,7 +1116,7 @@ function tone(f, d=0.1, type='sine', gain=0.12, delay=0){
     o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
   } catch(e){}
 }
-const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch(e){} };
+const buzz = ms => { if (SIMQ) return; try { navigator.vibrate && navigator.vibrate(ms); } catch(e){} };
 
 // ---------- scenario ----------
 // ---------- pixel art: sprites + map ----------
@@ -1462,7 +1493,7 @@ function alertText(sc, lvl, seed){ return lvl >= 2 && !/^HIST-/.test(seed) ? 'Ne
 function truthOf(seed){ return rollCase(seed).truth; }
 const priorOf = G => climPrior(envOf(G).prior, G.sc.clim);
 const plen = pts => pts.slice(1).reduce((a, q, i) => a + Math.hypot(q[0]-pts[i][0], q[1]-pts[i][1]), 0);
-function freshState(seed, lvl=1, daily=null){
+function freshState(seed, lvl=1, daily=null, dir=[]){
   const {r, E, truth, story, clim} = rollCase(seed), St = STORIES[story];
   const num = n => String(Math.floor(r()*10**n)).padStart(n,'0');
   const sc = {E, story, clim};
@@ -1470,8 +1501,12 @@ function freshState(seed, lvl=1, daily=null){
   if (sc.C.branches) sc.C.path = sc.C.path.concat(sc.C.branches[sc.C.real].pts);
   if (!/^HIST-/.test(seed)) varyCase(sc, seed, truth);
   // deception: some checks return a clue planted from another situation; every clue carries a source grade (A good … E bad)
+  sc.intel = {dark:[], hot:null};
+  if (!/^HIST-/.test(seed)){ const ir = mulberry(hash(seed + '#INTEL')), pool = Object.keys(INTELW).filter(k => !(k === 'p8' && (ENVS[E].storm || dir.includes('grounded'))) && !(k === 'sigint' && dir.includes('silence')));
+    for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(ir() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    sc.intel.dark = pool.slice(0, ir() < 0.25 ? 1 : 2); sc.intel.hot = pool[3]; }
   sc.plant = {}; sc.rel = {close:'A'};
-  { const dr = mulberry(hash(seed + '#DECEIVE')), hist = /^HIST-/.test(seed), f = [0, .5, 1, 1.15, 1.35, 1.35][lvl] || 1, cap = lvl >= 4 ? 3 : 2;
+  { const dr = mulberry(hash(seed + '#DECEIVE')), hist = /^HIST-/.test(seed), f = ([0, .5, 1, 1.15, 1.35, 1.35][lvl] || 1) * (dir.includes('mole') ? 1.8 : 1), cap = (lvl >= 4 ? 3 : 2) + (dir.includes('mole') ? 1 : 0);
     const PR = {track: ENVS[E].jam ? .35 : .1, p8:.05, sat:.1, sigint:.2, registry:.2, humint:.3, port:.2}, others = STORY_KEYS.filter(k => STORIES[k].cat !== truth); let n = 0;
     for (const k of Object.keys(PR)){ const roll = dr(), pick = dr(), rr = dr();
       if (!hist && n < cap && others.length && roll < PR[k] * f){ const rb = mulberry(hash(seed + '#PL' + k)), oc = STORIES[others[Math.floor(pick * others.length)]].build(rb, q => String(Math.floor(rb()*10**q)).padStart(q,'0'));
@@ -1494,7 +1529,7 @@ function freshState(seed, lvl=1, daily=null){
     sc.may = {t:+(6 + mr()*6).toFixed(1), real, boat:TX.mayBoat, looksReal: real ? honest : !honest}; }
   const G = { v:7, pack:PACK, seed, phase:'play', t:0, speed:1, paused:true, truth, sc, units:{}, busy:null, done:{}, repSeen:{},
     findings:[], ticker:[], audit:[], decision:null, closed:false, res:null, stopT:null, trail:[],
-    tab:'look', modal:{type:'alert'}, lvl, daily, spent:{}, alerted:null, esc:0, escLog:[], mayAsk:false, may:null, mayV:null };
+    tab:'look', modal:{type:'alert'}, lvl, daily, dir:dir.slice(), spent:dir.includes('grounded') ? {p8:true} : {}, alerted:null, esc:0, escLog:[], mayAsk:false, may:null, mayV:null };
   for (const k in UNITS){ const h = (sc.home && sc.home[k]) || UNITS[k].home; G.units[k] = {st:'base', x:h[0], y:h[1]}; }
   G.trail.push(sc.C.start.slice());
   G.ticker.push({t:0, m:'ALERT: '+alertText(sc, lvl, seed)});
@@ -1615,11 +1650,28 @@ function addFinding(key, title, text, w, src){
   GS.findings.unshift({key, t:GS.t, title, text, w, src, dm}); tick(title);
 }
 // escalation (HoI4 world tension): the other side reacts to how loudly you watch
-function addEsc(n, why){ const G = GS, before = G.esc || 0; G.esc = Math.min(100, before + n); (G.escLog = G.escLog || []).push([why, n]); dirty = true;
+function addEsc(n, why){ const G = GS, before = G.esc || 0; if (dirOn(G, 'scrutiny')) n *= 2; G.esc = Math.min(100, before + n); (G.escLog = G.escLog || []).push([why, n]); dirty = true;
   if (G.truth !== 'L' && !G.alerted){
     if ((before < 40 && G.esc >= 40 && mulberry(hash(G.seed + '#ESC'))() < 0.6) || G.esc >= 70){ G.alerted = why; if (G.truth === 'D' && G.sc.actT) G.sc.actT = +(Math.max(G.t + 3, G.sc.actT - 5)).toFixed(1); } } }
 const sqw = w => w.map(x => +Math.sqrt(x).toFixed(2));
+// what each check is like on this seed (shown in the briefing up to clearance 3)
+const INTELW = {track:['Transponder off: the movement track will be vague', 'Clean radar track on this vessel'],
+  sigint:['Radio silence: intercepts will say little', 'Intercept station tuned to this vessel'],
+  registry:['Shell companies: the paper trail is thin', 'A partner flagged this owner'],
+  humint:['Allied sources are blind on this one', 'A well-placed source is close to it'],
+  port:['No recent port imagery of this vessel', 'Fresh port imagery just came in'],
+  sat:['No satellite pass in this window', 'Satellite pass right on top of it'],
+  p8:['Aircraft only gets a distant look', 'Patrol aircraft is already nearby']};
+const intelOf = (G, k) => { const I = G.sc.intel; return !I ? 0 : I.dark.includes(k) ? -1 : I.hot === k ? 1 : 0; };
+const intelKnown = G => !G.hist && G.lvl <= 3 && !dirOn(G, 'blind');
 function clueFor(G, key){
+  const c0 = clueRaw(G, key); if (!c0 || (G.sc.plant && G.sc.plant[key])) return c0;
+  const q = intelOf(G, key);
+  if (q < 0) return [c0[0], c0[1] + ' Thin data: this check tells you little this time.', c0[2].map(x => +Math.pow(x, 0.3).toFixed(2))];
+  if (q > 0) return [c0[0], c0[1] + ' Strong lead.', c0[2].map(x => +Math.pow(x, 1.5).toFixed(2))];
+  return c0;
+}
+function clueRaw(G, key){
   const c = (G.sc.plant && G.sc.plant[key]) || G.sc.C.clues[key], E = envOf(G); if (!c) return null;
   if (key === 'sat' && (E.cloud || E.dark)) return ['Radar satellite (optical blocked): ' + c[0].replace('Satellite: ', ''), c[1] + ' Radar shows shapes, not detail.', sqw(c[2])];
   if (key === 'track' && E.jam) return [c[0], c[1] + ' GPS jamming makes this track uncertain.', sqw(c[2])];
@@ -1627,8 +1679,8 @@ function clueFor(G, key){
   return c;
 }
 let SRC = {track:'AIS + radar history', p8:'P-8 patrol aircraft', sat:'Satellite retask', sigint:'Signals intercept', registry:'Registry + sanctions lists', humint:'Allied liaison / sources', port:'Commercial port imagery', close:'Allied frigate, close look'};
-function taskMin(id){ return TASKS[id] + ((GS && GS.lvl >= 3) ? 2 : 0); }
-function budget(G){ return G.lvl >= 5 ? 16 : G.lvl >= 3 ? 22 : 24; }
+function taskMin(id){ return TASKS[id] + ((GS && GS.lvl >= 3) ? 1 : 0) + (dirOn(GS, 'slow') ? 1 : 0); }
+function budget(G){ return (G.lvl >= 5 ? 18 : G.lvl >= 3 ? 22 : 24) - (dirOn(G, 'short') ? 4 : 0); }
 function timeLeft(G){ return Math.max(0, budget(G) - G.t); }
 function acting(G){ return G.closed || !!G.res || !!G.busy || Object.values(G.units).some(u => u.st === 'out' || u.st === 'go'); }
 const spent = (G, k) => !!(G.spent && G.spent[k]);
@@ -1738,10 +1790,12 @@ const H = {
     tick('No room near the contact for the ' + UNITS[k].name + '.'); },
   uhome(d){ const G = GS, k = d.u; if (!canCmd(G, k) || G.units[k].st === 'base') return; const u = G.units[k]; u.st = 'ret'; u.path = null; u.dest = null; G.sel = null; G.paused = false; tick(UNITS[k].name + ' heading back to base.'); },
   start(d){ usePack(d.pack && canPlay(d.pack) ? d.pack : chosenPack()); const typed = !d.new && (d.seed || '').trim().toUpperCase().slice(0,24), p = typed ? null : pickSeed();
-    GS = freshState(typed || p.seed, CR.sel); GS.dda = p ? p.dda : null; tone(440,.12,'triangle'); gcEvent('case-start'); },
+    GS = freshState(typed || p.seed, CR.sel, null, (CR.dirOn || []).filter(k => dirsOpen().includes(k))); GS.dda = p ? p.dda : null; tone(440,.12,'triangle'); gcEvent('case-start'); },
   daily(d){ usePack('strait'); const day = (d && d.day) || today(), arch = day !== today(); if (!arch && CR.daily[day]) return; const seed = 'DAILY-'+day;
     GS = freshState(seed, 2, arch ? null : day); GS.arch = arch ? day : null; tone(440,.12,'triangle'); gcEvent(arch ? 'case-start-archive' : 'case-start-daily'); },
   hist(d){ const Hh = HIST[d.id]; if (!Hh || !canPlayHist(d.id)) return; usePack(Hh.pack); GS = freshState('HIST-' + d.id, CR.sel); GS.hist = d.id; tone(440,.12,'triangle'); gcEvent('case-start-history'); },
+  dirOpen(){ CR.dirOpen = !CR.dirOpen; saveCareer(); },
+  dir(d){ const k = d.k; if (!DIRS[k] || !dirsOpen().includes(k)) return; CR.dirOn = CR.dirOn || []; CR.dirOn = CR.dirOn.includes(k) ? CR.dirOn.filter(x => x !== k) : CR.dirOn.concat([k]); saveCareer(); },
   pick(d){ if (canPlay(d.p)){ CR.pack = d.p; saveCareer(); } },
   lvl(d){ const n = +d.n; if (n >= 1 && n <= CR.lvlMax){ CR.sel = n; saveCareer(); } },
   sound(){ CR.sound = !CR.sound; saveCareer(); if (CR.sound) tone(660,.1); },
@@ -1757,6 +1811,7 @@ const H = {
     const G = GS, id = d.id; if (G.closed || G.busy || !TASKS[id] || G.done[id] || tooDear(G, id)) return;
     if (id === 'p8' && (envOf(G).storm || spent(G, 'p8'))) return;
     if (id === 'registry' && !vesselKnown(G)) return;
+    if (id === 'sigint' && dirOn(G, 'silence')) return;
     G.busy = {id, start:G.t, end:+(G.t + taskMin(id)).toFixed(2), label:TASKNAME[id]};
     audit('TASKED: ' + TASKNAME[id]);
   },
@@ -1787,7 +1842,7 @@ const H = {
   reset(){ GS.modal = {type:'reset'}; },
   doReset(){ clearSave(); GS = {v:7, phase:'title', seed:randomSeed()}; },
   cancel(){ if (GS.modal && (GS.modal.forced || GS.modal.type === 'divert')) return; GS.modal = null; },
-  replay(){ if (GS.daily) return; const hh = GS.hist; GS = freshState(GS.seed, GS.lvl); if (hh) GS.hist = hh; },
+  replay(){ if (GS.daily) return; const hh = GS.hist; GS = freshState(GS.seed, GS.lvl, null, GS.dir || []); if (hh) GS.hist = hh; },
   newRun(){ GS = {v:7, phase:'title', seed:randomSeed()}; }
 };
 function randomSeed(){ const w = ['STRAIT','PENGHU','KINMEN','MATSU','TYPHOON','KUROSHIO','MEDIAN','BEACON','HARBOR','CABLE']; return w[Math.floor(Math.random()*w.length)]+'-'+(Math.floor(Math.random()*900)+100); }
@@ -1805,7 +1860,7 @@ function act(name, data){
   if (LOGA[name]) try { const d = data || {}, a = name === 'decide' ? GS.modal && GS.modal.d : d.id || d.v || d.t || d.n || ''; BWT.log(name + (a ? '-' + a : '')); } catch(e){}
   const before = GS.phase; H[name](data || {});
   save(); dirty = true;
-  if (GS.phase !== before || ['start','rnd','replay','copy','lvl','sound','daily'].includes(name)) render(); else { frame(); renderModal(); }
+  if (GS.phase !== before || ['start','rnd','replay','copy','lvl','sound','daily','dir','dirOpen'].includes(name)) render(); else { frame(); renderModal(); }
 }
 
 // ---------- rendering ----------
@@ -1844,7 +1899,7 @@ function casesHTML(){
   <div class="row" style="margin-top:10px"><button class="btn" data-act="rnd" style="flex:1">New random case</button></div>`;
 }
 let moreOpen = typeof matchMedia === 'function' ? !matchMedia('(max-width:760px)').matches : true;
-function gcEvent(p){ if (String(p).startsWith('case-start') && GS){ GS.wall = Date.now(); try { BWT.cs++; window.BWAuth && BWAuth.logStart && BWAuth.logStart(); } catch(e){} }
+function gcEvent(p){ if (SIMQ) return; if (String(p).startsWith('case-start') && GS){ GS.wall = Date.now(); try { BWT.cs++; window.BWAuth && BWAuth.logStart && BWAuth.logStart(); } catch(e){} }
   try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path:p, title:p, event:true}); } catch(e){} }
 function acctHTML(){
   const A = window.BWAuth; if (!A || !A.user) return `<div class="acct"><button class="acctb" data-act="acct" aria-label="Your account">${I('person',14)}<span>Account</span></button></div>`;
@@ -1859,6 +1914,12 @@ document.addEventListener('toggle', e => { if (e.target.classList && e.target.cl
 function levelHTML(){ const L = lvlOf(CR.xp), lo = xpFor(L), hi = xpFor(L+1);
   return `<div class="prof lvlb">${I('person',22)}<div class="xp"><div style="display:flex;justify-content:space-between;font-size:13px"><span class="rk">${rankOf(L)} · lvl ${L}</span><span class="mute">${CR.xp} XP</span></div><div class="bar"><b style="width:${Math.round((CR.xp-lo)/(hi-lo)*100)}%"></b></div></div></div>`; }
 const agoH = ms => { const h = Math.max(0, Math.round((Date.now() - ms) / 3600e3)); return h < 1 ? 'just now' : h + ' h ago'; };
+function dirMenu(){ const open = dirsOpen(), on = (CR.dirOn || []).filter(k => open.includes(k)), L = lvlOf(CR.xp), next = Object.keys(DIRS).find(k => !open.includes(k));
+  if (!open.length) return `<div class="dirs" title="Optional rules that make cases harder and pay more XP"><label>${I('lock',11)} Directives · open at career level ${DIRS.silence.at} (you: ${L})</label></div>`;
+  const pct = Math.round((dirMult({dir:on}) - 1) * 100);
+  return `<details class="dirs"${CR.dirOpen ? ' open' : ''}><summary data-act="dirOpen"><label>Directives · ${on.length ? `${on.length} on · <b class="ok">+${pct}% XP</b>` : `${open.length} available`}</label></summary><div class="dchips">${Object.keys(DIRS).map(k => open.includes(k)
+    ? `<button class="dchip ${on.includes(k) ? 'on' : ''}" data-act="dir" data-k="${k}" aria-pressed="${on.includes(k)}"><b>${esc(DIRS[k].n)}</b><small>${esc(DIRS[k].d)} +${Math.round(DIRS[k].x * 100)}% XP</small></button>`
+    : '').join('')}</div>${next ? `<p class="mute xs">Next directive at career level ${DIRS[next].at}.</p>` : ''}</details>`; }
 function menuHTML(){
   const dr = CR.daily[today()], lv = HIST.live, st = streak();
   const live = lv && canPlayHist('live')
@@ -1868,7 +1929,7 @@ function menuHTML(){
     <div class="mcase"><button class="mbtn" data-act="open">${I('folder',26)}<span><b>Open case</b><small>A random operation, based on real places and events</small></span></button>
       <div class="diff"><label>Difficulty</label>
       <div class="lvls">${[1,2,3,4,5].map(n => `<button class="lv ${CR.sel===n?'on':''}" data-act="lvl" data-n="${n}" ${n>CR.lvlMax?'disabled':''} aria-label="Difficulty ${n}">${n>CR.lvlMax ? I('lock',12) : n}</button>`).join('')}</div>
-      <div class="rule">${esc(LEVELS[CR.sel].rule)}${CR.lvlMax < 5 ? ` <span style="color:var(--dim)">· 4 stars at ${CR.lvlMax} unlocks ${CR.lvlMax+1}</span>` : ''}</div></div></div>
+      <div class="rule">${esc(LEVELS[CR.sel].rule)}${CR.lvlMax < 5 ? ` <span style="color:var(--dim)">· 4 stars at ${CR.lvlMax} unlocks ${CR.lvlMax+1}</span>` : ''}</div></div>${dirMenu()}</div>
     <button class="mbtn dly" data-act="daily"${dr ? ' disabled' : ''}>${I('clock',26)}<span><b>Daily challenge</b><small>${dr ? `Done today: ${rankHTML(dr.g)} · next in <span class="cd">${untilTomorrow()}</span>` : `#${dailyNo(today())} · same case for everyone · one attempt`}</small></span>${st ? `<em class="stk">${I('flame',14)} ${st}</em>` : ''}</button>
     ${live}</div>`;
 }
@@ -2048,13 +2109,14 @@ function renderPanel(){
   const lock = G.closed || !!G.busy;
   const task = (id, ic, nm, ds, extra = {}) => { const done = !!G.done[id]; let dis = lock || done || extra.dis, d = ds + ' · ' + taskMin(id) + ' h' + (extra.esc ? ' · +' + extra.esc + ' escalation' : '');
     if (extra.why){ dis = true; d = extra.why; } else if (!done && tooDear(G, id)){ dis = true; d = 'Not enough time left · ' + taskMin(id) + ' h'; }
+    const iq = intelKnown(G) ? intelOf(G, id) : 0; if (iq < 0) d = '✗ dark this case · ' + d; else if (iq > 0) d = '★ hot lead · ' + d;
     return `<button class="act ${done?'done':''} ${G.busy&&G.busy.id===id?'go':''} ${extra.cls||''}" data-act="task" data-id="${id}" ${dis?'disabled':''}><span class="ic">${I(ic,18)}</span><span class="nm">${nm}</span><span class="ds">${d}</span>${pbar(id)}</button>`; };
   if (G.tab === 'intel') G.tabSeenIntel = true;
   if (G.tab === 'look'){
     const E = envOf(G), fs = G.units.frigate.st;
     h += `<div class="acts">
       ${task('track','track',TX.tTrack[0],TX.tTrack[1])}
-      ${task('p8','drone',TX.tP8[0],TX.tP8[1], {esc: E.drills ? 25 : 15, why: E.storm ? TX.grounded : spent(G,'p8') ? TX.lent : ''})}
+      ${task('p8','drone',TX.tP8[0],TX.tP8[1], {esc: E.drills ? 25 : 15, why: E.storm ? TX.grounded : dirOn(G, 'grounded') ? 'Directive: grounded' : spent(G,'p8') ? TX.lent : ''})}
       ${task('sat','sat','Move a satellite', E.cloud || E.dark ? 'Retask: radar only in these conditions' : 'Retask a satellite over it')}
       ${task('port','image',TX.tPort[0],TX.tPort[1])}
       <button class="act wide ${G.done.close?'done':''} ${fs==='out'?'go':''}" data-act="inspect" ${G.closed || !['base','go','post','ret'].includes(fs) || G.done.close ? 'disabled' : ''}><span class="ic">${I('ship',18)}</span><span class="nm">${TX.inspBtn}</span><span class="ds">${G.done.close ? 'Close look done' : fs==='out' ? 'Sailing… ' + Math.ceil(etaOf(G,'frigate')) + ' h' : 'Close look, about ' + Math.ceil(etaOf(G,'frigate')) + ' h away · +25 escalation on arrival'}</span></button>
@@ -2068,7 +2130,7 @@ function renderPanel(){
        <div class="kv2"><span><small>Name</small><b>${esc(v.name)}</b></span><span><small>Type</small>${esc(v.type)}</span>${G.lvl >= 2 ? '<span><small>Records</small>See the records check</span>' : `<span><small>${TX.vk ? TX.vk.flag : 'Flag'}</small>${esc(v.flag)}</span>
        <span><small>${TX.vk ? TX.vk.mmsi : 'MMSI'}</small>${esc(v.mmsi)}</span><span><small>Owner</small>${esc(v.owner)}</span><span><small>${TX.vk ? TX.vk.port : 'Departed'}</small>${esc(v.port)}</span>`}</div>
        <span class="src" style="margin-top:6px">Claimed data until checked.</span></div>`; }
-    h += `<div class="acts">${task('registry','search',TX.tReg[0],TX.tReg[1], {why: vesselKnown(G) ? '' : 'Needs a track or eyes on it first'})}${task('sigint','radio','Signals intercept','Listen to its radio and phones')}</div>`;
+    h += `<div class="acts">${task('registry','search',TX.tReg[0],TX.tReg[1], {why: vesselKnown(G) ? '' : 'Needs a track or eyes on it first'})}${task('sigint','radio','Signals intercept','Listen to its radio and phones', {why: dirOn(G, 'silence') ? 'Directive: radio silence' : ''})}</div>`;
   }
   if (G.tab === 'intel'){
     h += climCard(G);
@@ -2111,6 +2173,8 @@ function renderModal(){
   const G = GS, C = G.sc ? G.sc.C : null; let h = '';
   if (m.type === 'alert' || m.type === 'help') h = `${m.type==='alert' ? `<div class="alert"><b>${I('alert',14)} FLASH · ${hhmm(G.t)} · ${TX.flash}</b><div>${esc(alertText(G.sc, G.lvl, G.seed))}</div></div>` : '<h2>How to work the case</h2>'}
     <div class="envb">${I(envOf(G).ic,18)}<div><b>${esc(envOf(G).name)}</b><span>${esc(envOf(G).brief)}</span></div></div>
+    ${m.type==='alert' && (G.dir || []).length ? `<div class="intb"><b>Directives · +${Math.round((dirMult(G) - 1) * 100)}% XP</b>${G.dir.map(k => `<span>${esc(DIRS[k].n)}: ${esc(DIRS[k].d)}</span>`).join('')}</div>` : ''}
+    ${m.type==='alert' ? intelBrief(G) : ''}
     ${m.type==='alert' && G.hist ? (HIST[G.hist].live ? `<p class="sm hist-note">${I('radar',14)} <b>Real-time scenario · ${esc(HIST[G.hist].date)}.</b> Built from news of the last 24 hours. Nobody knows yet how it ends: names and details are invented, and at the end you see what the news says.</p>` : `<p class="sm hist-note">${I('folder',14)} <b>Real operation · ${esc(HIST[G.hist].date)}.</b> Based on what really happened. Names are changed; you find out the real story at the end.</p>`) : ''}${m.type==='alert' ? `<p class="sm" style="margin:10px 0 6px">${TX.climNow} <span class="flag ${CLIM[G.sc.clim].c}">${CLIM[G.sc.clim].n}</span> ${esc(CLIM[G.sc.clim].t)} <span class="mute">(Intel tab)</span></p>
     <p class="sm" style="margin:6px 0">This could be <b style="color:${HC.D}">${HN2.D}</b>, <b style="color:${HC.S}">${HN2.S}</b> or <b style="color:${HC.L}">${HN2.L}</b>. You have <b>${budget(G)} hours</b> to decide. ${TX.wait}</p>
     <div class="lbl" style="margin-top:8px"><span>Your options</span></div>
@@ -2166,34 +2230,60 @@ function judgement(G, d){ const p = probs(G); return HK.reduce((a,T) => a + p[T]
 // ---------- the ideal operation procedure for this exact seed ----------
 // Replays the same case with full knowledge of the truth: which checks, in what order, the right order and the latest safe time to give it.
 const byTxt = I => I.bud != null && I.decBy >= I.bud - 0.1 ? 'before the clock runs out' : hhmm(I.decBy);
+function intelBrief(G){ const I = G.sc.intel; if (!I || G.hist) return '';
+  if (!intelKnown(G)) return `<div class="intb"><b>Intel picture</b><span class="mute">Unknown at clearance ${G.lvl}: you find out which checks are dark by running them.</span></div>`;
+  return `<div class="intb"><b>Intel picture</b>${I.dark.map(k => `<span class="no">✗ ${esc(INTELW[k][0])}</span>`).join('')}${I.hot ? `<span class="ok">★ ${esc(INTELW[I.hot][1])}</span>` : ''}</div>`; }
 const toolNm = k => k === 'close' ? (TX.closeTool || 'Close look') : (TASKNAME[k] || k);
+// Play one plan on a copy of the case, with the real game engine, silently. Checks run one after another;
+// a close look sends the frigate and the checks carry on while it sails. Then the order is given.
+function simPlay(seed, lvl, keys, dec, waitTo, dir){
+  const save = GS, G = freshState(seed, lvl, null, dir || []); GS = G; SIMQ = true; G.modal = null; G.paused = false;
+  const log = [], cap = (budget(G) + 12) * 10;
+  const run = (cond, lim) => { let n = 0; while (cond() && n++ < lim && !G.res){ if (G.modal){ if (G.modal.type === 'divert') H.divert({v:'stay'}); else G.modal = null; } step(0.1); } };
+  try {
+    for (const k of keys){ if (G.res || G.closed) break;
+      if (k === 'close'){ if (canCmd(G, 'frigate')){ H.ucloser({u:'frigate'}); log.push({k, t:G.t}); } continue; }
+      run(() => !!G.busy, cap); const t0 = G.t; H.task({id:k}); if (!G.busy) continue; run(() => !!G.busy, cap);
+      if (G.done[k]) log.push({k, t:t0, p:probs(G)[G.truth]}); }
+    if (keys.includes('close')) run(() => !G.done.close && G.t < budget(G) - 1, cap);
+    const c = log.find(x => x.k === 'close'); if (c){ if (G.done.close) c.p = probs(G)[G.truth]; else log.splice(log.indexOf(c), 1); }
+    if (waitTo != null) run(() => G.t < waitTo, cap);
+    if (!G.res && !G.closed){ H.ask(); H.pickD({d:dec}); if (G.modal && dec === 'blockade' && G.sc.C.branches) G.modal.j = G.sc.C.real; H.decide(); }
+    const dAt = G.decidedAt; let n = 0; while (!G.res && n++ < 4000) step(0.1);
+    const sc = G.res ? score(G) : {s:0, grade:'F'};
+    return {s:sc.s, g:sc.grade, kind:G.res ? G.res.kind : null, dAt, log, done:Object.keys(G.done).filter(k => G.done[k])};
+  } finally { GS = save; SIMQ = false; }
+}
+// The ideal operation procedure for this exact seed: the plan that scores best when the case is replayed knowing the truth.
 function idealPlan(G){
-  const G0 = freshState(G.seed, G.lvl || 1, null), sc = G0.sc, T = G0.truth, ti = HK.indexOf(T), E = envOf(G0), B = budget(G0);
-  G0.findings = []; let t = 0; const steps = [], avoid = Object.keys(sc.plant || {});
-  const addReps = upto => sc.reps.forEach((rp, i) => { if (rp.t <= upto && !G0.findings.some(f => f.key === 'rep-' + i)) G0.findings.push({key:'rep-' + i, w:rp.w, dm:0.5}); });
-  const cost = k => k === 'close' ? Math.max(1, etaOf(G0, 'frigate')) : TASKS[k] + ((G.lvl || 1) >= 3 ? 2 : 0);
-  const keys = Object.keys(TASKS).concat(['close']).filter(k => !(k === 'p8' && E.storm));
-  for (let n = 0; n < 7; n++){
-    addReps(t); const p0 = probs(G0)[T]; if (p0 >= 0.85 && steps.length >= 3) break;   // 3 clues minimum: fewer caps the rank at Lieutenant
-    let best = null;
-    for (const k of keys){ if (G0.findings.some(f => f.key === k)) continue;
-      if (k === 'registry' && !G0.findings.some(f => ['track','p8','close'].includes(f.key))) continue;
-      const h = cost(k); if (t + h > B - 1) continue; const c = clueFor(G0, k); if (!c) continue;
-      const dm = DIM[Math.min(2, domCount(G0)[domOf(k)])], rel = (sc.rel || {})[k] || 'B';
-      G0.findings.push({key:k, w:c[2], dm, rel}); const p1 = probs(G0)[T]; G0.findings.pop();
-      const esc = k === 'p8' ? (E.drills ? 25 : 15) : k === 'close' ? 25 : 0, val = (Math.log(p1) - Math.log(p0)) / h - (T !== 'L' ? esc * 0.002 : 0);
-      if ((p1 > p0 + 0.01 || steps.length < 3) && (!best || val > best.val)) best = {k, h, val, p1, c, dm, rel}; }
-    if (!best) break;
-    G0.findings.push({key:best.k, w:best.c[2], dm:best.dm, rel:best.rel});
-    const r = best.c[2][ti] / Math.max(...best.c[2].filter((_, i) => i !== ti));
-    steps.push({k:best.k, t:+t.toFixed(1), h:best.h, p:Math.round(best.p1 * 100), clue:best.c[0], r:+r.toFixed(1)});
-    t += best.h; }
-  addReps(t);
+  const lvl = G.lvl || 1, G0 = freshState(G.seed, lvl, null, G.dir || []), sc = G0.sc, T = G0.truth, ti = HK.indexOf(T), E = envOf(G0), B = budget(G0);
   const dec = Object.keys(DEC).reduce((a, d) => payOf(G0, d, T) > payOf(G0, a, T) ? d : a, 'break');
+  // rank every check by how strongly it points at the truth on this seed
+  const keys = Object.keys(TASKS).concat(['close']).filter(k => !(k === 'p8' && (E.storm || spent(G0, 'p8'))) && !(k === 'sigint' && dirOn(G0, 'silence')));
+  const lr = k => { const c = clueFor(G0, k); if (!c) return 0; const w = c[2]; return w[ti] / Math.max(...w.filter((_, i) => i !== ti)); };
+  const val = {}; keys.forEach(k => val[k] = lr(k) * ((sc.plant || {})[k] ? 0 : 1));
+  const top = keys.filter(k => val[k] > 0).sort((x, y) => val[y] - val[x]).slice(0, 6);
+  const order = ks => ks.slice().sort((x, y) => (x === 'close' ? -1 : y === 'close' ? 1 : 0) || (x === 'registry' ? 1 : y === 'registry' ? -1 : 0) || val[y] - val[x]);
+  const cands = [];
+  for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) for (let k = j + 1; k < top.length; k++) cands.push(order([top[i], top[j], top[k]]));
+  if (top.length >= 4) cands.push(order(top.slice(0, 4)));
+  let best = null;
+  for (const ks of cands){ const r = simPlay(G.seed, lvl, ks, dec, null, G.dir); r.ks = ks; if (!best || r.s > best.s || (r.s === best.s && (r.dAt ?? 99) < (best.dAt ?? 99))) best = r; }
+  if (!best) best = Object.assign(simPlay(G.seed, lvl, [], dec, null, G.dir), {ks:[]});
+  // a hostile case the blockade can't catch: a faster call or another order may save more
+  if (T === 'D' && best.kind !== 'stopped' && best.kind !== 'handed'){
+    const alt = [];
+    for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) alt.push(order([top[i], top[j]]));
+    for (const ks of alt.concat([best.ks])) for (const d of Object.keys(DEC)){ const r = simPlay(G.seed, lvl, ks, d, null, G.dir); r.ks = ks; r.dec = d; if (r.s > best.s) best = r; } }
+  const decF = best.dec || dec;
+  // latest safe time: how long the order could wait and still end the same way
   let decBy = B;
-  if (T === 'D' && sc.actT != null){ const eta = dec === 'blockade' ? Math.max(etaOf(G0, 'frigate'), etaOf(G0, 'cga')) : 0; decBy = Math.min(B, +(sc.actT - eta - 0.5).toFixed(1));
-    if (sc.xb && sc.crossT != null) decBy = Math.min(decBy, +(sc.crossT - 0.5).toFixed(1)); }
-  return {v:1, truth:T, steps, dec, decAt:+Math.min(t, decBy).toFixed(1), decBy:+Math.max(0, decBy).toFixed(1), p:Math.round(probs(G0)[T] * 100), avoid, hrs:+t.toFixed(1), bud:B};
+  if (best.dAt != null){ decBy = best.dAt;
+    for (let w = Math.ceil(best.dAt) + 1; w <= B; w += 1){ const r = simPlay(G.seed, lvl, best.ks, decF, w, G.dir); if (r.kind === best.kind && r.s >= best.s - 12) decBy = w; else break; } }
+  const steps = best.log.map(x => { const c = clueFor(G0, x.k) || ['', '', [1, 1, 1]], w = c[2];
+    return {k:x.k, t:+x.t.toFixed(1), p:Math.round((x.p || 0) * 100), clue:c[0], r:+(w[ti] / Math.max(...w.filter((_, i) => i !== ti))).toFixed(1)}; });
+  return {v:2, truth:T, steps, dec:decF, decAt:+(best.dAt ?? B).toFixed(1), decBy:+decBy.toFixed(1), s:best.s, g:best.g, kind:best.kind,
+    p:steps.length ? steps[steps.length - 1].p : 0, avoid:Object.keys(sc.plant || {}), dark:(sc.intel && sc.intel.dark) || [], hrs:+(best.dAt ?? 0).toFixed(1), bud:B};
 }
 // every place this run left the ideal procedure, with the time, the tab and the reason
 function driftOf(G, I){
@@ -2248,7 +2338,8 @@ function score(G){
   const L = []; let s = OUT[G.res.kind].b; L.push(['Outcome', s]);
   const J = G.decision ? (G.judge ?? judgement(G, G.decision)) : 0, callPts = Math.round(J * 0.2);
   s += callPts; L.push([!G.decision ? 'No decision before the ship acted' : J >= 70 ? 'Sound call for the evidence you had' : J >= 45 ? 'Shaky call for the evidence you had' : 'The evidence didn’t support this call', callPts]);
-  const dc = domCount(G), cov = Object.values(dc).filter(x => x).length, dp = cov * 4; s += dp; L.push(['Covered '+cov+' of 4 intel domains', dp]);
+  const ti = HK.indexOf(G.truth), tell = G.findings.filter(f => f.w && domOf(f.key) !== 'R' && !f.pl && f.w[ti] / Math.max(...f.w.filter((_, i) => i !== ti)) >= 1.5).length, dp = Math.min(15, tell * 5);
+  s += dp; L.push([tell ? `Found ${tell} telling clue${tell === 1 ? '' : 's'}` : 'None of your checks told you much', dp]);
   const ev = G.findings.filter(f => domOf(f.key) !== 'R').length >= 3 ? 8 : 0; s += ev; L.push([ev ? 'Gathered evidence before acting' : 'Acted on little evidence', ev]);
   const left = G.decidedAt != null ? Math.max(0, budget(G) - G.decidedAt) : 0, tb = Math.round(left / budget(G) * 10);
   if (tb > 0){ s += tb; L.push(['Decided with '+Math.floor(left)+' h of the window left', tb]); }
@@ -2260,7 +2351,7 @@ function score(G){
   if (needle){ s += 8; L.push(['Against the odds: the less likely answer, called right', 8]); }
   const tg = tagScore(G); if (tg.n){ s += tg.pts; L.push(['Read the evidence: ' + tg.ok + ' of ' + tg.n + ' tags right', tg.pts]); }
   s = clamp(s, 0, 100);
-  if (G.findings.filter(f => domOf(f.key) !== 'R').length < 3 && s > 69){ L.push(['Fewer than 3 clues: capped at Lieutenant (3 stars)', 69 - s]); s = 69; }
+  if (G.findings.filter(f => domOf(f.key) !== 'R').length < 3 && s > 69 && !['stopped', 'handed'].includes(G.res.kind)){ L.push(['Fewer than 3 clues: capped at Lieutenant (3 stars)', 69 - s]); s = 69; }
   return {s, L, needle, grade: letter(s)};
 }
 function debriefExtra(G, sc, p, lb){
