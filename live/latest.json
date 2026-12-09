@@ -1,48 +1,148 @@
 {
-  "v": 1,
-  "at": "2026-12-01T22:45:00Z",
-  "pack": "strait",
-  "title": "Coast guard patrol off Orchid Island",
-  "date": "30 November 2026",
-  "place": "Pacific waters about 53 nautical miles east of Orchid Island (Lanyu), off Taiwan's east coast (shown here on the Taiwan Strait map)",
-  "teaser": "A Chinese coast guard ship patrols waters Taiwan says are its own.",
-  "realism": "fictional-details",
-  "E": "clear",
-  "clim": 2,
-  "story": {
-    "cat": "S",
-    "name": "Coast guard patrol east of Taiwan",
-    "spr": "cutter",
-    "vessel": {"name": "HAIJING 1307", "type": "Coast guard cutter · 96 m", "flag": "China", "owner": "China Coast Guard (state)", "port": "Unknown"},
-    "start": [122.75, 21.55],
-    "path": [[122.5, 21.95], [122.42, 22.15], [122.55, 22.35], [122.62, 22.1]],
-    "end": "loop",
-    "alert": "Two days after Taiwan's local elections, a Chinese coast guard cutter is patrolling the open Pacific east of Orchid Island.",
-    "clues": {
-      "track": ["Slow box pattern 53 nm east of Orchid Island, not heading anywhere", "It is holding an area, not passing through it.", [1.2, 3, 0.5]],
-      "p8": ["Patrol aircraft: law-enforcement markings, deck guns covered, no boarding boats out", "Dressed for a patrol, not for a fight.", [0.8, 3, 0.8]],
-      "sat": ["Satellite: one more coast guard ship far out, 186 nm east of Green Island", "Two ships spread out wide: a show of presence over a big area.", [1.6, 2.6, 0.5]],
-      "sigint": ["Intercept: radio calls that it is on a “routine law-enforcement patrol”", "A legal claim made out loud, so it is on the record.", [1, 3.4, 0.6]],
-      "registry": ["A real state ship on the coast guard roster, nothing hidden", "No disguise. It wants to be seen.", [0.7, 2, 1.4]],
-      "humint": ["Source: state media say the patrol protects fishermen “on both sides of the Strait”", "The message is aimed at an audience.", [0.9, 3.4, 0.6]],
-      "port": ["Port imagery: no landing ships or warships leaving Fujian ports today", "No sign of a bigger operation behind it.", [0.5, 2.2, 1.3]],
-      "close": ["Taiwan cutter alongside: it keeps its distance and broadcasts its claim", "It is not trying to stop anyone. It is trying to be filmed.", [0.8, 3.2, 0.6]]
-    },
-    "truth": "The {v} was on a pressure patrol: the seventh publicised patrol east of Taiwan since June, timed just after the elections to claim the waters and test how Taiwan answers.",
-    "outH": {"incident": "Close encounter on camera: Beijing got its incident", "documented": "Shadowed and logged: Taiwan's answer was calm and public", "noisy": "Statements both ways while the patrols go on", "ceded": "No answer: the patrol becomes a new normal"},
-    "lesson": "Repeated patrols build a claim one step at a time. Watching closely and publishing what you saw denies the other side the story it wants."
+ "v": 1,
+ "at": "2026-12-09T05:15:00Z",
+ "pack": "strait",
+ "title": "Four coast guard ships enter Kinmen waters",
+ "date": "8 December 2026",
+ "place": "Restricted waters off Kinmen, a Taiwan-held island group just east of the Chinese port city of Xiamen",
+ "teaser": "Chinese coast guard ships enter waters Taiwan says are restricted.",
+ "realism": "fictional-details",
+ "E": "cloud",
+ "clim": 1,
+ "story": {
+  "cat": "S",
+  "name": "Coast guard pair at Kinmen",
+  "spr": "cutter",
+  "vessel": {
+   "name": "HAIJING 2152",
+   "type": "Coast guard cutter · 74 m",
+   "flag": "China",
+   "owner": "China Coast Guard (state)",
+   "port": "Unknown"
   },
-  "news": {
-    "summary": "On 30 November Taiwan's Coast Guard Administration detected two Chinese coast guard ships off its east coast: one about 186 nautical miles east of Green Island, the other about 53 nautical miles east of Orchid Island. China called it a routine law-enforcement patrol. Taiwan says these are its waters and that China has run at least seven publicised patrols there since June, possibly rehearsing a blockade.",
-    "response": "Taiwan sent its own coast guard ship to shadow and monitor. The Ocean Affairs Council called the patrol a breach of international law, and the Mainland Affairs Council pointed out that it came two days after local elections.",
-    "open": "Whether the patrols grow into something larger, and whether they are practice for a blockade, is not known.",
-    "sources": [["Taipei Times (Reuters), 1 Dec 2026", "https://www.taipeitimes.com/News/taiwan/archives/2026/12/01/2003868682"], ["AsiaOne, 30 Nov 2026", "https://www.asiaone.com/asia/taiwan-condemns-post-election-chinese-coast-guard-patrol"]]
+  "start": [
+   118.64,
+   24.31
+  ],
+  "path": [
+   [
+    118.56,
+    24.35
+   ],
+   [
+    118.51,
+    24.38
+   ],
+   [
+    118.56,
+    24.34
+   ],
+   [
+    118.63,
+    24.3
+   ]
+  ],
+  "end": "loop",
+  "alert": "Around noon, four Chinese coast guard ships are loitering just outside Kinmen's restricted waters. Now one pair is moving in.",
+  "clues": {
+   "track": [
+    "Radar: ships idle outside the line at noon, then turn in as two pairs",
+    "Planned and in step. They waited, then moved together.",
+    [
+     1.0,
+     3.2,
+     0.6
+    ]
+   ],
+   "p8": [
+    "Patrol aircraft: law-enforcement markings, deck guns covered, no boarding boats out",
+    "Dressed for a patrol, not for a fight.",
+    [
+     0.8,
+     3,
+     0.9
+    ]
+   ],
+   "sat": [
+    "Satellite: more coast guard hulls moored in Xiamen, none leaving in force",
+    "No sign of a larger force behind the four.",
+    [
+     0.5,
+     2.4,
+     1.4
+    ]
+   ],
+   "sigint": [
+    "Intercept: crews say they are doing “law enforcement” in their own waters",
+    "A legal claim made out loud for the record.",
+    [
+     0.9,
+     3.4,
+     0.6
+    ]
+   ],
+   "registry": [
+    "Real state ships on the coast guard roster, nothing hidden",
+    "No disguise. They want to be seen.",
+    [
+     0.6,
+     2.2,
+     1.6
+    ]
+   ],
+   "humint": [
+    "Source: this has happened before at Kinmen, usually for a few hours",
+    "Repeated visits make a habit. That is the point.",
+    [
+     0.8,
+     3.0,
+     1.0
+    ]
+   ],
+   "port": [
+    "Port imagery: no landing ships or troop transports loading at Xiamen",
+    "Not an invasion rehearsal today.",
+    [
+     0.5,
+     2.0,
+     1.6
+    ]
+   ],
+   "close": [
+    "Taiwan patrol boat alongside: radio calls in Chinese and English to leave, cameras on",
+    "It is not trying to stop them. It is recording and warning.",
+    [
+     0.8,
+     3.2,
+     0.7
+    ]
+   ]
   },
-  "calls": {
-    "blockade": "Taiwan did not try to stop or block the ship. Doing that to a state coast guard ship risks the close incident Beijing may want.",
-    "shadow": "Closest to the real response: Taiwan sent a coast guard ship to shadow it and made its position public.",
-    "warn": "Taiwan did speak out (two councils condemned the patrol), but it also put a ship next to it to watch.",
-    "break": "Taiwan did not ignore it: it shadowed the ship and protested in public.",
-    "none": "You gave no order in time. In reality Taiwan shadowed the ship and protested in public."
-  }
+  "truth": "The {v} was one of four ships on a pressure probe: they entered Kinmen's restricted waters in two pairs, stayed a few hours and left, building a habit of presence.",
+  "outH": {
+   "incident": "Close encounter on camera: Beijing got its incident",
+   "documented": "Shadowed and logged: Taiwan's answer was calm and public",
+   "noisy": "Statements both ways while the visits go on",
+   "ceded": "No answer: the entries become a new normal"
+  },
+  "lesson": "Short, repeated entries test the line without starting a fight. Shadowing, warning and publishing the evidence answers them without escalating."
+ },
+ "news": {
+  "summary": "On 8 December four China Coast Guard ships were loitering outside Kinmen's restricted waters at noon. They then entered in two pairs, one east of Liaoluo Bay and one southwest of Tai Mo Shan. Taiwan's coast guard patrol boats shadowed them, broadcast warnings in Chinese and English, and gathered evidence. The Chinese ships had left by 4:50 p.m.",
+  "response": "Taiwan's Coast Guard Administration demanded that the ships leave and said China is trying to change the status quo unilaterally. It said it will keep tracking Chinese coast guard ships with joint intelligence and surveillance.",
+  "open": "How often these entries will continue, and whether they grow longer or bigger, is not known.",
+  "sources": [
+   [
+    "Radio Taiwan International, 9 Dec 2026",
+    "https://www.rti.org.tw/en/news?uid=3&pid=1056400"
+   ]
+  ]
+ },
+ "calls": {
+  "blockade": "Taiwan did not try to block the ships. Forcing a state coast guard ship to stop risks the close incident Beijing may want.",
+  "shadow": "Closest to the real response: Taiwan patrol boats shadowed the ships, warned them by radio and gathered evidence.",
+  "warn": "Taiwan did broadcast warnings and issue a public statement, and it also kept boats next to the ships.",
+  "break": "Taiwan did not ignore it: it shadowed the ships until they left.",
+  "none": "You gave no order in time. In reality Taiwan shadowed the ships, warned them and published the evidence."
+ }
 }
