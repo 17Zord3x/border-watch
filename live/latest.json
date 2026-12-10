@@ -1,148 +1,157 @@
 {
  "v": 1,
- "at": "2026-12-09T05:15:00Z",
- "pack": "strait",
- "title": "Four coast guard ships enter Kinmen waters",
+ "at": "2026-12-10T05:15:06Z",
+ "pack": "aden",
+ "title": "Skiff opens fire on bulker off Yemen",
  "date": "8 December 2026",
- "place": "Restricted waters off Kinmen, a Taiwan-held island group just east of the Chinese port city of Xiamen",
- "teaser": "Chinese coast guard ships enter waters Taiwan says are restricted.",
+ "place": "Open sea about 100 nautical miles southeast of Nishtun on Yemen's coast, toward Socotra Island (shown here at the eastern edge of the Gulf of Aden map)",
+ "teaser": "A small boat fires on a merchant ship, and armed guards fire back.",
  "realism": "fictional-details",
- "E": "cloud",
- "clim": 1,
+ "E": "clear",
+ "clim": 2,
  "story": {
-  "cat": "S",
-  "name": "Coast guard pair at Kinmen",
-  "spr": "cutter",
+  "cat": "D",
+  "name": "Red skiff and the bulker",
+  "spr": "skiff",
   "vessel": {
-   "name": "HAIJING 2152",
-   "type": "Coast guard cutter · 74 m",
-   "flag": "China",
-   "owner": "China Coast Guard (state)",
+   "name": "Skiff RS-6",
+   "type": "Small open boat · red hull · six aboard",
+   "flag": "Unknown",
+   "owner": "Unknown",
    "port": "Unknown"
   },
   "start": [
-   118.64,
-   24.31
+   50.7,
+   13.55
   ],
   "path": [
    [
-    118.56,
-    24.35
+    50.85,
+    13.8
    ],
    [
-    118.51,
-    24.38
+    50.95,
+    14.0
    ],
    [
-    118.56,
-    24.34
-   ],
-   [
-    118.63,
-    24.3
+    50.85,
+    14.3
    ]
   ],
-  "end": "loop",
-  "alert": "Around noon, four Chinese coast guard ships are loitering just outside Kinmen's restricted waters. Now one pair is moving in.",
+  "end": "go",
+  "alert": "A bulker bound for Suez reports a small red boat closing fast. It is about 300 yards off when shots are fired at the ship.",
   "clues": {
    "track": [
-    "Radar: ships idle outside the line at noon, then turn in as two pairs",
-    "Planned and in step. They waited, then moved together.",
+    "Radar: one small contact runs straight at the bulker from open water, then turns north",
+    "It aimed at one ship and broke off when fired on.",
     [
-     1.0,
      3.2,
-     0.6
+     1.2,
+     0.4
     ]
    ],
    "p8": [
-    "Patrol aircraft: law-enforcement markings, deck guns covered, no boarding boats out",
-    "Dressed for a patrol, not for a fight.",
+    "Patrol aircraft: a red open boat with six people and no nets or fishing gear",
+    "Not working a catch. Built for speed and boarding.",
     [
-     0.8,
-     3,
-     0.9
+     2.8,
+     1.6,
+     0.6
     ]
    ],
    "sat": [
-    "Satellite: more coast guard hulls moored in Xiamen, none leaving in force",
-    "No sign of a larger force behind the four.",
+    "Satellite: no mothership seen, but the sea is calm and wide open for skiffs",
+    "Calm weather helps pirates. It does not prove who they are.",
     [
-     0.5,
-     2.4,
-     1.4
+     1.6,
+     1.4,
+     1.2
     ]
    ],
    "sigint": [
-    "Intercept: crews say they are doing “law enforcement” in their own waters",
-    "A legal claim made out loud for the record.",
+    "Intercept: a satellite phone call from the skiff's area to the Somali coast",
+    "Someone ashore may be directing the boat.",
     [
-     0.9,
-     3.4,
+     2.4,
+     1.5,
      0.6
     ]
    ],
    "registry": [
-    "Real state ships on the coast guard roster, nothing hidden",
-    "No disguise. They want to be seen.",
+    "Boat and ransom records: no registered owner, a pattern of skiffs like this since July",
+    "No papers and a known pattern.",
     [
-     0.6,
-     2.2,
-     1.6
+     2.6,
+     1.4,
+     0.5
     ]
    ],
    "humint": [
-    "Source: this has happened before at Kinmen, usually for a few hours",
-    "Repeated visits make a habit. That is the point.",
+    "Coast source: nothing sure about this crew, but a boat left a Somali beach two days ago",
+    "It fits, but a source from the beach is not proof.",
     [
-     0.8,
-     3.0,
+     1.8,
+     1.8,
      1.0
     ]
    ],
    "port": [
-    "Port imagery: no landing ships or troop transports loading at Xiamen",
-    "Not an invasion rehearsal today.",
+    "Beach imagery: several skiffs and fuel drums hauled up on a Somali beach",
+    "Many boats ready on the shore. They could also be fishermen.",
     [
-     0.5,
-     2.0,
-     1.6
+     1.5,
+     1.6,
+     1.5
     ]
    ],
    "close": [
-    "Taiwan patrol boat alongside: radio calls in Chinese and English to leave, cameras on",
-    "It is not trying to stop them. It is recording and warning.",
+    "Warship alongside the bulker: bullet marks on the hull, guards say the boat fired first",
+    "Fired on a merchant ship. That is an attack, not a scouting run.",
     [
+     3.6,
      0.8,
-     3.2,
-     0.7
+     0.3
+    ]
+   ],
+   "spec": [
+    "Merchant ships nearby report a red skiff on the same bearing, then a second sighting later",
+    "The same boat kept hunting, one ship after another.",
+    [
+     2.2,
+     2.0,
+     0.5
     ]
    ]
   },
-  "truth": "The {v} was one of four ships on a pressure probe: they entered Kinmen's restricted waters in two pairs, stayed a few hours and left, building a habit of presence.",
+  "truth": "The {v} was a pirate attack: a small boat ran at a bulker, opened fire, and left when the ship's armed guards fired back.",
   "outH": {
-   "incident": "Close encounter on camera: Beijing got its incident",
-   "documented": "Shadowed and logged: Taiwan's answer was calm and public",
-   "noisy": "Statements both ways while the visits go on",
-   "ceded": "No answer: the entries become a new normal"
+   "stopped": "Attack stopped: the skiff was caught before it reached the ship",
+   "cut": "The skiff was cut off from the ship and its crew held",
+   "caught": "Attack failed on its own: the boat fled but was tracked home",
+   "braced": "The bulker held its ground: guards drove the skiff off"
   },
-  "lesson": "Short, repeated entries test the line without starting a fight. Shadowing, warning and publishing the evidence answers them without escalating."
+  "lesson": "Guards, distance and calm discipline on board can beat a skiff attack. Fast reports let navies find the boat afterward."
  },
  "news": {
-  "summary": "On 8 December four China Coast Guard ships were loitering outside Kinmen's restricted waters at noon. They then entered in two pairs, one east of Liaoluo Bay and one southwest of Tai Mo Shan. Taiwan's coast guard patrol boats shadowed them, broadcast warnings in Chinese and English, and gathered evidence. The Chinese ships had left by 4:50 p.m.",
-  "response": "Taiwan's Coast Guard Administration demanded that the ships leave and said China is trying to change the status quo unilaterally. It said it will keep tracking Chinese coast guard ships with joint intelligence and surveillance.",
-  "open": "How often these entries will continue, and whether they grow longer or bigger, is not known.",
+  "summary": "On 8 December the master of a Turkish-owned bulker told UKMTO that a small red boat had approached to about 300 yards and opened fire. The ship's onboard security guards returned fire, and the boat turned away to the north. All crew were safe and there was no damage. The ship was about 103 nautical miles southeast of Nishtun, Yemen, on the route to the Suez Canal. A pleasure craft later reported a similar skiff following it for about eight minutes.",
+  "response": "UKMTO issued a warning and advised ships to take care in the area. The Maritime Security Centre Indian Ocean said it could not confirm it was the same skiff, but warned that pirates appear to be active. The Joint Military Information Center says calm seas should keep the window for pirate operations open from December to March.",
+  "open": "Who was in the boat, whether it was the same skiff seen by the pleasure craft, and where it went after the incident are not known.",
   "sources": [
    [
-    "Radio Taiwan International, 9 Dec 2026",
-    "https://www.rti.org.tw/en/news?uid=3&pid=1056400"
+    "The Maritime Executive, 8 Dec 2026",
+    "https://maritime-executive.com/article/armed-guards-on-bulker-exchange-gunfire-with-pirates-off-yemen"
+   ],
+   [
+    "JNS, 8 Dec 2026",
+    "https://www.jns.org/news/world/cargo-ship-repels-attack-off-yemens-coast"
    ]
   ]
  },
  "calls": {
-  "blockade": "Taiwan did not try to block the ships. Forcing a state coast guard ship to stop risks the close incident Beijing may want.",
-  "shadow": "Closest to the real response: Taiwan patrol boats shadowed the ships, warned them by radio and gathered evidence.",
-  "warn": "Taiwan did broadcast warnings and issue a public statement, and it also kept boats next to the ships.",
-  "break": "Taiwan did not ignore it: it shadowed the ships until they left.",
-  "none": "You gave no order in time. In reality Taiwan shadowed the ships, warned them and published the evidence."
+  "blockade": "No navy intercepted the skiff in the reports. The ship's own guards drove it off.",
+  "shadow": "No reports say the skiff was followed home. Nobody has said where it went after it turned north.",
+  "warn": "Closest to the real response: UKMTO warned ships in the area, and the guards on board held the attacker off.",
+  "break": "Leaving it alone is not what happened: the ship defended itself and the incident was reported at once.",
+  "none": "You gave no order in time. In reality the guards fired back, the skiff left, and UKMTO warned other ships."
  }
 }
