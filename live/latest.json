@@ -1,157 +1,157 @@
 {
  "v": 1,
- "at": "2026-12-10T05:15:06Z",
+ "at": "2026-12-12T05:15:00Z",
  "pack": "aden",
- "title": "Skiff opens fire on bulker off Yemen",
- "date": "8 December 2026",
- "place": "Open sea about 100 nautical miles southeast of Nishtun on Yemen's coast, toward Socotra Island (shown here at the eastern edge of the Gulf of Aden map)",
- "teaser": "A small boat fires on a merchant ship, and armed guards fire back.",
+ "title": "Skiff fires on tanker off Aden",
+ "date": "11 December 2026",
+ "place": "Open sea about 60 nautical miles southwest of Aden, Yemen, in the western Gulf of Aden",
+ "teaser": "A five-person boat opens fire on a tanker, and the guards fire back.",
  "realism": "fictional-details",
  "E": "clear",
  "clim": 2,
  "story": {
   "cat": "D",
-  "name": "Red skiff and the bulker",
+  "name": "Skiff and the tanker",
   "spr": "skiff",
   "vessel": {
-   "name": "Skiff RS-6",
-   "type": "Small open boat · red hull · six aboard",
+   "name": "Skiff WA-5",
+   "type": "Small open boat · five aboard",
    "flag": "Unknown",
    "owner": "Unknown",
    "port": "Unknown"
   },
   "start": [
-   50.7,
-   13.55
+   44.1,
+   12.15
   ],
   "path": [
    [
-    50.85,
-    13.8
+    44.3,
+    12.25
    ],
    [
-    50.95,
-    14.0
+    44.5,
+    12.35
    ],
    [
-    50.85,
-    14.3
+    44.75,
+    12.3
    ]
   ],
   "end": "go",
-  "alert": "A bulker bound for Suez reports a small red boat closing fast. It is about 300 yards off when shots are fired at the ship.",
+  "alert": "A tanker reports a small boat closing in the western Gulf of Aden. It comes within about 200 yards and shots are fired at the ship.",
   "clues": {
    "track": [
-    "Radar: one small contact runs straight at the bulker from open water, then turns north",
-    "It aimed at one ship and broke off when fired on.",
+    "Radar: one small contact runs at the tanker from the south, then swings away at speed",
+    "It picked one ship and left when fired on.",
     [
-     3.2,
-     1.2,
+     3.0,
+     1.3,
      0.4
     ]
    ],
    "p8": [
-    "Patrol aircraft: a red open boat with six people and no nets or fishing gear",
-    "Not working a catch. Built for speed and boarding.",
+    "Patrol aircraft: an open boat with five people, no nets and no fishing gear",
+    "Not working a catch. A boat built for speed.",
     [
-     2.8,
+     2.6,
      1.6,
      0.6
     ]
    ],
    "sat": [
-    "Satellite: no mothership seen, but the sea is calm and wide open for skiffs",
-    "Calm weather helps pirates. It does not prove who they are.",
+    "Satellite: calm, clear sea and no mothership seen",
+    "Good weather helps raiders, but it proves nothing about this boat.",
     [
-     1.6,
+     1.5,
      1.4,
-     1.2
+     1.3
     ]
    ],
    "sigint": [
-    "Intercept: a satellite phone call from the skiff's area to the Somali coast",
-    "Someone ashore may be directing the boat.",
+    "Intercept: short radio traffic from the boat's area, no clear words",
+    "Someone may be talking, but it is thin.",
     [
-     2.4,
-     1.5,
-     0.6
+     1.4,
+     1.6,
+     1.2
     ]
    ],
    "registry": [
-    "Boat and ransom records: no registered owner, a pattern of skiffs like this since July",
+    "Boat and ransom records: no registered owner, and similar skiffs reported all week",
     "No papers and a known pattern.",
     [
-     2.6,
+     2.4,
      1.4,
      0.5
     ]
    ],
    "humint": [
-    "Coast source: nothing sure about this crew, but a boat left a Somali beach two days ago",
-    "It fits, but a source from the beach is not proof.",
+    "Coast source: a fishing crew says a boat like this left a beach days ago",
+    "It fits, but a coast rumour is not proof.",
     [
+     1.6,
      1.8,
-     1.8,
-     1.0
+     1.1
     ]
    ],
    "port": [
-    "Beach imagery: several skiffs and fuel drums hauled up on a Somali beach",
-    "Many boats ready on the shore. They could also be fishermen.",
+    "Beach imagery: many small boats and fuel drums on the shore, and a busy fishing fleet",
+    "Many boats could be raiders or honest fishermen.",
     [
-     1.5,
+     1.4,
      1.6,
-     1.5
+     1.7
     ]
    ],
    "close": [
-    "Warship alongside the bulker: bullet marks on the hull, guards say the boat fired first",
+    "Warship alongside the tanker: the guards say the boat fired first and they answered",
     "Fired on a merchant ship. That is an attack, not a scouting run.",
     [
-     3.6,
+     3.5,
      0.8,
      0.3
     ]
    ],
    "spec": [
-    "Merchant ships nearby report a red skiff on the same bearing, then a second sighting later",
-    "The same boat kept hunting, one ship after another.",
+    "Ships nearby report a skiff on the same bearing earlier, with no light and no flag",
+    "The same type of boat was seen hunting this week.",
     [
-     2.2,
+     2.0,
      2.0,
      0.5
     ]
    ]
   },
-  "truth": "The {v} was a pirate attack: a small boat ran at a bulker, opened fire, and left when the ship's armed guards fired back.",
+  "truth": "The {v} was a pirate attack: a small boat ran at a tanker, opened fire, and turned away when the armed guards fired back.",
   "outH": {
-   "stopped": "Attack stopped: the skiff was caught before it reached the ship",
-   "cut": "The skiff was cut off from the ship and its crew held",
+   "stopped": "Attack stopped: the skiff was caught before it reached the tanker",
+   "cut": "The skiff was cut off from the tanker and its crew held",
    "caught": "Attack failed on its own: the boat fled but was tracked home",
-   "braced": "The bulker held its ground: guards drove the skiff off"
+   "braced": "The tanker held its ground: guards drove the skiff off"
   },
-  "lesson": "Guards, distance and calm discipline on board can beat a skiff attack. Fast reports let navies find the boat afterward."
+  "lesson": "Armed guards, early warning and a fast radio report can turn a skiff away. Quick reports also help navies search afterward."
  },
  "news": {
-  "summary": "On 8 December the master of a Turkish-owned bulker told UKMTO that a small red boat had approached to about 300 yards and opened fire. The ship's onboard security guards returned fire, and the boat turned away to the north. All crew were safe and there was no damage. The ship was about 103 nautical miles southeast of Nishtun, Yemen, on the route to the Suez Canal. A pleasure craft later reported a similar skiff following it for about eight minutes.",
-  "response": "UKMTO issued a warning and advised ships to take care in the area. The Maritime Security Centre Indian Ocean said it could not confirm it was the same skiff, but warned that pirates appear to be active. The Joint Military Information Center says calm seas should keep the window for pirate operations open from December to March.",
-  "open": "Who was in the boat, whether it was the same skiff seen by the pleasure craft, and where it went after the incident are not known.",
+  "summary": "On 11 December a tanker told UKMTO that a skiff with five people aboard had approached to under 200 yards, about 60 nautical miles southwest of Aden, Yemen. The skiff opened fire and the ship's armed security guards fired warning shots. The boat then turned away. The crew and the ship were safe. It was the second skiff approach in the Gulf of Aden that week, after a similar one on 8 December.",
+  "response": "UKMTO issued warning 239-26 and said military forces in the area were responding and giving assistance. Authorities say a calmer weather window for pirates has opened and should last until March.",
+  "open": "The tanker's name and flag, who was in the skiff, and whether it was the same boat seen on 8 December are not known.",
   "sources": [
    [
-    "The Maritime Executive, 8 Dec 2026",
-    "https://maritime-executive.com/article/armed-guards-on-bulker-exchange-gunfire-with-pirates-off-yemen"
+    "Arab News (AP), 11 Dec 2026",
+    "https://www.arabnews.com/middle-east/tanker-shot-at-in-gulf-of-aden-3016119"
    ],
    [
-    "JNS, 8 Dec 2026",
-    "https://www.jns.org/news/world/cargo-ship-repels-attack-off-yemens-coast"
+    "The Maritime Executive, 11 Dec 2026",
+    "https://maritime-executive.com/article/skiff-approaches-and-opens-fire-on-a-tanker-in-renewed-surge-in-piracy"
    ]
   ]
  },
  "calls": {
-  "blockade": "No navy intercepted the skiff in the reports. The ship's own guards drove it off.",
-  "shadow": "No reports say the skiff was followed home. Nobody has said where it went after it turned north.",
-  "warn": "Closest to the real response: UKMTO warned ships in the area, and the guards on board held the attacker off.",
-  "break": "Leaving it alone is not what happened: the ship defended itself and the incident was reported at once.",
-  "none": "You gave no order in time. In reality the guards fired back, the skiff left, and UKMTO warned other ships."
+  "blockade": "No navy intercepted the skiff in the reports. The tanker's own guards drove it off.",
+  "shadow": "No reports say the skiff was followed home. Nobody has said where it went after it turned away.",
+  "warn": "Closest to the real response: UKMTO warned ships, military forces went to help, and the guards held the attacker off.",
+  "break": "Leaving it alone is not what happened: the guards fired back and the incident was reported at once.",
+  "none": "You gave no order in time. In reality the guards fired warning shots, the skiff left, and UKMTO warned other ships."
  }
 }
