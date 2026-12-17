@@ -1,148 +1,153 @@
 {
  "v": 1,
- "at": "2026-12-16T05:15:00Z",
- "pack": "narco",
- "title": "Navy seizes semi-submarine with 3.4 tonnes",
+ "at": "2026-12-17T05:05:00Z",
+ "pack": "aden",
+ "title": "Intruders board bulker in the Gulf of Aden",
  "date": "15 December 2026",
- "place": "Pacific waters off Colombia's west coast, heading north toward Central America (exact point not published)",
- "teaser": "A low, slow boat rides just under the waves with 171 sacks on board.",
+ "place": "Internationally Recommended Transit Corridor, about 98 nautical miles south of Nishtun on Yemen's coast (eastern Gulf of Aden)",
+ "teaser": "A small skiff with boarding gear comes alongside a westbound bulk carrier.",
  "realism": "fictional-details",
- "E": "cloud",
- "clim": 1,
+ "E": "clear",
+ "clim": 2,
  "story": {
   "cat": "D",
-  "name": "The low-profile boat",
-  "spr": "semisub",
+  "name": "The skiff at the stern",
+  "spr": "skiff",
   "vessel": {
-   "name": "LPV Marea Baja",
-   "type": "Low-profile semi-submersible · three aboard",
+   "name": "MV Cape Almera",
+   "type": "Bulk carrier · westbound in the corridor",
    "flag": "Unknown",
    "owner": "Unknown",
    "port": "Unknown"
   },
   "start": [
-   -78.7,
-   5.0
+   51.6,
+   14.3
   ],
   "path": [
    [
-    -79.0,
-    5.4
+    51.1,
+    14.2
    ],
    [
-    -79.35,
-    5.8
+    50.6,
+    14.05
    ],
    [
-    -79.6,
-    6.15
+    50.1,
+    13.9
    ]
   ],
   "end": "go",
-  "alert": "A patrol aircraft reports a very low boat with almost no wake, running north from the Colombian coast. Only its hatch and exhaust sit above the water.",
+  "alert": "A merchant ship in the transit corridor reports a small craft closing fast on its stern. Its crew is moving to the safe room.",
   "clues": {
    "track": [
-    "Radar: a faint, slow contact heading north-west, barely above the waves",
-    "It holds a steady course away from the coast. It is not fishing.",
+    "Warship radar: a small fast contact breaks off from the fishing area and runs straight at a slow westbound ship",
+    "Fast, direct and aimed at a merchant ship. Fishing boats do not do that.",
     [
-     2.4,
+     3.0,
      1.2,
-     0.6
+     0.5
     ]
    ],
    "p8": [
-    "Patrol aircraft: a low hull with a hatch, no nets, no name and no flag",
-    "Built to hide, not to work a catch.",
+    "Patrol aircraft: a skiff with several people and a ladder-like object lying across its bow",
+    "Equipment for climbing aboard is a strong sign.",
     [
-     3.2,
+     3.4,
      1.0,
      0.4
     ]
    ],
    "sat": [
-    "Satellite: calm sea with broken cloud and no mothership in sight",
-    "Good cover for a hidden boat, but it proves nothing alone.",
+    "Satellite: a thin wake behind the bulker, far from any port or fishing fleet",
+    "Open sea, no reason to be here. It proves little alone.",
     [
      1.5,
      1.4,
-     1.3
+     1.2
     ]
    ],
    "sigint": [
-    "Intercept: a short satellite-phone call, then silence",
-    "Someone is talking, but nothing clear is said.",
+    "Satellite phones: one short call from the skiff area, then silence",
+    "Someone is talking, but nothing is clear.",
     [
-     1.4,
+     1.3,
      1.5,
      1.2
     ]
    ],
    "registry": [
-    "Boat records: no registered owner, and no fishing permit for this hull",
-    "No papers at all is a warning sign.",
+    "Boat records: no match for this skiff in the fishing registers of nearby coasts",
+    "No owner on record fits the picture, but many small boats are never listed.",
     [
-     2.6,
-     1.2,
-     0.5
+     1.8,
+     1.3,
+     0.9
     ]
    ],
    "humint": [
-    "Coast source: a crew says a boat like this was covered with netting at a river mouth last week",
-    "It fits, but a coast rumour is not proof.",
+    "Coast elders: some young men left a small beach camp two nights ago with fuel drums",
+    "This fits, but it is hearsay.",
     [
-     1.7,
+     1.8,
      1.6,
-     1.0
+     0.9
     ]
    ],
    "port": [
-    "Port files: many small boats, fuel drums and busy fishing crews along the coast",
-    "Plenty of honest boats here too. It points nowhere.",
+    "Beach imagery: many fishing skiffs pulled up, nets drying, normal work",
+    "Plenty of honest boats on this coast. It points nowhere.",
     [
-     1.3,
+     1.0,
      1.5,
-     1.8
+     2.0
     ]
    ],
    "close": [
-    "Patrol boat alongside: the hull rides very low, and sacks are stacked inside the hatch",
-    "Cargo hidden in a hull built to hide. That is a drug run.",
+    "Warship alongside: four unknown people are seen on the bulker, and a skiff with climbing gear is tied behind it",
+    "People who should not be aboard. That is a boarding.",
     [
-     3.6,
+     3.8,
      0.7,
      0.3
     ]
+   ],
+   "spec": [
+    "Merchant radio: two ships nearby say a small boat followed them earlier, then turned away",
+    "A skiff was probing the corridor. It could also be a lost fisher.",
+    [
+     1.8,
+     2.2,
+     1.0
+    ]
    ]
   },
-  "truth": "The {v} was a drug run: a low-profile boat carrying 171 sacks of cocaine north, stopped by the navy with US support.",
+  "truth": "The {v} was boarded: a skiff crew climbed aboard in the corridor while the crew sheltered in the safe room.",
   "outH": {
-   "stopped": "Run stopped: the boat was caught at sea with its cargo",
-   "cut": "The boat was cut off from its route and its crew held",
-   "caught": "The run was tracked and the cargo seized at the end",
-   "braced": "The boat slipped through while the patrol held back"
+   "stopped": "Boarding stopped: the skiff was caught before anyone got aboard",
+   "cut": "The skiff was cut off from its coast and its crew held",
+   "caught": "The boarders were tracked and caught after they left the ship",
+   "braced": "The skiff reached the ship while the warship was too far away"
   },
-  "lesson": "A hull that sits this low and carries no gear is built to hide. Shared patrol aircraft and navy boats can still find it."
+  "lesson": "Ships that shelter in a safe room and call for help buy time. A warship or aircraft can then reach them."
  },
  "news": {
-  "summary": "On 15 December Colombia's navy said it had intercepted a low-profile semi-submersible in the Pacific. It carried 3,402 kilograms of cocaine in 171 sacks. Three people were detained: two Colombians and one Ecuadorian. Officials said the boat was heading for Costa Rica and called it Colombia's largest Pacific cocaine seizure this year.",
-  "response": "The navy acted with a maritime patrol aircraft from the US Southern Command task force. The crew, boat and cargo were handed to judicial authorities. The government said the seizure cost trafficking groups more than 157 million US dollars.",
-  "open": "The exact place of the stop, the group behind the shipment and the boat's start point were not made public.",
+  "summary": "On 15 December UKMTO said a bulk carrier in the Gulf of Aden corridor was illegally boarded by four unauthorised people. The site was 98 nautical miles south of Nishtun, Yemen. Military authorities saw a skiff with boarding equipment. UKMTO first called it a small craft approach, when the crew went to the ship's safe room.",
+  "response": "UKMTO advised ships in the area to proceed with caution and report suspicious activity while authorities investigate. Military authorities in the region confirmed the boarding.",
+  "open": "Who was behind it, how it ended, and what became of the people on board were not made public in the report.",
   "sources": [
    [
-    "Al Jazeera, 16 Dec 2026",
-    "https://www.aljazeera.com/video/newsfeed/2026/12/16/colombian-navy-finds-3-4-tonnes-of-cocaine-hidden-in-semi-submarine"
-   ],
-   [
-    "Infobae, 15 Dec 2026",
-    "https://www.infobae.com/colombia/2026/12/15/abelardo-de-la-espriella-anuncio-la-incautacion-de-34-toneladas-de-cocaina-en-un-semisumergible-rumbo-a-costa-rica/"
+    "Reuters via MarineLink, 16 Dec 2026",
+    "https://www.marinelink.com/news/four-intruders-board-bulk-carrier-off-545118"
    ]
   ]
  },
  "calls": {
-  "blockade": "Closest to what happened: the navy stopped the boat at sea and seized the boat, the crew and the cargo.",
-  "shadow": "The reports do not say the boat was followed first. It was intercepted, with US patrol help.",
-  "warn": "No public warning was reported. The navy acted directly.",
-  "break": "Letting it pass is not what happened: the cargo was seized and three people were detained.",
-  "none": "You gave no order in time. In reality the navy intercepted the boat and seized the cocaine."
+  "blockade": "Closest to what authorities did: military forces in the region went to the ship and confirmed the intruders.",
+  "shadow": "The reports do not say the skiff was followed home.",
+  "warn": "UKMTO did issue a general warning to ships in the area to report anything suspicious.",
+  "break": "Leaving it be is not what happened: military authorities responded to the boarding.",
+  "none": "You gave no order in time. In reality UKMTO raised the alert and regional military forces responded."
  }
 }
