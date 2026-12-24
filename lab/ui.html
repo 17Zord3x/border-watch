@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220"><meta name="robots" content="noindex">
+<title>Border Watch Lab</title>
+<style>
+__FONT__
+:root{--bg:#0b1220;--panel:#131d2e;--panel2:#1b2840;--panel3:#24344f;--line:#3a5072;--line2:#2a3b57;--edge:#05080f;--ink:#eef3ea;--mute:#b3c1d0;--dim:#8fa0b5;--acc:#5fd3e6;--acc2:#2a8fa6;--green:#7fd37a;--amber:#ffc46b;--red:#ff7a6a;
+--pf:"Watchkeeper",Menlo,Consolas,monospace;--bev:inset -3px -3px 0 rgba(0,0,0,.38),inset 3px 3px 0 rgba(255,255,255,.1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;text-align:left}
+h1,h2,h3,p{margin:0}.px{font-family:var(--pf);font-weight:400;-webkit-font-smoothing:none;text-transform:uppercase}
+:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+#app{height:100vh;height:100dvh;display:grid;grid-template:auto minmax(150px,36%) minmax(0,1fr) auto/1fr}
+.top{background:var(--panel);border-bottom:2px solid var(--edge);padding:8px 12px;display:grid;grid-template-columns:1fr 1fr 44px;gap:12px;align-items:center}
+.top small,.lb{display:block;font:400 12px/1.2 var(--pf);text-transform:uppercase;color:var(--mute)}
+.big{font:400 24px/1.1 var(--pf);color:var(--acc)}.big.hot{color:var(--red)}
+.nv{display:flex;gap:2px;height:14px;margin-top:4px;background:var(--edge);padding:2px}.nv i{flex:1;background:#1a2740}.nv i.on{background:var(--amber)}.nv.hi i.on{background:var(--red)}
+.st{display:flex;gap:4px;margin-left:6px}.st i{width:10px;height:10px;background:#1a2740;border:2px solid var(--line)}.st i.on{background:var(--red);border-color:var(--red)}
+.q{height:44px;width:44px;text-align:center;font:400 24px/44px var(--pf);background:var(--panel3);box-shadow:var(--bev),0 0 0 2px var(--edge)}
+#map{background:#0b1a2b;position:relative;min-height:0;overflow:hidden}#map svg{width:100%;height:100%;display:block}
+svg text{font-family:var(--pf);paint-order:stroke;stroke:#0b1220;stroke-width:4px}
+.panel{background:var(--panel);border-top:2px solid var(--edge);min-height:0;display:flex;flex-direction:column}
+.tabs{display:flex;border-bottom:2px solid var(--edge)}.tabs button{flex:1;min-height:44px;text-align:center;font:400 16px/1 var(--pf);text-transform:uppercase;color:var(--mute)}
+.tabs button.on{background:var(--panel3);color:var(--acc);box-shadow:inset 0 4px 0 var(--acc)}
+.body{overflow-y:auto;padding:12px;flex:1;min-height:0;overscroll-behavior:contain}
+.lead{background:var(--panel2);border:2px solid var(--line2);box-shadow:var(--bev);padding:12px;margin-bottom:12px}
+.lead h3{font-size:16px;line-height:1.25;color:var(--ink)}.lead .m{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.lead p{color:var(--mute);margin:4px 0 10px}.hot{color:var(--amber)}
+.way{display:block;width:100%;background:var(--panel3);box-shadow:var(--bev),0 0 0 2px var(--edge);padding:10px 12px;margin-top:10px}
+.way:active{transform:translate(2px,2px)}@media(hover:hover){.way:hover,.pick:hover{background:#2d4061}}
+.way b{display:block;font-weight:600}.way .c{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--mute);margin-top:3px}
+.way .c em{font-style:normal;color:var(--acc)}.way .tip{display:block;color:var(--red);font-size:13px;margin-top:4px}
+.known{background:var(--edge);padding:10px 12px;margin-bottom:12px;border-left:6px solid var(--acc)}.known div{margin-top:3px}.known .old{color:var(--dim);text-decoration:line-through}.known .un{color:var(--amber)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{background:var(--panel2);border:2px solid var(--line2);box-shadow:var(--bev);padding:10px;font-size:13px;color:var(--mute);position:relative;min-height:44px}
+.pick b{display:block;color:var(--ink);font-size:14px;line-height:1.25;margin-bottom:3px}.pick.x{opacity:.42}.pick.x b{text-decoration:line-through}
+.pick.on{border-color:var(--acc);background:#22405a}.sw{display:inline-block;width:12px;height:12px;border:2px solid var(--edge);vertical-align:-2px;margin-right:5px}
+.foot{padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:2px solid var(--edge)}
+.btn{display:block;width:100%;min-height:52px;text-align:center;font:400 18px/1.2 var(--pf);text-transform:uppercase;background:var(--panel3);box-shadow:var(--bev),0 0 0 2px var(--edge);padding:8px 12px}
+.btn.pri{background:var(--acc);color:#06121a;box-shadow:inset -3px -3px 0 var(--acc2),inset 3px 3px 0 #bff4fb,0 0 0 2px var(--edge)}.btn:disabled{opacity:.45;cursor:default}.btn+.btn{margin-top:12px}
+.dim{position:fixed;inset:0;background:rgba(5,8,15,.78);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet{background:var(--panel);border:2px solid var(--line);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow-y:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:24px;line-height:1.15;margin-bottom:10px}.sheet p{margin:0 0 12px}.sheet ul{padding-left:20px;margin:0 0 14px}.sheet li{margin-bottom:6px}.sheet .lb{margin:14px 0 8px}
+.fact{background:var(--edge);border-left:6px solid var(--green);padding:10px 12px;margin-bottom:10px;font-weight:600}.fact.un{border-color:var(--amber)}.fact.dup{border-color:var(--line);font-weight:400;color:var(--mute)}
+.rx{background:#3a1c22;border-left:6px solid var(--red);padding:12px;margin:12px 0}.rx b{display:block;color:#ffd0c8;margin-bottom:4px}
+.stars{font-size:34px;letter-spacing:4px;color:var(--amber);line-height:1}.stars span{color:var(--line)}
+.row{border-left:4px solid var(--line);padding:2px 0 10px 12px}.row small{color:var(--mute);display:block}.row.r{border-color:var(--red)}
+.mute{color:var(--mute)}
+@media(min-width:861px){#app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 440px}.top{grid-column:1/3;grid-template-columns:220px 320px 44px;justify-content:space-between}#map{grid-row:2/4}.panel{border-left:2px solid var(--edge)}.dim{align-items:center}}
+@media(max-height:480px) and (min-width:600px) and (max-width:860px){#app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 55%}.top{grid-column:1/3}#map{grid-row:2/4}}
+</style></head><body>
+<main id="app"><header class="top"><div><small>They meet in</small><span class="big" id="left"></span></div>
+<div><div style="display:flex;align-items:center"><small>How nervous they are</small><span class="st" id="strikes"></span></div><div class="nv" id="nerves" role="meter" aria-label="How nervous they are" aria-valuemin="0" aria-valuemax="30"></div></div>
+<button class="q" data-do="help" aria-label="How to play">?</button></header>
+<section id="map" aria-label="Map"></section>
+<section class="panel"><nav class="tabs" id="tabs"></nav><div class="body" id="body"></div></section>
+<footer class="foot"><button class="btn pri" data-do="plan">Send the cutter</button></footer></main>
+<div id="modal"></div>
+<script>
+__ENGINE__
+</script>
+<script>
+(() => {
+'use strict';
+const E = window.Lab, T = E.TOPIC, $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LAND = [__LAND__];
+const K = 100, P = q => [(q[0] + 84.2) * K * .996, (8.75 - q[1]) * K], HULL = {blue:'#4c90f0', white:'#f1f4ee', red:'#e5534b'}, HARB = {'Buenaventura':[-77.2, 3.86], 'Bahía Solano':[-77.5, 6.25], 'Guapi':[-77.98, 2.66]};
+const KEY = 'bw-lab-1'; let mem = {plays:0, wins:0, last:[], met:0}; try { mem = Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch(e){} };
+let S, tab = 'leads', xs, sel, modal = null, shown = 0, busy = false;
+const eng = n => n + (n === 1 ? ' engine' : ' engines'), hrs = n => n + ' h';
+const habit = () => { const u = {}; mem.last.slice(-3).forEach((o, i) => Object.keys(o).forEach(m => u[m] = (u[m] || 0) + o[m] * (1 + i * .5))); return Object.keys(u).sort((a, b) => u[b] - u[a])[0]; };
+
+function start(seed, exp){
+  const h = exp || habit(); S = E.newCase(seed || Math.random().toString(36).slice(2, 8), h); S.learned = !exp && !!h;
+  xs = {boat:new Set(), place:new Set()}; sel = {boat:null, place:null}; tab = 'leads'; shown = 0; busy = false; modal = {k:'brief'}; draw();
+}
+// where the boats drift is random: it gives nothing away
+const boatAt = (b, t) => { const a = HARB[b.port], to = [-81.9 + b.dx * 3.1, 3.3 + b.dy * 3.3], f = Math.min(1, .12 + t / 22); return P([a[0] + (to[0] - a[0]) * f, a[1] + (to[1] - a[1]) * f]); };
+function mapHTML(){
+  const cut = P(E.CUTTER), y = P([0, 5.5])[1], end = S.res && S.res.p != null ? P(S.places[S.res.p].at) : null;
+  return `<svg viewBox="0 0 740 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pacific coast of Colombia and Panama">
+  <rect width="740" height="640" fill="#0b1a2b"/>${LAND.map(l => `<path d="M${l.map(q => P(q).map(Math.round).join(' ')).join('L')}Z" fill="#1a2a21" stroke="#3f5a48" stroke-width="3"/>`).join('')}
+  <path d="M0 ${y}H660" stroke="#5d8aa6" stroke-width="2" stroke-dasharray="4 8"/><text x="10" y="${y - 8}" font-size="16" fill="#7fb6cc">NORTH</text><text x="10" y="${y + 20}" font-size="16" fill="#7fb6cc">SOUTH</text>
+  ${S.places.map((p, i) => { const q = P(p.at), off = xs.place.has(i), on = sel.place === i, r = p.at[0] > -79; return `<g opacity="${off ? .3 : 1}"><path d="M${q[0]} ${q[1] - 11}l11 11l-11 11l-11 -11Z" fill="${on ? '#5fd3e6' : 'none'}" stroke="#ffc46b" stroke-width="3"/><text x="${q[0] + (r ? -16 : 16)}" y="${q[1] + 6}" text-anchor="${r ? 'end' : 'start'}" font-size="16" fill="#ffc46b">${esc(p.n.toUpperCase())}</text></g>`; }).join('')}
+  ${S.boats.map((b, i) => { const q = boatAt(b, shown); return `<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})" opacity="${xs.boat.has(i) ? .25 : 1}"><title>${esc(b.n)}</title><path d="M-13 0H13L8 9H-9Z" fill="${HULL[b.hull]}" stroke="#05080f" stroke-width="2"/><path d="M-5 -8H4V0H-5Z" fill="#b3c1d0" stroke="#05080f" stroke-width="2"/></g>`; }).join('')}
+  ${end ? `<path d="M${cut}L${end}" stroke="#5fd3e6" stroke-width="3" stroke-dasharray="6 6"/>` : ''}
+  <g transform="translate(${end || cut})"><path d="M-18 0H20L12 11H-13Z" fill="#5fd3e6" stroke="#05080f" stroke-width="2"/><path d="M-7 -10H6V0H-7Z" fill="#eef3ea" stroke="#05080f" stroke-width="2"/>${end ? '' : '<text y="28" text-anchor="middle" font-size="16" fill="#5fd3e6">YOUR CUTTER</text>'}</g></svg>`;
+}
+const topics = a => a.k.map(k => { const c = E.current(S, k); return c && !c.unsure ? `<s>${T[k].n}</s>` : `<em>${T[k].n}</em>`; }).join(' + ');
+function leadsHTML(){
+  return S.leads.map(l => { const L = E.LEADS[l.id], M = E.METHOD[L.m], cold = l.cold - S.t; return `<article class="lead"><div class="m"><span class="lb">${M.n}${S.expects === L.m ? ' <span class="hot">· they expect this</span>' : ''}</span><span class="lb ${cold <= 2 ? 'hot' : ''}">Goes cold in ${hrs(cold)}</span></div>
+   <h3>${esc(L.t)}</h3><p>${esc(L.w)}</p>${L.m === 'phone' && S.staged ? '<p class="hot">They know you listen. This call may be staged.</p>' : ''}${L.a.map((a, i) => { const v = E.preview(S, l.id, i); return `<button class="way" data-do="take" data-id="${l.id}" data-i="${i}"><b>${esc(a.l)}</b><span class="c"><span>${hrs(a.h)}</span><span>Nerves +${v.z}</span><span>Tells you: ${topics(a)}</span></span>${v.tips ? `<span class="tip">${S.reacts.length === E.STRIKES - 1 ? 'They will notice, and call it all off.' : `They will notice, and ${E.METHOD[v.tips].fear}.`}</span>` : ''}</button>`; }).join('')}</article>`; }).join('');
+}
+function known(of){
+  const F = S.facts.filter(f => T[f.topic].of === of).sort((a, b) => a.old - b.old);
+  return `<div class="known"><span class="lb">What you know about the ${of === 'boat' ? 'boat' : 'meeting place'}</span>${F.length ? F.map(f => `<div class="${f.old ? 'old' : f.unsure ? 'un' : ''}">${T[f.topic].say(f.val)}${f.unsure && !f.old ? ' (may be staged)' : ''}</div>`).join('') : '<div class="mute">Nothing yet. Follow a lead.</div>'}</div>`;
+}
+const boatTxt = b => `<b><i class="sw" style="background:${HULL[b.hull]}"></i>${esc(b.n)}</b>${b.hull} hull, ${eng(b.eng)}<br>${b.crew} people<br>${esc(b.port)}`;
+const placeTxt = p => `<b>${esc(p.n)}</b>${p.ns}, ${p.isl}<br>${p.dist === 'near' ? 'near' : 'far from'} the coast<br>${hrs(p.h)} for the cutter`;
+const list = of => of === 'boat' ? S.boats : S.places, txt = of => of === 'boat' ? boatTxt : placeTxt;
+const pickHTML = of => known(of) + '<p class="mute" style="margin-bottom:10px">Tap to cross out the ones that do not fit.</p><div class="grid">' + list(of).map((x, i) => `<button class="pick ${xs[of].has(i) ? 'x' : ''}" aria-pressed="${xs[of].has(i)}" data-do="cross" data-of="${of}" data-i="${i}">${txt(of)(x)}</button>`).join('') + '</div>';
+
+const RES = {
+  win:['Load seized', 'The cutter came out of the dark at the right place, next to the right boat.'],
+  tail:['Right boat, wrong place', 'You knew the boat, but it met its partner somewhere else. The load got through.'],
+  slip:['Right place, wrong boat', 'Your crew searched the wrong boat while the right one slipped away behind it.'],
+  miss:['Wrong boat, wrong place', 'The cutter found empty water and an annoyed fishing crew.'],
+  late:['Too late', 'The cutter was still on its way when they met.'],
+  gone:['You ran out of time', 'They met while you were still following leads.'],
+  off:['They called it off', 'You scared them three times. The load went back into hiding, and you have nothing.']};
+function modalHTML(){
+  const m = modal; if (!m) return ''; let h = '';
+  if (m.k === 'brief' || m.k === 'help'){
+    const M = E.METHOD[S.expects];
+    h = m.k === 'brief' ? `<span class="lb">Case ${esc(S.seed)}${mem.plays ? ` · ${mem.wins} won of ${mem.plays}` : ''}</span><h2 class="px">One of six boats</h2><p>Tonight one boat hands over a drug load at sea. Find out <b>which boat</b> and <b>where</b>, then send your only cutter.</p>
+      <div class="rx" style="background:var(--panel2);border-color:var(--amber)"><b style="color:var(--amber)">They expect: ${M.n}</b>${S.learned ? 'You used this most lately, and they noticed.' : 'They were caught this way before.'} ${M.n} leads make them twice as nervous this time.</div>` : '<h2 class="px">How to play</h2>';
+    h += `<ul><li><b>Leads</b> open other leads, and go cold if you wait. You cannot follow them all.</li><li>The careful way is slow. The forceful way is fast, but makes them <b>nervous</b>.</li><li>When the bar is full, they <b>react</b> to what you did most: aircraft make them move the meeting, people make them switch boats, records make them go early, phones make them stage a call.</li><li>The third time, they call it off.</li><li>Leave enough hours for the cutter to get there.</li></ul>
+      ${m.k === 'help' ? '<p class="mute">Where the boats are on the map gives nothing away. This is a test version: all people and boats are invented.</p>' : ''}<button class="btn pri" data-do="close">${m.k === 'brief' ? 'Start' : 'Back'}</button>`;
+  }
+  if (m.k === 'out'){ const o = m.o, L = E.LEADS[o.id];
+    h = `<span class="lb">${esc(L.t)} · ${hrs(L.a[o.i].h)} later</span><p style="font-size:17px;margin-top:6px">${esc(L.a[o.i].r)}</p>${o.facts.map(f => `<div class="fact ${f.dup ? 'dup' : f.unsure ? 'un' : ''}">${f.dup ? 'You already knew: ' : ''}${T[f.topic].say(f.val)}${f.unsure && !f.dup ? '<br><span class="hot" style="font-weight:400">They know you listen. This may be staged.</span>' : ''}</div>`).join('')}
+     ${o.react && !(S.res && S.res.kind === 'off') ? `<div class="rx" role="alert"><b>${E.REACT[o.react.k].t}</b>${E.REACT[o.react.k].d}${S.reacts.length === E.STRIKES - 1 ? ' <b style="margin-top:6px">One more scare and they call it off.</b>' : ''}</div>` : ''}
+     ${S.res ? '' : `${o.opened.length ? `<span class="lb">New leads</span><ul>${o.opened.map(k => `<li>${esc(E.LEADS[k].t)}</li>`).join('')}</ul>` : ''}${o.cold.length ? `<p class="mute">Gone cold: ${o.cold.map(k => esc(E.LEADS[k].t)).join(', ')}.</p>` : ''}`}<button class="btn pri" data-do="close">Continue</button>`; }
+  if (m.k === 'plan'){ const ok = sel.boat != null && sel.place != null, late = ok && S.t + S.places[sel.place].h > S.end;
+    const grid = of => `<div class="grid">${list(of).map((x, i) => `<button class="pick ${xs[of].has(i) ? 'x' : ''} ${sel[of] === i ? 'on' : ''}" aria-pressed="${sel[of] === i}" data-do="sel" data-of="${of}" data-i="${i}">${txt(of)(x)}</button>`).join('')}</div>`;
+    h = `<h2 class="px">Send the cutter</h2><p>You only get one try. They meet in ${hrs(S.end - S.t)}.</p><span class="lb">Which boat?</span>${grid('boat')}<span class="lb">Where?</span>${grid('place')}<div style="height:14px"></div>${late ? '<p class="hot">The cutter cannot get there in time.</p>' : ''}<button class="btn pri" data-do="send" ${ok ? '' : 'disabled'}>${ok ? 'Go' : 'Pick a boat and a place'}</button><button class="btn" data-do="close">Not yet</button>`; }
+  if (m.k === 'end'){ const R = S.res, r = RES[R.kind], fav = Object.keys(S.used).sort((a, b) => S.used[b] - S.used[a])[0], fb = E.fits(S, 'boat').length, fp = E.fits(S, 'place').length;
+    h = `<div class="stars" role="img" aria-label="${R.stars} of 5 stars">${[1,2,3,4,5].map(i => `<svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.300 4.700 1.600 7.200L12 17.600 5.700 21.500l1.600-7.200L2 9.600 9 9z" fill="${i <= R.stars ? '#ffc46b' : '#2a3b57'}"/></svg>`).join('')}</div><h2 class="px" style="margin-top:10px">${r[0]}</h2><p>${r[1]}</p>${R.why.map(w => `<p class="mute">${w}</p>`).join('')}
+     <div class="known"><span class="lb">The truth</span><div>${esc(S.boats[S.carrier].n)}, at ${esc(S.places[S.place].n)}</div><div class="mute">Your up-to-date clues fitted ${fb} ${fb === 1 ? 'boat' : 'boats'} and ${fp} ${fp === 1 ? 'place' : 'places'}.</div></div>
+     <span class="lb">What you did</span>${S.log.map(o => `<div class="row ${o.react ? 'r' : ''}">${esc(E.LEADS[o.id].t)}<small>${esc(E.LEADS[o.id].a[o.i].l)}${o.react ? '. ' + E.REACT[o.react.k].t + '.' : ''}</small></div>`).join('') || '<p class="mute">You followed no leads.</p>'}
+     ${fav ? `<p class="hot">They are learning from you. Next case they will expect: ${E.METHOD[habit() || fav].n}.</p>` : ''}<button class="btn pri" data-do="new">Next case</button><button class="btn" data-do="again">Same case, another way</button>`; }
+  return `<div class="dim"><div class="sheet" role="dialog" aria-modal="true" tabindex="-1">${h}</div></div>`;
+}
+function draw(keepScroll){
+  if (S.res && modal && modal.k !== 'end' && modal.k !== 'out') modal = {k:'end'};
+  const left = S.end - S.t; $('#left').textContent = Math.max(0, left) + ' hours'; $('#left').className = 'big' + (left <= 6 ? ' hot' : '');
+  const n = Math.round(S.nerves / 3); $('#nerves').innerHTML = Array.from({length:10}, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); $('#nerves').className = 'nv' + (S.nerves >= 20 ? ' hi' : ''); $('#nerves').setAttribute('aria-valuenow', S.nerves);
+  $('#strikes').innerHTML = Array.from({length:E.STRIKES}, (_, i) => `<i class="${i < S.reacts.length ? 'on' : ''}"></i>`).join('');
+  $('#map').innerHTML = mapHTML();
+  $('#tabs').innerHTML = [['leads', 'Leads ' + S.leads.length], ['boat', 'Boats ' + (6 - xs.boat.size)], ['place', 'Places ' + (6 - xs.place.size)]].map(t => `<button data-do="tab" data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}" aria-pressed="${tab === t[0]}">${t[1]}</button>`).join('');
+  const b = $('#body'), y = b.scrollTop; b.innerHTML = tab === 'leads' ? leadsHTML() : pickHTML(tab); b.scrollTop = keepScroll ? y : 0;
+  const s0 = $('.sheet'), sy = s0 && keepScroll ? s0.scrollTop : 0; $('#modal').innerHTML = modalHTML(); $('#app').inert = !!modal; const s1 = $('.sheet'); if (s1){ s1.focus({preventScroll:true}); s1.scrollTop = sy; }
+}
+function pass(then){ // let the hours run on the map
+  const from = shown, to = S.t, t0 = performance.now(), D = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 650; busy = true; let done = false;
+  const end = () => { if (done) return; done = true; shown = to; busy = false; then(); };
+  const f = now => { if (done) return; const k = D ? Math.min(1, (now - t0) / D) : 1; shown = from + (to - from) * k; $('#map').innerHTML = mapHTML(); k < 1 ? requestAnimationFrame(f) : end(); }; if (document.hidden || !D) return end(); requestAnimationFrame(f); setTimeout(end, D + 400); }
+function over(){ if (!S.counted){ S.counted = true; mem.plays++; if (S.res.kind === 'win') mem.wins++; if (Object.keys(S.used).length) mem.last = mem.last.concat([S.used]).slice(-3); keep(); } modal = {k:'end'}; draw(); }
+const DO = {
+  help(){ modal = {k:'help'}; draw(true); }, tab(d){ tab = d.t; draw(); }, plan(){ modal = {k:'plan'}; draw(true); },
+  close(){ if (S.res) return over(); const was = modal && modal.k; modal = null; draw(was !== 'out'); },
+  cross(d){ const s = xs[d.of], i = +d.i; s.has(i) ? s.delete(i) : s.add(i); draw(true); }, sel(d){ sel[d.of] = +d.i; draw(true); },
+  take(d){ const o = E.take(S, d.id, +d.i); if (!o) return; if (o.react){ if (o.react.k === 'move'){ xs.place.clear(); sel.place = null; } if (o.react.k === 'swap'){ xs.boat.clear(); sel.boat = null; } } pass(() => { modal = {k:'out', o}; draw(); }); },
+  send(){ if (sel.boat == null || sel.place == null) return; E.send(S, sel.boat, sel.place); modal = null; draw(); S.t = Math.min(S.end, S.t + S.places[sel.place].h); pass(over); },
+  new(){ start(); }, again(){ start(S.seed, S.expects); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b || b.disabled || busy) return; DO[b.dataset.do](b.dataset); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal && !busy && modal.k !== 'end') DO.close(); });
+window.LabUI = {state:() => S, start};
+start(new URLSearchParams(location.search).get('case') || undefined);
+})();
+</script></body></html>
