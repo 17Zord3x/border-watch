@@ -1,0 +1,12 @@
+// node intel/bots.js 60 : does it matter which source you ask, and where you look?
+const E = require('./engine.js'); E.setCoast(require('./coast.json')); const N = +process.argv[2] || 60;
+const clone = S => ({...S, paths:S.paths.map(g => ({...g})), used:[], cards:S.cards.map(c => ({...c})), res:null});
+// what a player can judge from the map alone: how evenly would this source split the paths, times how far to trust it
+const value = (S, c) => { let a = 0; S.paths.forEach((g, i) => { if (c.keep[i]) a += g.w; }); a /= S.total; const kept = c.k === 'phone' || c.k === 'agent' || c.k === 'money' || c.k === 'storm' ? 1 - a : 2 * a * (1 - a); return kept * (c.trust === 1 ? 1 : c.trust === .85 ? .6 : .5); };
+const pick = {none:() => null, random:(S, r) => S.cards.filter(c => !S.used.includes(c))[Math.floor(r() * (3 - S.used.length))], good:S => S.cards.filter(c => !S.used.includes(c)).sort((a, b) => value(S, b) - value(S, a))[0]};
+const spot = {best:S => S.best.p, eye:(S, r) => [S.best.p[0] + (r() - .5) * 60, S.best.p[1] + (r() - .5) * 60], lazy:(S, r) => { const L = S.paths.filter(g => g.w > 0), g = L[Math.floor(r() * L.length)].pts; return g[Math.floor(r() * g.length)]; }};
+for (const level of [4, 8]){
+  const t = Date.now(), G = Array.from({length:N}, (_, i) => { const g = E.newGame('q' + i); return g.order.map((id, k) => E.newRound(g.seed, k, id, level)); }); console.log('level', level, 'build ms', Math.round((Date.now() - t) / N / 5), 'rounds without 3 sources', G.flat().filter(S => S.cards.length < 3).length);
+  const use = {}; G.flat().forEach(S => S.cards.forEach(c => { use[c.k] = (use[c.k] || 0) + 1; if (c.trust === 1 && !c.keep[S.truth]) throw Error('sure report removes the real path: ' + c.k); })); console.log(' dealt', JSON.stringify(use));
+  for (const [a, b] of [['none', 'eye'], ['random', 'lazy'], ['random', 'eye'], ['good', 'eye'], ['good', 'best']]){ let sum = 0, c = 0, ex = 0, b0 = 0; G.forEach((g, i) => { const r = E.rng(i + 3); g.forEach(S0 => { const S = clone(S0); for (let n = 0; n < S.picks; n++){ const q = pick[a](S, r); if (q) E.ask(S, q.k); } b0 += S.best.w; const R = E.drop(S, spot[b](S, r)); sum += R.pts; c += R.caught; ex += R.w; }); }); console.log(' ' + (a + ' source, ' + b + ' spot').padEnd(26), 'score', Math.round(sum / N), 'found', Math.round(100 * c / N / 5) + '%', 'promised', Math.round(100 * ex / N / 5) + '%', 'best spot', Math.round(100 * b0 / N / 5) + '%'); }
+}
