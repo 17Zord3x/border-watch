@@ -1,153 +1,148 @@
 {
  "v": 1,
- "at": "2026-12-17T05:05:00Z",
- "pack": "aden",
- "title": "Intruders board bulker in the Gulf of Aden",
- "date": "15 December 2026",
- "place": "Internationally Recommended Transit Corridor, about 98 nautical miles south of Nishtun on Yemen's coast (eastern Gulf of Aden)",
- "teaser": "A small skiff with boarding gear comes alongside a westbound bulk carrier.",
+ "at": "2026-12-26T05:05:00Z",
+ "pack": "strait",
+ "title": "Chinese ships sail past southern Taiwan",
+ "date": "23 December 2026",
+ "place": "Waters south of Taiwan, along the edge of Taiwan's restricted waters, on the way to the sea east of Taiwan",
+ "teaser": "Three government ships and a coast guard escort leave Xiamen on a so-called law enforcement operation.",
  "realism": "fictional-details",
  "E": "clear",
- "clim": 2,
+ "clim": 1,
  "story": {
-  "cat": "D",
-  "name": "The skiff at the stern",
-  "spr": "skiff",
+  "cat": "S",
+  "name": "The escorted group",
+  "spr": "cutter",
   "vessel": {
-   "name": "MV Cape Almera",
-   "type": "Bulk carrier · westbound in the corridor",
-   "flag": "Unknown",
-   "owner": "Unknown",
-   "port": "Unknown"
+   "name": "Haixun Escort 4",
+   "type": "Government patrol ship · escorted group",
+   "flag": "China",
+   "owner": "State maritime agency",
+   "port": "Xiamen"
   },
   "start": [
-   51.6,
-   14.3
+   119.5,
+   22.9
   ],
   "path": [
    [
-    51.1,
-    14.2
+    119.9,
+    22.4
    ],
    [
-    50.6,
-    14.05
+    120.4,
+    21.95
    ],
    [
-    50.1,
-    13.9
+    120.9,
+    21.82
+   ],
+   [
+    121.3,
+    21.88
    ]
   ],
   "end": "go",
-  "alert": "A merchant ship in the transit corridor reports a small craft closing fast on its stern. Its crew is moving to the safe room.",
+  "alert": "Taiwan's coast guard reports a group of Chinese government ships sailing from Xiamen along the edge of its restricted waters. They are heading round the south of the island.",
   "clues": {
    "track": [
-    "Warship radar: a small fast contact breaks off from the fishing area and runs straight at a slow westbound ship",
-    "Fast, direct and aimed at a merchant ship. Fishing boats do not do that.",
+    "Radar: four ships in a tight group keep just outside the restricted-waters line",
+    "Steady and careful. This looks like a message, not a landing.",
     [
+     1.0,
      3.0,
-     1.2,
-     0.5
+     0.8
     ]
    ],
    "p8": [
-    "Patrol aircraft: a skiff with several people and a ladder-like object lying across its bow",
-    "Equipment for climbing aboard is a strong sign.",
+    "Patrol aircraft: the group shows no fishing gear, no cargo work and no weapons being readied",
+    "Official ships on show, with no sign of hostile action.",
     [
-     3.4,
-     1.0,
-     0.4
+     0.6,
+     2.6,
+     1.3
     ]
    ],
    "sat": [
-    "Satellite: a thin wake behind the bulker, far from any port or fishing fleet",
-    "Open sea, no reason to be here. It proves little alone.",
+    "Satellite: the group left Xiamen at dawn and holds a straight course east",
+    "A planned voyage, not a chance meeting.",
     [
-     1.5,
-     1.4,
-     1.2
+     0.9,
+     2.2,
+     1.4
     ]
    ],
    "sigint": [
-    "Satellite phones: one short call from the skiff area, then silence",
-    "Someone is talking, but nothing is clear.",
+    "Radio: the group announces a law enforcement operation and calls on nearby ships to answer",
+    "A public claim of authority over the water. That is the aim.",
     [
-     1.3,
-     1.5,
-     1.2
+     0.8,
+     3.2,
+     0.6
     ]
    ],
    "registry": [
-    "Boat records: no match for this skiff in the fishing registers of nearby coasts",
-    "No owner on record fits the picture, but many small boats are never listed.",
+    "Ship records: all four ships are listed as state vessels of the same agency",
+    "Official ships, so this is policy, not crime.",
     [
-     1.8,
-     1.3,
-     0.9
+     0.5,
+     2.0,
+     1.6
     ]
    ],
    "humint": [
-    "Coast elders: some young men left a small beach camp two nights ago with fuel drums",
-    "This fits, but it is hearsay.",
+    "Fishing skippers: they say the usual boats near the south cape are working normally",
+    "No sign of panic, but the pattern is unusual. It could be routine.",
     [
-     1.8,
-     1.6,
-     0.9
+     0.7,
+     1.3,
+     2.2
     ]
    ],
    "port": [
-    "Beach imagery: many fishing skiffs pulled up, nets drying, normal work",
-    "Plenty of honest boats on this coast. It points nowhere.",
+    "Port files: the group's last stop was Xiamen, and it carried normal supplies",
+    "Nothing odd in the logs. It points both ways.",
     [
-     1.0,
-     1.5,
+     0.8,
+     1.4,
      2.0
     ]
    ],
    "close": [
-    "Warship alongside: four unknown people are seen on the bulker, and a skiff with climbing gear is tied behind it",
-    "People who should not be aboard. That is a boarding.",
+    "Coast guard ship alongside: the group stays outside the line and ignores radio calls",
+    "Polite on the line, silent on the radio. A pressure probe.",
     [
-     3.8,
      0.7,
-     0.3
-    ]
-   ],
-   "spec": [
-    "Merchant radio: two ships nearby say a small boat followed them earlier, then turned away",
-    "A skiff was probing the corridor. It could also be a lost fisher.",
-    [
-     1.8,
-     2.2,
-     1.0
+     3.6,
+     0.9
     ]
    ]
   },
-  "truth": "The {v} was boarded: a skiff crew climbed aboard in the corridor while the crew sheltered in the safe room.",
+  "truth": "The {v} group stayed outside Taiwan's restricted waters but carried out a so-called law enforcement operation to press a claim over the sea east of Taiwan.",
   "outH": {
-   "stopped": "Boarding stopped: the skiff was caught before anyone got aboard",
-   "cut": "The skiff was cut off from its coast and its crew held",
-   "caught": "The boarders were tracked and caught after they left the ship",
-   "braced": "The skiff reached the ship while the warship was too far away"
+   "incident": "The probe grew into a face-off at sea",
+   "documented": "The probe was tracked and its claim rejected in public",
+   "noisy": "A loud reaction made the show look bigger",
+   "ceded": "The group sailed on and the claim went unanswered"
   },
-  "lesson": "Ships that shelter in a safe room and call for help buy time. A warship or aircraft can then reach them."
+  "lesson": "A show of force that stays outside the line is meant to test reactions. Calm monitoring and a clear public answer deny it the result it wants."
  },
  "news": {
-  "summary": "On 15 December UKMTO said a bulk carrier in the Gulf of Aden corridor was illegally boarded by four unauthorised people. The site was 98 nautical miles south of Nishtun, Yemen. Military authorities saw a skiff with boarding equipment. UKMTO first called it a small craft approach, when the crew went to the ship's safe room.",
-  "response": "UKMTO advised ships in the area to proceed with caution and report suspicious activity while authorities investigate. Military authorities in the region confirmed the boarding.",
-  "open": "Who was behind it, how it ended, and what became of the people on board were not made public in the report.",
+  "summary": "On 23 December Taiwan's Coast Guard Administration said it saw three Chinese government vessels leave Xiamen at 7 a.m. with China Coast Guard vessel 2102. They sailed along the edge of Taiwan's restricted waters toward the sea southeast of Taiwan. Taiwan said this was the second such 'special maritime law enforcement operation' east of Taiwan since June.",
+  "response": "Taiwan sent two coast guard ships and three 100-ton patrol ships to watch the group. It said the Chinese ships did not enter restricted waters and that other shipping carried on normally. It told ships to ignore calls from Chinese official vessels and to contact its coast guard if they need help.",
+  "open": "How long the operation will last, how far east it will go, and whether Beijing will repeat it are not known.",
   "sources": [
    [
-    "Reuters via MarineLink, 16 Dec 2026",
-    "https://www.marinelink.com/news/four-intruders-board-bulk-carrier-off-545118"
+    "Focus Taiwan (CNA), 24 Dec 2026",
+    "https://focustaiwan.tw/politics/202612240009"
    ]
   ]
  },
  "calls": {
-  "blockade": "Closest to what authorities did: military forces in the region went to the ship and confirmed the intruders.",
-  "shadow": "The reports do not say the skiff was followed home.",
-  "warn": "UKMTO did issue a general warning to ships in the area to report anything suspicious.",
-  "break": "Leaving it be is not what happened: military authorities responded to the boarding.",
-  "none": "You gave no order in time. In reality UKMTO raised the alert and regional military forces responded."
+  "blockade": "Taiwan did not block the group: its ships stayed nearby and it did not use force.",
+  "shadow": "Closest to what Taiwan did: it sent coast guard and patrol ships to follow and watch the group.",
+  "warn": "Taiwan also spoke out in public, saying China has no sovereign rights there and the operation breaks international law.",
+  "break": "Taiwan did not leave it alone: it kept ships on station and warned merchant ships.",
+  "none": "You gave no order in time. In reality Taiwan's coast guard shadowed the group and issued a public statement."
  }
 }
