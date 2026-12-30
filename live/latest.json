@@ -1,161 +1,148 @@
 {
  "v": 1,
- "at": "2026-12-28T05:05:01Z",
- "pack": "baltic",
- "title": "Tip-off stops suspected anchor-drag plot",
- "date": "Early December 2026",
- "place": "Gulf of Finland, the shipping lane between Finland and Estonia, west of Kotka",
- "teaser": "A seafarer's warning leads Finland and NATO allies to shadow a tanker over the cable routes.",
+ "at": "2026-12-30T05:05:31Z",
+ "pack": "strait",
+ "title": "Unmanned sea drone washes up on Penghu",
+ "date": "27 December 2026",
+ "place": "Waters west of the Penghu Islands in the Taiwan Strait, where a survey drone drifted ashore near Xiyu",
+ "teaser": "A torpedo-shaped drone with Chinese markings turns up on a beach, and analysts ask who is mapping the seabed.",
  "realism": "fictional-details",
- "E": "night",
+ "E": "cloud",
  "clim": 1,
  "story": {
-  "cat": "D",
-  "name": "The tipped-off tanker",
-  "spr": "tanker",
+  "cat": "S",
+  "name": "The drifting survey drone",
+  "spr": "research",
   "vessel": {
-   "name": "Nordvik Star",
-   "type": "Crude oil tanker",
-   "flag": "Russia (recently re-flagged)",
-   "owner": "Offshore holding company",
-   "port": "Primorsk"
+   "name": "Seabed Mapper 7",
+   "type": "Uncrewed underwater survey vehicle",
+   "flag": "Unknown (Chinese markings)",
+   "owner": "Unknown",
+   "port": "Unknown"
   },
   "start": [
-   26.5,
-   59.95
+   118.6,
+   23.7
   ],
   "path": [
    [
-    25.8,
-    59.9
+    118.9,
+    23.65
    ],
    [
-    25.1,
-    59.88
+    119.1,
+    23.6
    ],
    [
-    24.4,
-    59.82
+    119.25,
+    23.55
    ]
   ],
-  "end": "drag",
+  "end": "drift",
   "drag": [
-   -0.6,
-   -0.1
+   0.5,
+   0.1
   ],
-  "alert": "A seafarer tells Finnish authorities that the crew of a tanker may plan to drag its anchor over seabed cables. The ship is sailing west from a Russian port.",
+  "alert": "A coast guard patrol finds a one-tonne, torpedo-shaped drone near a pier on Penghu. Parts carry the mark of a Chinese defence firm. It looks like it drifted in from the west.",
   "clues": {
    "track": [
-    "Track: the tanker slows to a crawl as it crosses the cable corridor, then speeds up again",
-    "A strange slow patch exactly over the cables. This is hard to explain by traffic alone.",
+    "Track: no ship signal near the drone's drift path, only faint old radar echoes of a fishing boat to the west",
+    "It came in quietly. Nobody is claiming it.",
     [
-     2.6,
      1.2,
-     0.8
-    ]
-   ],
-   "p8": [
-    "Coast guard drone: the anchors look secured at the bow, and no one is on deck",
-    "Nothing visible yet. Anchor work could still start at night.",
-    [
-     0.8,
-     1.0,
-     2.4
-    ]
-   ],
-   "sat": [
-    "Satellite: the ship's AIS dots jump and its position wobbles during the slow patch",
-    "Position noise fits the known GPS jamming here, but it could also hide a manoeuvre.",
-    [
-     1.6,
-     1.0,
+     1.8,
      1.4
     ]
    ],
-   "sigint": [
-    "Radio: the bridge answers coast guard calls in the usual way and gives a normal route",
-    "A calm, correct answer. It proves nothing either way.",
+   "p8": [
+    "Coast guard aircraft: no support ship is waiting nearby to pick it up",
+    "A survey drone usually has a mother ship. Its absence is odd.",
     [
-     0.8,
+     1.4,
+     1.6,
+     1.0
+    ]
+   ],
+   "sat": [
+    "Satellite: Chinese survey ships were seen working the Strait in recent weeks",
+    "Seabed mapping is going on here, but the images do not tie one ship to this drone.",
+    [
+     0.9,
+     2.2,
+     1.2
+    ]
+   ],
+   "sigint": [
+    "Radio and data links: the drone is silent, with no beacon and no power",
+    "It is dead. It gives away nothing about its task.",
+    [
+     1.0,
      1.2,
-     2.2
+     1.4
     ]
    ],
    "registry": [
-    "Insurance and owner records: recent flag change, a thin owner, cover from an unclear insurer",
-    "A pattern often seen with shadow fleet ships. It is a warning sign, not proof.",
+    "Markings: parts carry the name of a listed Chinese defence electronics firm",
+    "The maker is known for sensing gear, not weapons. It points to mapping.",
     [
-     2.2,
-     1.6,
-     0.6
+     0.8,
+     2.6,
+     0.9
     ]
    ],
    "humint": [
-    "Baltic partner services: a seafarer who knows the ship warned of a plan to drag the anchor",
-    "A direct warning from inside. It raises the risk a lot, but it is one account.",
+    "Fishermen: nets were tangled in the area last week, and a fisher saw a buoy-like object",
+    "The drone may have lost power in a fishing net and floated away.",
     [
-     3.4,
-     0.8,
-     0.5
+     0.7,
+     1.2,
+     2.4
     ]
    ],
    "port": [
-    "Port inspection files: no earlier detentions, and the anchor gear passed its last check",
-    "A clean file. This points away from sabotage.",
+    "Beach imagery: scratches, sea growth and net debris wrap the hull",
+    "It spent days at sea and drifted. It did not sail in on a mission.",
     [
-     0.6,
+     0.7,
      1.0,
-     2.8
+     2.6
     ]
    ],
    "close": [
-    "Patrol ship alongside: the tanker holds its course, keeps its anchors up and sails on",
-    "The ship knows it is watched and behaves. That fits a plot that was put off.",
+    "Patrol boat alongside: no explosive charge or hazard is found on the outside",
+    "Looks like an unarmed survey tool, but experts still check inside.",
     [
-     1.4,
-     1.0,
-     1.8
-    ]
-   ],
-   "spec": [
-    "Cable fibre sensor: no scrape or drag noise on the cables during the whole crossing",
-    "The cables stayed quiet. Nothing was damaged.",
-    [
-     0.8,
-     0.8,
-     2.0
+     0.6,
+     1.8,
+     1.6
     ]
    ]
   },
-  "truth": "The {v} was reported to be planning an anchor drag over the cables. Finland shared the warning with NATO allies and watched the ship until it left, and no cable was damaged.",
+  "truth": "The {v} was a survey drone, not a weapon. It most likely lost power in a fishing net and drifted to Penghu, but it shows that Chinese seabed mapping around Taiwan is regular.",
   "outH": {
-   "stopped": "The tanker was watched and the plan never started",
-   "cut": "The anchor dragged and a cable broke",
-   "caught": "The ship was stopped and searched in time",
-   "braced": "Repair crews stood ready and the damage was small"
+   "incident": "The drone was treated as a threat and the port was shut",
+   "documented": "The drone was logged, studied and a protest was lodged",
+   "noisy": "A loud public alarm followed before the facts were in",
+   "ceded": "The find was ignored and mapping went on unseen"
   },
-  "lesson": "Early tips and steady surveillance can stop damage before it starts. But a warning alone is not proof, so authorities must stay careful about what they claim."
+  "lesson": "Seabed mapping sits in a legal grey area. Calm evidence-gathering and quiet protests work better than alarm."
  },
  "news": {
-  "summary": "Finnish authorities reportedly prevented damage to undersea infrastructure in the Gulf of Finland in early December. Foreign Policy reported that a seafarer familiar with an oil tanker linked to Russia's shadow fleet warned that its crew might drag an anchor across undersea cables. The tanker had recently changed from the Sierra Leone flag to Russian registration. No cables or pipelines were damaged.",
-  "response": "Finland shared the information with NATO allies and put the tanker under surveillance as it crossed the Gulf of Finland. Monitoring went on into the North Sea. Authorities judged the threat over once the ship reached the Atlantic.",
-  "open": "The exact nature of the crew's suspected plan, and what led the informant to come forward, are not known. Finnish authorities have not publicly confirmed all the details.",
+  "summary": "Taiwan's coast guard found a suspected Chinese-made underwater drone on a beach in Penghu County on 27 December. The vehicle is about 5 m long and weighs around one tonne. Parts carry the marking of a listed Chinese defence electronics firm. An expert said it may have lost power after its propeller was caught in a fishing net.",
+  "response": "The coast guard stored the drone and sent it to Taipei for examination. The find was reported to national security and military authorities.",
+  "open": "Who operated the drone, what it was mapping and how far it drifted are not yet known. No official finding has been published.",
   "sources": [
    [
-    "Helsinki Times, 24 Dec 2026",
-    "https://www.helsinkitimes.com/finland/finland-news/domestic/29638-foreign-policy-finland-prevented-suspected-cable-sabotage-in-the-gulf-of-finland.html"
-   ],
-   [
-    "Militarnyi, 24 Dec 2026",
-    "https://militarnyi.com/en/news/finland-prevented-damage-to-undersea-cables-by-shadow-fleet-tanker/"
+    "Taipei Times, 28 Dec 2026",
+    "https://www.taipeitimes.com/News/taiwan/archives/2026/12/28/2003870207"
    ]
   ]
  },
  "calls": {
-  "blockade": "Finland did not board or seize the ship: it had no proof, and the ship left without incident.",
-  "shadow": "Closest to what happened: Finland and its NATO allies watched the tanker all the way to the Atlantic.",
-  "warn": "Finland made no public call-out at the time. The story only came out later in the press.",
-  "break": "Finland did not let the ship sail unwatched: it kept it under surveillance the whole way.",
-  "none": "You gave no order in time. In reality Finland and its allies shadowed the tanker until it left."
+  "blockade": "Taiwan did not seize any ship: no crewed vessel was linked to the drone.",
+  "shadow": "Taiwan kept up routine surveillance, but the drone itself had no ship to follow.",
+  "warn": "Closest to what happened: the coast guard made the find public and officials and experts called for protests and more monitoring.",
+  "break": "Taiwan did not ignore the drone: it was taken in and sent for examination.",
+  "none": "You gave no order in time. In reality the coast guard secured the drone and sent it for examination."
  }
 }
